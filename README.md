@@ -10,6 +10,7 @@ Next.js App Router, TypeScript, Tailwind CSS 4, next-intl, Supabase (Postgres, A
 ## Run it locally
 
 You need Node 22 or newer and a running Docker engine. The Supabase CLI is installed with the project.
+Keep the checkout inside your home folder: Docker on a Mac usually cannot see other places, and the email templates would silently be missing.
 
 ```bash
 npm ci
