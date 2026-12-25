@@ -1,0 +1,10 @@
+<!-- RedirectTo is always /auth/confirm?next=..., so the token is appended with "&". -->
+<div dir="rtl" lang="ar">
+  <p>أكد بريدك لتبدأ دفتر قراءتك في نادي. إن لم تنشئ حسابًا فتجاهل هذه الرسالة.</p>
+  <p><a href="{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=email">تأكيد البريد</a></p>
+</div>
+<hr>
+<div dir="ltr" lang="en">
+  <p>Confirm your email to start your reading journal on NADI. If you did not create an account, ignore this message.</p>
+  <p><a href="{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=email">Confirm email</a></p>
+</div>

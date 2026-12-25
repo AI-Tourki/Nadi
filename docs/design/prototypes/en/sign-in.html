@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>sign-in prototype</title><link rel="icon" href="../../../../public/art/favicon.svg"><link rel="stylesheet" href="../assets/nadi.css"></head><body>
+<aside class="proto" lang="en" aria-label="Prototype controls"><a href="../index.html">All prototypes</a><label for="state" style="font-weight:400">sign-in:</label><select id="state"><option value="sign-in">sign in</option><option value="wrong-password">wrong password</option><option value="not-confirmed">not confirmed</option><option value="sign-up">sign up</option><option value="check-email">check email</option><option value="link-sent-again">link sent again</option><option value="reset">reset</option><option value="reset-sent">reset sent</option><option value="new-password">new password</option><option value="password-changed">password changed</option><option value="link-expired">link expired</option><option value="signed-out">signed out</option></select></aside>
+<div id="root"></div>
+<template id="s-sign-in">
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="NADI home"><img src="../../../../public/art/wordmark-en.svg" alt=""></a>
+<nav aria-label="Main"><a href="discover.html">Discover</a></nav>
+<div class="end"><a class="lang" data-lang href="../ar/sign-in.html" lang="ar" hreflang="ar">العربية</a><a class="link " href="sign-in.html">Sign in</a></div></div></header>
+<main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><div class="stack g05"><h1>Welcome back</h1><p>You’ll go back to ⁨Animal Farm⁩ after this.</p></div><form class="stack" style="--gap:1.25rem" data-go="wrong-password"><div class="field"><label for="em">Email</label><input id="em" name="em" type="email" dir="ltr" value="" placeholder=" " autocomplete="email" inputmode="email"></div><div class="field"><div class="row between"><label for="pw">Password</label></div><input id="pw" name="pw" type="password" dir="ltr" value="" placeholder=" " autocomplete="current-password"></div><button class="btn " type="submit" style="inline-size:100%">Sign in</button><button class="link " type="button" data-go="reset">Forgot your password?</button></form><hr><p>New to NADI? <button class="link " type="button" data-go="sign-up">Create an account</button></p></div></main>
+</template>
+<template id="s-wrong-password">
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="NADI home"><img src="../../../../public/art/wordmark-en.svg" alt=""></a>
+<nav aria-label="Main"><a href="discover.html">Discover</a></nav>
+<div class="end"><a class="lang" data-lang href="../ar/sign-in.html" lang="ar" hreflang="ar">العربية</a><a class="link " href="sign-in.html">Sign in</a></div></div></header>
+<main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><div class="stack g05"><h1>Welcome back</h1><p>You’ll go back to ⁨Animal Farm⁩ after this.</p></div><div class="msg bad" role="alert"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4.500M12 17.200v.1"/></svg><div class="grow stack g05"><p>That email and password don’t match.</p></div></div><form class="stack" style="--gap:1.25rem" data-go="wrong-password"><div class="field"><label for="em">Email</label><input id="em" name="em" type="email" dir="ltr" value="reader@example.com" placeholder=" " autocomplete="email" inputmode="email"></div><div class="field"><div class="row between"><label for="pw">Password</label></div><input id="pw" name="pw" type="password" dir="ltr" value="" placeholder=" " autocomplete="current-password"></div><button class="btn " type="submit" style="inline-size:100%">Sign in</button><button class="link " type="button" data-go="reset">Forgot your password?</button></form><hr><p>New to NADI? <button class="link " type="button" data-go="sign-up">Create an account</button></p></div></main>
+</template>
+<template id="s-not-confirmed">
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="NADI home"><img src="../../../../public/art/wordmark-en.svg" alt=""></a>
+<nav aria-label="Main"><a href="discover.html">Discover</a></nav>
+<div class="end"><a class="lang" data-lang href="../ar/sign-in.html" lang="ar" hreflang="ar">العربية</a><a class="link " href="sign-in.html">Sign in</a></div></div></header>
+<main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><div class="stack g05"><h1>Welcome back</h1><p>You’ll go back to ⁨Animal Farm⁩ after this.</p></div><div class="msg wait" role="status"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div class="grow stack g05"><p>This email isn’t confirmed yet. Use the link we sent you.</p><button class="link " type="button" data-go="link-sent-again">Send the link again</button></div></div><form class="stack" style="--gap:1.25rem" data-go="wrong-password"><div class="field"><label for="em">Email</label><input id="em" name="em" type="email" dir="ltr" value="reader@example.com" placeholder=" " autocomplete="email" inputmode="email"></div><div class="field"><div class="row between"><label for="pw">Password</label></div><input id="pw" name="pw" type="password" dir="ltr" value="" placeholder=" " autocomplete="current-password"></div><button class="btn " type="submit" style="inline-size:100%">Sign in</button><button class="link " type="button" data-go="reset">Forgot your password?</button></form><hr><p>New to NADI? <button class="link " type="button" data-go="sign-up">Create an account</button></p></div></main>
+</template>
+<template id="s-sign-up">
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="NADI home"><img src="../../../../public/art/wordmark-en.svg" alt=""></a>
+<nav aria-label="Main"><a href="discover.html">Discover</a></nav>
+<div class="end"><a class="lang" data-lang href="../ar/sign-in.html" lang="ar" hreflang="ar">العربية</a><a class="link " href="sign-in.html">Sign in</a></div></div></header>
+<main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><div class="stack g05"><h1>Create an account</h1><p>You’ll go back to ⁨Animal Farm⁩ after this.</p></div><form class="stack" style="--gap:1.25rem" data-go="check-email"><div class="field"><label for="dn">Display name</label><input id="dn" name="dn" type="text" dir="auto" value="" placeholder=" " autocomplete="nickname" aria-describedby="dn-h"><small id="dn-h">Shown with your posts in clubs.</small></div><div class="field"><label for="em">Email</label><input id="em" name="em" type="email" dir="ltr" value="" placeholder=" " autocomplete="email" inputmode="email" aria-describedby="em-h"><small id="em-h">Never shown on your profile.</small></div><div class="field"><div class="row between"><label for="pw">Password</label></div><input id="pw" name="pw" type="password" dir="ltr" value="" placeholder=" " autocomplete="new-password" aria-describedby="pw-h"><small id="pw-h">At least 8 characters.</small></div><button class="btn " type="submit" style="inline-size:100%">Create account</button></form><hr><p>Already have an account? <button class="link " type="button" data-go="sign-in">Sign in</button></p></div></main>
+</template>
+<template id="s-check-email">
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="NADI home"><img src="../../../../public/art/wordmark-en.svg" alt=""></a>
+<nav aria-label="Main"><a href="discover.html">Discover</a></nav>
+<div class="end"><a class="lang" data-lang href="../ar/sign-in.html" lang="ar" hreflang="ar">العربية</a><a class="link " href="sign-in.html">Sign in</a></div></div></header>
+<main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><h1>Check your email</h1><p>We sent a confirmation link to ⁨reader@example.com⁩. Open it to finish creating your account.</p><button class="btn sec" type="button" data-go="link-sent-again">Send the link again</button></div></main>
+</template>
+<template id="s-link-sent-again">
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="NADI home"><img src="../../../../public/art/wordmark-en.svg" alt=""></a>
+<nav aria-label="Main"><a href="discover.html">Discover</a></nav>
+<div class="end"><a class="lang" data-lang href="../ar/sign-in.html" lang="ar" hreflang="ar">العربية</a><a class="link " href="sign-in.html">Sign in</a></div></div></header>
+<main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><div class="msg " role="status"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7"/></svg><div class="grow stack g05"><p>Link sent again.</p></div></div><h1>Check your email</h1><p>We sent a confirmation link to ⁨reader@example.com⁩. Open it to finish creating your account.</p></div></main>
+</template>
+<template id="s-reset">
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="NADI home"><img src="../../../../public/art/wordmark-en.svg" alt=""></a>
+<nav aria-label="Main"><a href="discover.html">Discover</a></nav>
+<div class="end"><a class="lang" data-lang href="../ar/sign-in.html" lang="ar" hreflang="ar">العربية</a><a class="link " href="sign-in.html">Sign in</a></div></div></header>
+<main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><h1>Reset your password</h1><p>We’ll email you a link to choose a new one.</p><form class="stack" data-go="reset-sent"><div class="field"><label for="em">Email</label><input id="em" name="em" type="email" dir="ltr" value="" placeholder=" " autocomplete="email" inputmode="email"></div><button class="btn " type="submit">Send link</button></form><button class="link " type="button" data-go="sign-in">Sign in</button></div></main>
+</template>
+<template id="s-reset-sent">
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="NADI home"><img src="../../../../public/art/wordmark-en.svg" alt=""></a>
+<nav aria-label="Main"><a href="discover.html">Discover</a></nav>
+<div class="end"><a class="lang" data-lang href="../ar/sign-in.html" lang="ar" hreflang="ar">العربية</a><a class="link " href="sign-in.html">Sign in</a></div></div></header>
+<main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><h1>Check your email</h1><div class="msg " role="status"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7"/></svg><div class="grow stack g05"><p>If that address has an account, a link is on its way.</p></div></div><button class="link " type="button" data-go="sign-in">Sign in</button></div></main>
+</template>
+<template id="s-new-password">
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="NADI home"><img src="../../../../public/art/wordmark-en.svg" alt=""></a>
+<nav aria-label="Main"><a href="discover.html">Discover</a></nav>
+<div class="end"><a class="lang" data-lang href="../ar/sign-in.html" lang="ar" hreflang="ar">العربية</a><a class="link " href="sign-in.html">Sign in</a></div></div></header>
+<main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><h1>Choose a new password</h1><form class="stack" data-go="password-changed"><div class="field"><div class="row between"><label for="pw">New password</label></div><input id="pw" name="pw" type="password" dir="ltr" value="" placeholder=" " autocomplete="new-password" aria-describedby="pw-h"><small id="pw-h">At least 8 characters.</small></div><button class="btn " type="submit">Save password</button></form></div></main>
+</template>
+<template id="s-password-changed">
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="NADI home"><img src="../../../../public/art/wordmark-en.svg" alt=""></a>
+<nav aria-label="Main"><a href="discover.html">Discover</a></nav>
+<div class="end"><a class="lang" data-lang href="../ar/sign-in.html" lang="ar" hreflang="ar">العربية</a><a class="link " href="sign-in.html">Sign in</a></div></div></header>
+<main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><div class="stack g05"><h1>Welcome back</h1></div><div class="msg " role="status"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7"/></svg><div class="grow stack g05"><p>Password changed.</p></div></div><form class="stack" style="--gap:1.25rem" data-go="wrong-password"><div class="field"><label for="em">Email</label><input id="em" name="em" type="email" dir="ltr" value="reader@example.com" placeholder=" " autocomplete="email" inputmode="email"></div><div class="field"><div class="row between"><label for="pw">Password</label></div><input id="pw" name="pw" type="password" dir="ltr" value="" placeholder=" " autocomplete="current-password"></div><button class="btn " type="submit" style="inline-size:100%">Sign in</button><button class="link " type="button" data-go="reset">Forgot your password?</button></form><hr><p>New to NADI? <button class="link " type="button" data-go="sign-up">Create an account</button></p></div></main>
+</template>
+<template id="s-link-expired">
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="NADI home"><img src="../../../../public/art/wordmark-en.svg" alt=""></a>
+<nav aria-label="Main"><a href="discover.html">Discover</a></nav>
+<div class="end"><a class="lang" data-lang href="../ar/sign-in.html" lang="ar" hreflang="ar">العربية</a><a class="link " href="sign-in.html">Sign in</a></div></div></header>
+<main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><h1>That link has expired</h1><p>Links work once and for a limited time. You can ask for a new one.</p><button class="btn " type="button" data-go="link-sent-again">Send the link again</button></div></main>
+</template>
+<template id="s-signed-out">
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="NADI home"><img src="../../../../public/art/wordmark-en.svg" alt=""></a>
+<nav aria-label="Main"><a href="discover.html">Discover</a></nav>
+<div class="end"><a class="lang" data-lang href="../ar/sign-in.html" lang="ar" hreflang="ar">العربية</a><a class="link " href="sign-in.html">Sign in</a></div></div></header>
+<main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><div class="stack g05"><h1>Welcome back</h1></div><div class="msg " role="status"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7"/></svg><div class="grow stack g05"><p>You’re signed out.</p></div></div><form class="stack" style="--gap:1.25rem" data-go="wrong-password"><div class="field"><label for="em">Email</label><input id="em" name="em" type="email" dir="ltr" value="" placeholder=" " autocomplete="email" inputmode="email"></div><div class="field"><div class="row between"><label for="pw">Password</label></div><input id="pw" name="pw" type="password" dir="ltr" value="" placeholder=" " autocomplete="current-password"></div><button class="btn " type="submit" style="inline-size:100%">Sign in</button><button class="link " type="button" data-go="reset">Forgot your password?</button></form><hr><p>New to NADI? <button class="link " type="button" data-go="sign-up">Create an account</button></p></div></main>
+</template>
+<script src="../assets/proto.js"></script></body></html>
