@@ -94,7 +94,7 @@ Shown in plain words before a typed confirmation:
 
 ## Not in v1
 
-Host transfer, direct messages, recommendations, payments, author dashboards, email notifications, resource libraries, AI features.
+Host transfer, closing a club without deleting the host's account, direct messages, recommendations, payments, author dashboards, email notifications, resource libraries, AI features.
 
 ## Local database
 
