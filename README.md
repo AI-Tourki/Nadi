@@ -1,1 +1,86 @@
-# Nadi
+# NADI
+
+An Arabic and English reading journal, with clubs built around one book each.
+
+What it does: [docs/BRIEF.md](docs/BRIEF.md). How and why it is built this way: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+How it looks: [docs/design/DESIGN.md](docs/design/DESIGN.md).
+
+Next.js App Router, TypeScript, Tailwind CSS 4, next-intl, Supabase (Postgres, Auth, Storage).
+
+## Run it locally
+
+You need Node 22 or newer and a running Docker engine. The Supabase CLI is installed with the project.
+
+```bash
+npm ci
+npm run db:start    # starts Supabase, applies migrations, loads the development seed
+npm run env:local   # writes .env.local from the running stack; replaces an existing one
+npm run dev
+```
+
+Open <http://127.0.0.1:3000>. Use that address, not `localhost`: email links point to it, and cookies do not cross between the two.
+Emails are not sent; read them at <http://127.0.0.1:55324>. Database studio: <http://127.0.0.1:55323>.
+
+On the owner's Mac, NADI has its own Colima profile. Start it with `colima start nadi`, leave the active Docker context alone, and put this
+in front of every `npm run db:*` and `npm run env:local` command:
+
+```bash
+DOCKER_HOST=unix://$HOME/.colima/nadi/docker.sock npm run db:start
+```
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `npm run dev`, `build`, `start` | Develop, build for production, serve the build |
+| `npm run typecheck`, `lint` | Types (strict) and ESLint |
+| `npm test` | Every test. Needs the local Supabase and `.env.local` |
+| `npm run test:unit` | Pure logic only. Needs nothing running |
+| `npm run test:db` | Privacy and journey tests with real signed-in accounts. Refuses any address that is not local |
+| `npm run db:reset` | **Deletes local data**, then reapplies migrations and the seed |
+| `npm run db:types` | Regenerates `src/lib/database.types.ts`. Run after every migration change |
+
+The tests leave accounts and clubs behind in the local database; `npm run db:reset` clears them.
+
+## Where things are
+
+- `supabase/migrations/`: tables, row level security, functions, notification triggers, avatar bucket.
+- `supabase/seeds/dev.sql`: three example books, for development and tests only.
+- `src/server/`: queries. Each takes the caller's own client, so row level security always applies. Spoiler gating happens here.
+- `src/server/actions/`: Server Actions. Each returns `{ ok: true, data }` or `{ ok: false, error, fields? }`; codes are in `src/lib/result.ts`.
+- `src/lib/spoilers.ts`: the spoiler rules, as pure functions.
+- `messages/`: interface copy in both languages.
+
+## Environment variables
+
+Names and placeholders are in [.env.example](.env.example).
+
+| Variable | Notes |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Safe in the browser |
+| `NEXT_PUBLIC_SITE_URL` | Public address without a trailing slash. Built into the bundle, so rebuild after changing it |
+| `SUPABASE_SECRET_KEY` | Server only. Bypasses row level security. Used only to delete an account's auth user |
+
+## Hosting on Supabase and Vercel
+
+Nothing is hosted yet, and these steps have not been run against a hosted project. Each needs the owner's approval.
+
+1. Create the Supabase project, then `npx supabase link` and `npx supabase db push --remote` (without `--remote` it targets the local stack). **Never pass `--include-seed`.**
+   The push also creates the `avatars` bucket: public to view, 2 MB, JPEG, PNG or WebP, one file per person.
+2. In Supabase Auth settings:
+   - Site URL: the production address. Redirect URLs: `https://<production address>/auth/confirm**`.
+   - Turn on **Confirm email**, and minimum password length 8.
+   - Turn on **Confirm phone** while leaving phone sign-in off. Only then does sign-up hide that an address is already registered.
+   - Turn on **Secure password change**.
+   - Set up a custom SMTP provider. Supabase's own mailer is limited to a few messages for team members, and free projects cannot edit templates without one.
+   - Paste `supabase/templates/confirmation.html` and `recovery.html` into the email templates. With the default templates, links work only in the browser that asked for them.
+3. In Vercel, import the repository and set the four variables. Mark `SUPABASE_SECRET_KEY` as sensitive.
+
+`supabase/config.toml` configures the local stack only, including its generous email limits. Do not `config push` it.
+
+### If a release goes wrong
+
+- **App:** promote the previous deployment in Vercel. It takes effect at once and does not touch data.
+- **Database:** migrations only go forward. Write a new migration that undoes the change; do not edit or delete one that has been pushed.
+  Take a backup before a migration that drops or rewrites data (`npx supabase db dump --remote --data-only -f backup.sql`) and keep it out of the repository.
+- **Leaked secret key:** rotate it in Supabase, update Vercel, redeploy.

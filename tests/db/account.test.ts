@@ -11,8 +11,9 @@ describe('deleting an account', () => {
     await saveThought(leaver.db, { clientId: randomUUID(), shelfEntryId: shelf.id, body: 'mine', place: { label: 'x' } })
     const emptyClub = await newClub(leaver)
     const sharedClub = await newClub(leaver)
+    const quietClub = await newClub(leaver) // someone joined and never wrote anything
     const friendsClub = await newClub(friend)
-    await Promise.all([join(friend, sharedClub), join(leaver, friendsClub)])
+    await Promise.all([join(friend, sharedClub), join(friend, quietClub), join(leaver, friendsClub)])
     const answered = await newThread(leaver, sharedClub, 0, { body: 'Leaver words' })
     await tryReply(friend, answered, 'Friend words')
     const unanswered = await newThread(leaver, friendsClub, 0)
@@ -21,7 +22,7 @@ describe('deleting an account', () => {
 
     const preview = await getDeletionPreview(leaver.db)
     expect(Object.fromEntries(preview.map((c) => [c.club_id, [c.outcome, c.other_members]]))).toEqual({
-      [emptyClub]: ['deleted', 0], [sharedClub]: ['archived', 1],
+      [emptyClub]: ['deleted', 0], [sharedClub]: ['archived', 1], [quietClub]: ['archived', 1],
     })
 
     // The host's auth user cannot vanish and take a living club along.
