@@ -149,8 +149,7 @@ create policy "author edits own thread" on public.threads for update to authenti
   using (author_id = (select auth.uid()) and removed_at is null and private.can_post(club_id, 'start'))
   with check (author_id = (select auth.uid()));
 
-grant select (id, thread_id, author_id, body, created_at, edited_at, removed_at, removed_by)
-  on public.replies to authenticated;
+grant select on public.replies to authenticated;
 grant update (body) on public.replies to authenticated;
 create policy "members read replies" on public.replies for select to authenticated
   using (thread_id in (

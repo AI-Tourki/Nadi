@@ -526,7 +526,7 @@ $$;
 
 -- Reports --------------------------------------------------------------------------------------------
 
-create function public.report_post(p_thread uuid, p_reply uuid, p_reason text, p_details text default '')
+create function public.report_post(p_thread uuid, p_reason text, p_details text default '', p_reply uuid default null)
 returns void
 language plpgsql security definer set search_path = ''
 as $$
@@ -703,7 +703,7 @@ grant execute on function
   public.create_reply(uuid, uuid, text),
   public.pin_thread(uuid, boolean),
   public.remove_own_post(uuid, uuid),
-  public.report_post(uuid, uuid, text, text),
+  public.report_post(uuid, text, text, uuid),
   public.resolve_report(uuid, text, uuid),
   public.account_deletion_preview(),
   public.prepare_account_deletion()
