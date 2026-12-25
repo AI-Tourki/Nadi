@@ -133,7 +133,7 @@ describe('finishing a book', () => {
     expect((await listJournal(reader.db, shelf.id)).filter((e) => e.kind === 'reflection')).toHaveLength(1)
 
     await deleteEntry(reader.db, first.id)
-    expect(await getReflection(reader.db, ANIMAL_FARM)).toMatchObject({ original: null, reflection: { body: 'I was so wrong.' } })
+    expect(await getReflection(reader.db, ANIMAL_FARM)).toMatchObject({ original: null, reflection: { body: 'I was so wrong.', original_deleted: true } })
   })
 
   it('should offer a first reflection when nothing was written along the way', async () => {
@@ -141,6 +141,7 @@ describe('finishing a book', () => {
     const shelf = await addToShelf(reader.db, { bookId: ANIMAL_FARM, status: 'finished' })
     expect(await getReflection(reader.db, ANIMAL_FARM)).toMatchObject({ original: null, reflection: null, thoughts: [] })
     await saveReflection(reader.db, { clientId: randomUUID(), shelfEntryId: shelf.id, body: 'What stayed with me.', reflectsOnId: null })
-    expect((await getReflection(reader.db, ANIMAL_FARM))?.reflection?.body).toBe('What stayed with me.')
+    // Never claims that an original was deleted when there was none.
+    expect((await getReflection(reader.db, ANIMAL_FARM))?.reflection).toMatchObject({ body: 'What stayed with me.', original_deleted: false })
   })
 })

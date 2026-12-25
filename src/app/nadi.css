@@ -18,6 +18,8 @@
   h2{font-size:var(--text-title);line-height:var(--lh-title)}
   h3{font-size:var(--text-read);line-height:var(--lh-title)}
   body{overflow-x:clip}
+  /* People paste long links. "anywhere" also lets grid and flex columns shrink past them. */
+  [dir=auto],bdi,h1{overflow-wrap:anywhere}
   button:not(:disabled){cursor:pointer}
 }
 
@@ -135,7 +137,7 @@
   .cover small{font:400 7cqi/1.35 var(--font-ui);color:var(--color-ink-soft)}
   .cover.xs>span{display:none}
   .book-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.25rem;align-items:start}.book-head .status{grid-column:1/-1}
-  .w-xs{inline-size:3.25rem}.w-s{inline-size:5.5rem}.w-m{inline-size:8.5rem}.w-l{inline-size:11rem}
+  .w-thumb{inline-size:3.25rem}.w-s{inline-size:5.5rem}.w-m{inline-size:8.5rem}.w-l{inline-size:11rem}
   .books{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:1.75rem 1rem}
   .books a{display:grid;gap:.75rem;align-content:start;color:inherit;text-decoration:none}
   .books a:hover b{text-decoration:underline}

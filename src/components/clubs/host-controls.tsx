@@ -44,7 +44,8 @@ export function RequestRow({ clubId, person }: { clubId: string; person: HostPer
   )
 }
 
-export function MemberRow({ clubId, person }: { clubId: string; person: HostPerson }) {
+/** "Can post" appears only where the host chooses who posts; elsewhere every member already can. */
+export function MemberRow({ clubId, person, selects }: { clubId: string; person: HostPerson; selects: boolean }) {
   const t = useTranslations()
   const { submit, pending, failure } = useSubmit()
   const [removing, setRemoving] = useState(false)
@@ -57,10 +58,10 @@ export function MemberRow({ clubId, person }: { clubId: string; person: HostPers
     <li className="row between">
       <PersonCell person={person} />
       <div className="row">
-        <label className="opt" style={{ padding: '.4rem 0' }}>
+        {selects && <label className="opt" style={{ padding: '.4rem 0' }}>
           <input type="checkbox" checked={person.isSelected} disabled={pending} aria-label={t('host.canPostFor', { name: person.name })} onChange={(e) => allow(e.target.checked)} />
           <b aria-hidden="true">{t('host.canPost')}</b>
-        </label>
+        </label>}
         <LinkButton look="bad" onClick={() => setRemoving(true)}>{t('host.removeMember')}</LinkButton>
       </div>
       {!removing && <FailureMsg failure={failure} title={t('errors.generic')} />}

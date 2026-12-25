@@ -98,7 +98,7 @@ export function ClubRow({ club, as: Heading = 'h3', withBook = true }: { club: C
   const { title } = bookText(club.book, useLocale())
   return (
     <li className="club-row">
-      {withBook ? <span className="w-xs"><Cover book={club.book} small /></span> : <Avatar name={club.name} />}
+      {withBook ? <span className="w-thumb"><Cover book={club.book} small /></span> : <Avatar name={club.name} />}
       <div className="stack g05">
         <Heading><Link href={`/clubs/${club.id}`}><Name>{club.name}</Name></Link></Heading>
         {withBook && <p>{t('club.readsBook', { title })}</p>}

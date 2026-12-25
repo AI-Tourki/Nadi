@@ -68,7 +68,7 @@ export function AddBookForm({ title }: { title: string }) {
               const text = bookText(book, locale)
               return (
                 <li key={book.id} className="row" style={{ flexWrap: 'nowrap', alignItems: 'start' }}>
-                  <span className="w-xs"><Cover book={book} small /></span>
+                  <span className="w-thumb"><Cover book={book} small /></span>
                   <div className="stack g05 grow">
                     <p className="read"><b><Name>{text.title}</Name></b> {text.otherTitle && <Name>{text.otherTitle}</Name>}</p>
                     {text.author && <p className="note soft">{t('common.by', { author: text.author })}</p>}

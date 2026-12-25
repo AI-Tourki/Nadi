@@ -61,7 +61,7 @@ export default async function ManagePage({ params, searchParams }: PageProps<'/[
           {tab === 'members' && (
             <div className="stack">
               <h2>{t('host.memberCount', { count: members.length })}</h2>
-              {members.length ? <ul className="rows">{members.map((p) => <MemberRow key={p.id} clubId={id} person={p} />)}</ul> : <p>{t('host.noMembersBody')}</p>}
+              {members.length ? <ul className="rows">{members.map((p) => <MemberRow key={p.id} clubId={id} person={p} selects={club.start_policy === 'selected' || club.reply_policy === 'selected'} />)}</ul> : <p>{t('host.noMembersBody')}</p>}
               <CopyClubLink clubId={id} />
               <p className="note soft">{t('host.privacyNote')}</p>
             </div>

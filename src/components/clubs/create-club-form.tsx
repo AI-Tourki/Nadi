@@ -101,7 +101,7 @@ function ChosenBook({ book }: { book: BookFacts }) {
     <div className="stack g05">
       <p className="label">{t('createClub.book')}</p>
       <div className="row" style={{ flexWrap: 'nowrap' }}>
-        <span className="w-xs"><Cover book={book} small /></span>
+        <span className="w-thumb"><Cover book={book} small /></span>
         <p className="read grow"><Name>{title}</Name><br /><span className="note soft font-ui">{t('createClub.bookHelp')}</span></p>
         <Link className="link" href="/clubs/new">{t('common.change')}</Link>
       </div>
@@ -129,7 +129,7 @@ function BookPicker({ search, found, error }: { search: string; found: BookFacts
             const { title, author } = bookText(book, locale)
             return (
               <li key={book.id} className="row" style={{ flexWrap: 'nowrap' }}>
-                <span className="w-xs"><Cover book={book} small /></span>
+                <span className="w-thumb"><Cover book={book} small /></span>
                 <p className="grow read"><Link className="t-link" href={{ pathname: '/clubs/new', query: { book: book.id } }}><Name>{title}</Name></Link>
                   {author && <><br /><span className="note soft font-ui">{t('common.by', { author })}</span></>}</p>
               </li>

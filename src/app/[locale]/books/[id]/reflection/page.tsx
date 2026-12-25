@@ -34,7 +34,7 @@ export default async function ReflectionPage({ params, searchParams }: PageProps
   return (
     <div className="wrap page stack g2">
       <header className="row" style={{ flexWrap: 'nowrap', gap: '1rem' }}>
-        <span className="w-xs"><Cover book={shelf.book} small /></span>
+        <span className="w-thumb"><Cover book={shelf.book} small /></span>
         <div className="grow"><p className="soft">{t('pageTitle')}</p><h1 style={{ fontSize: 'var(--text-title)' }}>{t('finishedLine', { title })}</h1></div>
       </header>
       {one(query.saved) && reflection && !editing && <Msg title={t('saved')} />}

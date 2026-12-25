@@ -2,11 +2,29 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { getActivity } from '@/server/activity'
 import { getClubPage } from '@/server/clubs'
 import { setClubPlace } from '@/server/places'
-import { setStatus } from '@/server/shelf'
+import { getHome, recordVisit, setStatus } from '@/server/shelf'
 import { getThread } from '@/server/threads'
 import { ANIMAL_FARM, clubSection, connect, join, newClub, newThread, newUser, readingAt, tryReply, type TestUser } from './helpers'
 
 const SECRET = 'SPOILER-WINDMILL'
+
+describe('"new discussion up to your place" on the home page', () => {
+  it('should count only other people\'s discussions, within the reader\'s place, since the last visit', async () => {
+    const [host, reader] = await Promise.all([newUser('Host'), newUser('Reader')])
+    const club = await newClub(host)
+    await join(reader, club)
+    await readingAt(reader, ANIMAL_FARM, 1)
+    const hasNews = async () => (await getHome(reader.db, reader.id)).clubs.find((c) => c.id === club)?.hasNews
+    await newThread(host, club, 2) // a hint that something exists later would itself be a spoiler
+    await newThread(reader, club, 1)
+    expect(await hasNews()).toBe(false)
+    await newThread(host, club, 1)
+    expect(await hasNews()).toBe(true)
+    await recordVisit(reader.db, club)
+    expect(await hasNews()).toBe(false)
+    expect((await host.db.from('club_visits').select('*')).data).toEqual([])
+  })
+})
 
 describe('a reader at Chapter 1', () => {
   let host: TestUser, reader: TestUser
