@@ -1,0 +1,94 @@
+# NADI v1: architecture and product decisions
+
+`BRIEF.md` says what to build. This file records how we resolved what it leaves open.
+If the two conflict, the brief wins: raise it with the project manager.
+
+## Stack
+
+- Next.js App Router, React, TypeScript strict, Tailwind CSS 4, npm.
+- Supabase Auth, Postgres and Storage through `@supabase/ssr`. No ORM: SQL migrations plus generated types.
+- `next-intl` for `/ar` and `/en` routes. It earns its place: locale routing, plurals (Arabic has six forms) and server rendering.
+- Vitest for pure logic and database tests against a real local Supabase. Playwright for browser journeys.
+- Any other dependency needs a reason in the commit message.
+
+## Where the rules live
+
+1. **Privacy and permissions: Postgres.** RLS on every table, narrow grants, and functions for state changes.
+   The UI hiding a button is never the protection.
+2. **Spoilers: server queries.** Spoiler gating is a reading aid, not a secret: a member may choose to reveal.
+   But the server must not send gated titles, excerpts, bodies, or revealing section names until the reader asks.
+   CSS blur over text that was already sent is a bug.
+3. **UI: components.** Server Components by default. Mutations are Server Actions that validate, call Supabase as the
+   signed-in user, and return typed results.
+
+The service-role key is used in one place only: account deletion. It is imported behind `server-only`.
+
+## Data model
+
+| Table | Purpose and key rules |
+|---|---|
+| `profiles` | Public identity. Never contains email. `show_shelves`, `show_progress`, `show_clubs` default to false. |
+| `books` | Shared catalogue, public read. Arabic and English title/author; at least one title. `search_text` is normalised. |
+| `book_sections` | Ordered sections of a book. `label_reveals_plot` marks names that must be hidden until reached. |
+| `shelf_entries` | One per (user, book). Status, current section, started/finished dates. Owner only. |
+| `journal_entries` | Owner only, always. `kind` is `thought` or `reflection`. Stores section id plus a snapshot of label and order. |
+| `clubs` | Exactly one book. Host, name, discussion language, rules, `join_policy` (open/approval), `start_policy` and `reply_policy` (members/selected), `archived_at`. |
+| `club_sections` | The club's own ordered stopping points, copied from the book or set by the host. Optional `book_section_id`. |
+| `club_members` | One per (club, user). Status `pending`, `approved`, `removed`. `is_selected` grants posting where policy is `selected`. |
+| `club_progress` | One per (club, user). Owner only: hosts cannot see how far a member has read. |
+| `threads`, `replies` | Club content. A thread has a club section and `visibility` (`members` or `public`). |
+| `shared_entries` | Owner-only link from journal entry to thread. Kept off `threads` so nobody else learns a post came from a note. |
+| `reports` | Visible to the reporter and the club's host. |
+| `notifications` | Recipient only. Stores kind and ids, never quoted text. |
+
+### Decisions
+
+- **Host.** `clubs.host_id` is the only source of host authority. No role column that a member could try to set.
+- **Membership changes** (join, approve, decline, remove, grant posting) go through database functions. Clients get no
+  direct update grant on `status` or `is_selected`. `removed` is kept so a removed person cannot rejoin an open club.
+- **Joining twice** is a no-op that returns the existing membership.
+- **Public previews.** The author, not the host, chooses "members only" (default) or "also visible to visitors" when posting.
+  Replies are always members only. Previews still obey spoiler gating.
+- **Spoiler position.** Unknown progress shows only sections marked spoiler-free (position 0, "Before you start").
+  Known progress N shows sections up to N. Guests' position is a cookie. Comparing uses section order, never page numbers.
+- **Journal position to club section.** If the note's `book_section_id` equals a club section's `book_section_id`, preselect it.
+  Otherwise the reader must choose. Never guess from labels or numbers.
+- **Club progress** is seeded from the shelf only on an exact section match; otherwise ask. After that, whichever the reader
+  updated most recently counts.
+- **Sharing** inserts a new thread with copied text and a row in `shared_entries`. Editing either side never touches the other.
+- **Finishing.** The earliest thought is offered first and the reader can pick another. One reflection per shelf entry, enforced by a
+  partial unique index, so refresh and reopen edit the same reflection. Deleting the original keeps the reflection.
+- **Repeat submissions.** Creates carry a client-generated UUID with a unique constraint per author; a retry returns the first row.
+- **Duplicate books.** Similar titles are shown before a book is added, and the person can still add a different book with the same
+  title. No unique constraint on title.
+- **Arabic search** folds alef forms, ta marbuta/ha, alef maqsura/ya, removes tashkeel and tatweel, then uses `pg_trgm`.
+- **Rate limits** are enforced in Postgres per user over a time window, on books, clubs, joins, threads, replies and reports.
+- **Reports.** The host can keep the post, move it to a later section (fixes a mis-tagged spoiler), or remove it.
+- **Profile clubs.** Hosted clubs are always public. Joined clubs appear only if the person opts in and the club has open joining;
+  approval-club membership is never shown.
+- **Auth.** Email and password with email confirmation and a reset route. The `next` parameter accepts same-site paths only.
+- **Caching.** Anything that depends on a user is rendered dynamically. No personal or member-only data in shared caches or metadata.
+
+### Deleting an account
+
+Shown in plain words before a typed confirmation:
+
+- Profile, avatar, shelf, journal, reflections, memberships and notifications are deleted permanently.
+- Their threads and replies lose name and text. Where others replied, a "removed by its author" placeholder stays so other
+  people's replies survive. Posts nobody replied to disappear.
+- Clubs they host with nobody else in them are deleted. Others are archived: readable by members, closed to new posts and joins.
+- Steps run so an interrupted deletion can be retried safely; the auth user goes last.
+
+## Not in v1
+
+Host transfer, direct messages, recommendations, payments, author dashboards, email notifications, resource libraries, AI features.
+
+## Local database
+
+NADI has its own Colima profile so it never touches other projects. Do not change the active Docker context.
+
+```bash
+DOCKER_HOST=unix://$HOME/.colima/nadi/docker.sock npx supabase start
+```
+
+Use ports 55321 and up in `supabase/config.toml` to avoid collisions with other local Supabase stacks.
