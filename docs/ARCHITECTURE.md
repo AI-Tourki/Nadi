@@ -57,6 +57,9 @@ The service-role key is used in one place only: account deletion. It is imported
   Otherwise the reader must choose. Never guess from labels or numbers.
 - **Club progress** is seeded from the shelf only on an exact section match; otherwise ask. After that, whichever the reader
   updated most recently counts.
+- **Writing moves the place forward.** Saving a thought at a later section, or when no place is set, moves the shelf there in the same
+  transaction (only while the book is being read), and the confirmation says so. It never moves anyone back, on the shelf or in a club.
+  A place in the reader's own words fills an empty place only; it never replaces a section, nor is it replaced by one.
 - **Sharing** inserts a new thread with copied text and a row in `shared_entries`. Editing either side never touches the other.
   The reader may edit the copy before publishing; exactly the text they confirmed is published, never the note re-read from the database.
   A title is offered from the thought's first words and may be left blank; lists then show the start of the text, under the same gating.

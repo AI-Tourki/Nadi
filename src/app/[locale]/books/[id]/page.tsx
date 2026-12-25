@@ -86,7 +86,7 @@ async function Journal({ bookId, sections, shelf, journal }: { bookId: string; s
           <ReadingPlace shelfEntryId={shelf.id} bookId={bookId} sections={sections} sectionId={shelf.current_section_id} label={shelf.current_label} />
           {!sections.some((s) => s.position > 0) && <p>{t('book.noSections')}</p>}
           {!journal.length && <div className="stack g05"><h3>{t('journal.emptyTitle')}</h3><p>{t('journal.emptyBody')}</p></div>}
-          <Composer key={`${shelf.current_section_id}${shelf.current_label}`} shelfEntryId={shelf.id} sections={sections} sectionId={shelf.current_section_id} label={shelf.current_label} />
+          <Composer shelfEntryId={shelf.id} sections={sections} sectionId={shelf.current_section_id} label={shelf.current_label} />
         </>
       )}
       <JournalEntries entries={journal} bookId={bookId} />

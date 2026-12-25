@@ -28,6 +28,11 @@ export async function setPlace(db: Db, input: { shelfEntryId: string; place: { s
   return unwrap(await db.from('shelf_entries').update(place).eq('id', input.shelfEntryId).select(SHELF).maybeSingle())
 }
 
+/** Where the shelf stands now. A saved thought can move it; see the thought_moves_place trigger. */
+export async function getPlace(db: Db, shelfEntryId: string) {
+  return unwrap(await db.from('shelf_entries').select('current_section_id, current_label').eq('id', shelfEntryId).maybeSingle())
+}
+
 /** Deletes the book's journal too, so the interface confirms with the number of thoughts first. */
 export async function removeFromShelf(db: Db, shelfEntryId: string) {
   check(await db.rpc('remove_from_shelf', { p_shelf_entry: shelfEntryId }))

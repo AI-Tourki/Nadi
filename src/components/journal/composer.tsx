@@ -20,24 +20,38 @@ export function Composer({ shelfEntryId, sections, sectionId, label, showAudienc
   const [body, setBody] = useState('')
   const [place, setPlace] = useState(() => draftFrom(sections, sectionId, label))
   const [missing, setMissing] = useState({ body: false, place: false })
-  const [savedAt, setSavedAt] = useState<string | null>(null)
+  const [saved, setSaved] = useState<{ sectionId: string | null; label: string; moved: boolean } | null>(null)
+  // Follows the shelf when the place changes there, without losing the message or what is being typed.
+  const [shelfPlace, setShelfPlace] = useState({ sectionId, label })
+  if (shelfPlace.sectionId !== sectionId || shelfPlace.label !== label) {
+    setShelfPlace({ sectionId, label })
+    setPlace(draftFrom(sections, sectionId, label))
+  }
 
   function save() {
     const chosen = placeFrom(place)
     setMissing({ body: !body.trim(), place: !chosen })
-    setSavedAt(null)
+    setSaved(null)
     if (!body.trim() || !chosen) return
-    submit(() => saveThought({ clientId, shelfEntryId, body, place: chosen }), () => {
-      const section = sections.find((s) => 'sectionId' in chosen && s.id === chosen.sectionId)
-      setSavedAt(section ? nameOf(section) : 'label' in chosen ? chosen.label : '')
+    submit(() => saveThought({ clientId, shelfEntryId, body, place: chosen }), (now) => {
+      setSaved({
+        ...('sectionId' in chosen ? { sectionId: chosen.sectionId, label: '' } : { sectionId: null, label: chosen.label }),
+        moved: now.current_section_id !== sectionId || now.current_label !== label,
+      })
       setBody('')
       renewClientId()
     })
   }
 
+  // Looked up while rendering: a name that was hidden until now is shown once its section is reached.
+  const savedSection = sections.find((s) => s.id === saved?.sectionId)
   return (
     <form className="stack" noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
-      {savedAt !== null && <Msg title={t('journal.saved', { section: savedAt })} />}
+      {saved && (
+        <Msg title={t('journal.saved', { section: savedSection ? nameOf(savedSection) : saved.label })}>
+          {saved.moved && <p>{savedSection ? t('journal.placeMoved', { section: nameOf(savedSection) }) : t('progress.updated', { section: saved.label })}</p>}
+        </Msg>
+      )}
       <FailureMsg failure={failure} title={t('journal.saveError')} />
       <TextArea label={t('journal.textLabel')} placeholder={t('journal.textPlaceholder')} value={body} onValue={setBody} maxLength={10000}
         error={missing.body && !body.trim() && t('validation.textRequired')} />

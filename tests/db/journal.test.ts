@@ -2,8 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { getBook, searchBooks } from '@/server/books'
 import { deleteEntry, getReflection, listJournal, saveReflection, saveThought, updateThought } from '@/server/journal'
-import { addToShelf, getHome, removeFromShelf, setPlace, setStatus } from '@/server/shelf'
-import { ANIMAL_FARM, bookSection, connect, join, newClub, newUser, PRAYER_OF_ANXIETY, readingAt, signIn, type TestUser } from './helpers'
+import { getClubPage } from '@/server/clubs'
+import { setClubPlace } from '@/server/places'
+import { addToShelf, getHome, getPlace, removeFromShelf, setPlace, setStatus } from '@/server/shelf'
+import { ANIMAL_FARM, bookSection, clubSection, connect, join, newClub, newThread, newUser, PRAYER_OF_ANXIETY, readingAt, signIn, type TestUser } from './helpers'
 
 const EARLY = 'I trust the pigs so far. I wonder if I’ll change my mind.'
 
@@ -101,6 +103,77 @@ describe('writing thoughts', () => {
     expect((await reader.db.from('shelf_entries').delete().eq('id', again.id)).error?.code).toBe('23503')
     await removeFromShelf(reader.db, again.id)
     expect((await reader.db.from('shelf_entries').select('id').eq('id', again.id)).data).toEqual([])
+  })
+})
+
+describe('where a saved thought leaves the reader', () => {
+  const setUp = async (name: string) => {
+    const reader = await newUser(name)
+    const shelf = await addToShelf(reader.db, { bookId: ANIMAL_FARM, status: 'reading' })
+    const write = async (position: number, clientId = randomUUID()) => saveThought(reader.db, {
+      clientId, shelfEntryId: shelf.id, body: `at ${position}`, place: { sectionId: await bookSection(ANIMAL_FARM, position) },
+    })
+    const writeAt = (label: string) => saveThought(reader.db, { clientId: randomUUID(), shelfEntryId: shelf.id, body: 'x', place: { label } })
+    const place = () => getPlace(reader.db, shelf.id)
+    const at = async (position: number) => ({ current_section_id: await bookSection(ANIMAL_FARM, position), current_label: null })
+    return { reader, shelf, write, writeAt, place, at }
+  }
+
+  it('should set the place when there was none, and move it forward but never back', async () => {
+    const { write, place, at } = await setUp('Mover')
+    await write(2)
+    expect(await place()).toEqual(await at(2))
+    await write(5)
+    expect(await place()).toEqual(await at(5))
+    await write(3)
+    expect(await place()).toEqual(await at(5))
+  })
+
+  it('should not move the place again when a lost save is retried after the reader corrected it', async () => {
+    const { reader, shelf, write, place, at } = await setUp('Corrector')
+    const clientId = randomUUID()
+    await write(6, clientId)
+    await setPlace(reader.db, { shelfEntryId: shelf.id, place: { sectionId: await bookSection(ANIMAL_FARM, 2) } })
+    await write(6, clientId)
+    expect(await place()).toEqual(await at(2))
+  })
+
+  it('should leave a finished book and a book still waiting to be read alone', async () => {
+    const { reader, shelf, write, place, at } = await setUp('Finished')
+    await write(2)
+    await setStatus(reader.db, { shelfEntryId: shelf.id, status: 'finished' })
+    await write(9)
+    expect(await place()).toEqual(await at(2))
+    await setStatus(reader.db, { shelfEntryId: shelf.id, status: 'want' })
+    await write(10)
+    expect(await place()).toEqual(await at(2))
+  })
+
+  it('should let the reader\'s own words fill an empty place, but never replace a section or give way to one', async () => {
+    const worded = await setUp('Worded')
+    await worded.writeAt('Opening section')
+    expect(await worded.place()).toEqual({ current_section_id: null, current_label: 'Opening section' })
+    await worded.write(4)
+    expect(await worded.place()).toEqual({ current_section_id: null, current_label: 'Opening section' })
+    const sectioned = await setUp('Sectioned')
+    await sectioned.write(2)
+    await sectioned.writeAt('Somewhere later')
+    expect(await sectioned.place()).toEqual(await sectioned.at(2))
+  })
+
+  it('should open a matching club up to there, and never close one the reader had already opened further', async () => {
+    const { reader, write } = await setUp('Club Reader')
+    const host = await newUser('Host')
+    const [club, ahead] = await Promise.all([newClub(host), newClub(host)])
+    await Promise.all([join(reader, club), join(reader, ahead)])
+    const threads = async (id: string) => (await getClubPage(reader.db, id, reader.reader))?.threads.length
+    await Promise.all([newThread(host, club, 2), newThread(host, club, 3), newThread(host, ahead, 7)])
+    await setClubPlace(reader.db, reader.id, { clubId: ahead, sectionId: await clubSection(ahead, 7) })
+    expect([await threads(club), await threads(ahead)]).toEqual([0, 1])
+    await write(2)
+    expect([await threads(club), await threads(ahead)]).toEqual([1, 1])
+    await write(3)
+    expect([await threads(club), await threads(ahead)]).toEqual([2, 1])
   })
 })
 

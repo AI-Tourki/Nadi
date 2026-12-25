@@ -83,8 +83,7 @@ function CurrentBook({ entry, clubs }: { entry: Home['reading'][number]; clubs: 
             </div>
           </div>
           {section && <div><ReadingLine total={total} at={[section.position]} /></div>}
-          {/* Remounted when the place changes, so the composer starts from it. */}
-          <Composer key={`${entry.current_section_id}${entry.current_label}`} shelfEntryId={entry.id} sections={entry.sections} showAudience
+          <Composer key={entry.id} shelfEntryId={entry.id} sections={entry.sections} showAudience
             sectionId={entry.current_section_id} label={entry.current_label} />
         </div>
         <div className="stack g2">
