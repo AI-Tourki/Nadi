@@ -1,0 +1,98 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+import { env } from '@/lib/env'
+import { removeAvatar, uploadAvatar } from '@/server/account'
+import { getPublicProfile } from '@/server/people'
+import { ANIMAL_FARM, connect, join, manage, newClub, newUser, readingAt, type TestUser } from './helpers'
+
+const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])
+const publicUrl = (id: string) => `${env.supabaseUrl}/storage/v1/object/public/avatars/${id}/avatar?t=${Math.random()}`
+
+describe('profiles', () => {
+  let person: TestUser, visitor: TestUser, host: TestUser
+  let openClub: string, privateClub: string
+  const show = (flags: { show_shelves?: boolean; show_progress?: boolean; show_clubs?: boolean }) => person.db.from('profiles').update(flags).eq('id', person.id)
+  const seen = async () => {
+    const profile = await getPublicProfile(visitor.db, person.id)
+    if (!profile) throw new Error('profile missing')
+    return profile
+  }
+
+  beforeAll(async () => {
+    ;[person, visitor, host] = await Promise.all([newUser('Person'), newUser('Visitor'), newUser('Host')])
+    openClub = await newClub(host)
+    privateClub = await newClub(host, { join: 'approval' })
+    await Promise.all([join(person, openClub), join(person, privateClub)])
+    await manage(host, privateClub, person, 'approve')
+    await readingAt(person, ANIMAL_FARM, 3)
+  })
+
+  it('should show nothing but the public basics until the person opts in', async () => {
+    expect(await seen()).toMatchObject({ name: 'Person', shelf: [], joinedClubs: [] })
+    expect((await connect().rpc('profile_shelf', { p_profile: person.id })).data).toEqual([])
+    expect((await connect().rpc('profile_clubs', { p_profile: person.id })).data).toEqual([])
+  })
+
+  it('should show another account exactly what is switched on, and stop when it is off', async () => {
+    await show({ show_progress: true })
+    expect((await seen()).shelf).toEqual([])
+    await show({ show_shelves: true, show_progress: false })
+    expect((await seen()).shelf).toMatchObject([{ book: { id: ANIMAL_FARM }, status: 'reading', sectionPosition: null }])
+    await show({ show_progress: true })
+    expect((await seen()).shelf).toMatchObject([{ sectionPosition: 3, sectionCount: 10 }])
+    await show({ show_shelves: false })
+    expect((await seen()).shelf).toEqual([])
+  })
+
+  it('should never show membership of an approval club, even if the host opens it later', async () => {
+    await show({ show_clubs: true })
+    expect((await seen()).joinedClubs.map((c) => c.id)).toEqual([openClub])
+    await host.db.from('clubs').update({ join_policy: 'open' }).eq('id', privateClub)
+    expect((await seen()).joinedClubs.map((c) => c.id)).toEqual([openClub])
+  })
+
+  it('should never carry an email address', async () => {
+    const raw = await visitor.db.from('profiles').select('*').eq('id', person.id).single()
+    expect(JSON.stringify([raw.data, await seen()])).not.toContain('@')
+  })
+
+  it('should let only the owner edit', async () => {
+    expect((await visitor.db.from('profiles').update({ bio: 'hacked' }).eq('id', person.id).select('id')).data).toEqual([])
+    expect((await person.db.from('profiles').update({ bio: 'قارئ' }).eq('id', person.id).select('bio')).data).toEqual([{ bio: 'قارئ' }])
+    expect((await seen()).bio).toBe('قارئ')
+    expect((await connect().from('profiles').update({ bio: 'x' }).eq('id', person.id)).error?.code).toBe('42501')
+  })
+
+  it('should publish an uploaded photo, replace it, and remove it', async () => {
+    await uploadAvatar(person.db, person.id, new Blob([png]))
+    const first = (await seen()).avatarUrl
+    expect(first).toContain(person.id)
+    expect((await fetch(publicUrl(person.id))).headers.get('content-type')).toBe('image/png')
+    await uploadAvatar(person.db, person.id, new Blob([png]))
+    expect((await seen()).avatarUrl).not.toBe(first)
+    await removeAvatar(person.db, person.id)
+    expect((await seen()).avatarUrl).toBeNull()
+    expect((await fetch(publicUrl(person.id))).ok).toBe(false)
+  })
+
+  it('should refuse files that are not photos or are too large, also straight at storage', async () => {
+    await expect(uploadAvatar(person.db, person.id, new Blob(['<svg/>'], { type: 'image/png' }))).rejects.toThrow('photo_wrong_type')
+    const large = new Uint8Array(2 * 1024 * 1024 + 1)
+    await expect(uploadAvatar(person.db, person.id, new Blob([large]))).rejects.toThrow('photo_too_large')
+    const bucket = person.db.storage.from('avatars')
+    expect((await bucket.upload(`${person.id}/avatar`, large, { contentType: 'image/png', upsert: true })).error).not.toBeNull()
+    expect((await bucket.upload(`${person.id}/avatar`, png, { contentType: 'image/svg+xml', upsert: true })).error).not.toBeNull()
+  })
+
+  it('should keep people out of each other\'s photo folders', async () => {
+    await uploadAvatar(person.db, person.id, new Blob([png]))
+    for (const db of [visitor.db, connect()]) {
+      const bucket = db.storage.from('avatars')
+      expect((await bucket.upload(`${person.id}/avatar`, png, { contentType: 'image/png', upsert: true })).error).not.toBeNull()
+      expect((await bucket.list(person.id)).data ?? []).toEqual([])
+      await bucket.remove([`${person.id}/avatar`])
+    }
+    expect((await fetch(publicUrl(person.id))).ok).toBe(true)
+    // One file each: no filling the bucket under other names.
+    expect((await person.db.storage.from('avatars').upload(`${person.id}/second`, png, { contentType: 'image/png' })).error).not.toBeNull()
+  })
+})
