@@ -1,0 +1,121 @@
+'use server'
+
+import type { AuthError } from '@supabase/supabase-js'
+import { getLocale } from 'next-intl/server'
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import type { z } from 'zod'
+import { env } from '@/lib/env'
+import { AppError, type Result } from '@/lib/result'
+import { safeNext } from '@/lib/safe-next'
+import { changePasswordSchema, emailSchema, newPasswordSchema, signInSchema, signUpSchema } from '@/lib/schemas'
+import { createClient, type Db } from '@/lib/supabase/server'
+import { runAsAnyone, runAsUser } from './run'
+
+function toAuthError(error: AuthError): AppError {
+  switch (error.code) {
+    case 'invalid_credentials': return new AppError('wrong_credentials')
+    case 'email_not_confirmed': return new AppError('email_not_confirmed')
+    case 'weak_password': return new AppError('weak_password')
+    case 'same_password': return new AppError('same_password')
+    case 'over_email_send_rate_limit':
+    case 'over_request_rate_limit': return new AppError('rate_limited')
+    case 'session_not_found':
+    case 'user_not_found': return new AppError('not_signed_in')
+    default:
+      console.error('Unexpected auth error', error.code, error.message)
+      return new AppError('unexpected')
+  }
+}
+
+/** Where an emailed link lands. The page to continue to travels inside it. */
+function confirmUrl(next: string) {
+  return `${env.siteUrl}/auth/confirm?next=${encodeURIComponent(next)}`
+}
+
+async function home() {
+  return `/${await getLocale()}`
+}
+
+/** Succeeds the same way for an address that already has an account, so it cannot be used to look people up. */
+export async function signUp(input: z.input<typeof signUpSchema>): Promise<Result<{ email: string }>> {
+  return runAsAnyone(signUpSchema, input, async ({ email, password, displayName, next }) => {
+    const { error } = await (await createClient()).auth.signUp({
+      email, password,
+      options: { data: { display_name: displayName }, emailRedirectTo: confirmUrl(safeNext(next, await home())) },
+    })
+    if (error && error.code !== 'user_already_exists') throw toAuthError(error)
+    return { email }
+  })
+}
+
+export async function resendConfirmation(input: z.input<typeof emailSchema>): Promise<Result> {
+  return runAsAnyone(emailSchema, input, async ({ email, next }) => {
+    const { error } = await (await createClient()).auth.resend({
+      type: 'signup', email, options: { emailRedirectTo: confirmUrl(safeNext(next, await home())) },
+    })
+    if (error) throw toAuthError(error)
+    return null
+  })
+}
+
+/** Redirects to `next` on success, so it only ever returns a failure. */
+export async function signIn(input: z.input<typeof signInSchema>): Promise<Result> {
+  const result = await runAsAnyone(signInSchema, input, async ({ email, password, next }) => {
+    const { error } = await (await createClient()).auth.signInWithPassword({ email, password })
+    if (error) throw toAuthError(error)
+    return safeNext(next, await home())
+  })
+  if (!result.ok) return result
+  revalidatePath('/', 'layout') // Drops anything the browser prefetched as a guest.
+  redirect(result.data)
+}
+
+export async function signOut(): Promise<void> {
+  // This browser only; other devices stay signed in.
+  const { error } = await (await createClient()).auth.signOut({ scope: 'local' })
+  if (error) console.error('Sign-out could not reach the auth server', error.message)
+  revalidatePath('/', 'layout')
+  redirect(await home())
+}
+
+/** Says nothing about whether the address has an account. */
+export async function requestPasswordReset(input: z.input<typeof emailSchema>): Promise<Result> {
+  return runAsAnyone(emailSchema, input, async ({ email, next }) => {
+    const base = await home()
+    const target = `${base}/new-password?next=${encodeURIComponent(safeNext(next, base))}`
+    const { error } = await (await createClient()).auth.resetPasswordForEmail(email, { redirectTo: confirmUrl(target) })
+    if (error) throw toAuthError(error)
+    return null
+  })
+}
+
+/** After following a reset link, which signs the person in. */
+export async function setNewPassword(input: z.input<typeof newPasswordSchema>): Promise<Result<{ next: string }>> {
+  return runAsUser(newPasswordSchema, input, async (db, { password, next }) => {
+    const { error } = await db.auth.updateUser({ password })
+    if (error) throw toAuthError(error)
+    await endOtherSessions(db)
+    return { next: safeNext(next, await home()) }
+  })
+}
+
+export async function changePassword(input: z.input<typeof changePasswordSchema>): Promise<Result> {
+  return runAsUser(changePasswordSchema, input, async (db, { currentPassword, password }) => {
+    const { data } = await db.auth.getUser()
+    if (!data.user?.email) throw new AppError('not_signed_in')
+    // Proves it is them, and gives the fresh session that changing a password requires.
+    const signedIn = await db.auth.signInWithPassword({ email: data.user.email, password: currentPassword })
+    if (signedIn.error) throw toAuthError(signedIn.error)
+    const { error } = await db.auth.updateUser({ password })
+    if (error) throw toAuthError(error)
+    await endOtherSessions(db)
+    return null
+  })
+}
+
+/** Whoever knew the old password should not stay signed in with it. */
+async function endOtherSessions(db: Db) {
+  const { error } = await db.auth.signOut({ scope: 'others' })
+  if (error) console.error('Could not end other sessions', error.message)
+}
