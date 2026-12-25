@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { LanguageChoice, ProfileForm, SignOutButton, VisibilityForm } from '@/components/settings/forms'
+import { Address } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
 import { requireUser } from '@/server/require-user'
 
@@ -18,7 +19,7 @@ export default async function SettingsPage({ params }: PageProps<'/[locale]/sett
       <section className="stack">
         <div>
           <p className="label">{t('settings.email')}</p>
-          <p><bdi dir="ltr">{data.user?.email}</bdi></p>
+          <p><Address>{data.user?.email ?? ''}</Address></p>
           <p className="help">{t('auth.emailHelp')}</p>
         </div>
         <div className="row"><Link className="btn sec" href="/settings/password">{t('settings.changePassword')}</Link><SignOutButton /></div>

@@ -16,6 +16,11 @@ export function Prose({ children, className = 'read' }: { children: string; clas
   return <p className={`${className} whitespace-pre-line`} lang={langOf(children)} dir="auto">{children}</p>
 }
 
+/** Always left to right, and kept in one piece unless it is longer than the line. */
+export function Address({ children }: { children: string }) {
+  return <bdi dir="ltr" className="inline-block max-w-full">{children}</bdi>
+}
+
 export function Who({ audience }: { audience: 'you' | 'members' | 'public' }) {
   const t = useTranslations('common')
   const [icon, label] = ({

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { saveThought } from '@/server/journal'
+import { addToShelf } from '@/server/shelf'
 import { getThread } from '@/server/threads'
 import { ANIMAL_FARM, bookSection, clubSection, join, newClub, newThread, newUser, PRAYER_OF_ANXIETY, readingAt, tryReply } from '../db/helpers'
 import { expect, expectNoSidewaysScroll, person, signIn, test } from './support'
@@ -54,6 +55,45 @@ test('1. a new reader signs up, finds Animal Farm and keeps a private Chapter 2 
   await expect(again.getByRole('heading', { name: t('reader.lastThought') })).toBeVisible()
   await expect(again.getByText(EARLY)).toBeVisible()
   await later.close()
+})
+
+test('a first thought sets the reader’s place and says so', async ({ page, t, lang }) => {
+  const reader = await newUser('Placeless Reader')
+  await addToShelf(reader.db, { bookId: ANIMAL_FARM, status: 'reading' })
+  await signIn(page, t, lang, reader, `/${lang}/books/${ANIMAL_FARM}`)
+  await expect(page.getByText(t('progress.unknown'))).toBeVisible()
+  const write = async (n: number) => {
+    await page.getByLabel(t('journal.textLabel')).fill(`Thought ${n}`)
+    await page.getByLabel(t('journal.sectionLabel'), { exact: true }).selectOption({ label: chapter(lang, n) })
+    await page.getByRole('button', { name: t('journal.save') }).click()
+    await expect(page.getByText(t('journal.saved', { section: chapter(lang, n) }))).toBeVisible()
+  }
+  await write(2)
+  await expect(page.getByText(t('journal.placeMoved', { section: chapter(lang, 2) }))).toBeVisible()
+  await expect(page.getByText(t('progress.now', { section: chapter(lang, 2) }))).toBeVisible()
+  await write(1) // looking back: saved, but nobody is moved
+  await expect(page.getByText(t('journal.placeMoved', { section: chapter(lang, 1) }))).toHaveCount(0)
+  await expect(page.getByText(t('progress.now', { section: chapter(lang, 2) }))).toBeVisible()
+
+  await page.goto(`/${lang}`)
+  await expect(page.getByText(t('progress.now', { section: chapter(lang, 2) }))).toBeVisible()
+  await expect(page.getByLabel(t('journal.sectionLabel'), { exact: true })).toHaveValue(await bookSection(ANIMAL_FARM, 2))
+})
+
+test('an emailed address reads left to right and in one piece', async ({ page, t, lang }) => {
+  const short = `manager-review-${randomUUID().slice(0, 4)}@example.test`
+  const long = `a-very-long-address-that-cannot-fit-on-one-line-${randomUUID()}@example.test`
+  for (const email of [short, long]) {
+    await page.goto(`/${lang}/sign-up`)
+    await page.getByLabel(t('auth.displayName')).fill('Reader')
+    await page.getByLabel(t('auth.email')).fill(email)
+    await page.getByLabel(t('auth.password'), { exact: true }).fill(randomUUID())
+    await page.getByRole('button', { name: t('auth.signUp') }).click()
+    const address = page.getByRole('status').locator('bdi', { hasText: email })
+    await expect(address).toHaveCSS('direction', 'ltr')
+    if (email === short) expect(await address.evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length })).toBe(1)
+    await expectNoSidewaysScroll(page)
+  }
 })
 
 test('a failed save keeps the text and the retry does not duplicate it', async ({ page, t, lang }) => {

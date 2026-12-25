@@ -6,7 +6,7 @@ import { Link, useRouter } from '@/i18n/navigation'
 import { emailSchema, PASSWORD_MIN } from '@/lib/schemas'
 import { requestPasswordReset, resendConfirmation, setNewPassword, signIn, signUp } from '@/server/actions/auth'
 import { Button, FailureMsg, LinkButton, TextField } from '../form'
-import { Msg } from '../ui'
+import { Address, Msg } from '../ui'
 import { useSubmit } from '../use-submit'
 
 const validEmail = (email: string) => emailSchema.shape.email.safeParse(email.trim()).success
@@ -101,12 +101,13 @@ function CheckEmail({ email, next }: { email: string; next?: string }) {
   const t = useTranslations()
   const { submit, pending, failure } = useSubmit()
   const [resent, setResent] = useState(false)
+  const [before, after] = t('auth.checkEmailBody', { email }).split(email)
   return (
     <>
       {resent && <Msg title={t('auth.resent')} />}
       <FailureMsg failure={failure} title={t('errors.generic')} />
       <h1>{t('auth.checkEmailTitle')}</h1>
-      <p role="status">{t('auth.checkEmailBody', { email })}</p>
+      <p role="status">{before}<Address>{email}</Address>{after}</p>
       {!resent && <Button look="sec" pending={pending} onClick={() => submit(() => resendConfirmation({ email, next }), () => setResent(true))}>{t('auth.resend')}</Button>}
     </>
   )

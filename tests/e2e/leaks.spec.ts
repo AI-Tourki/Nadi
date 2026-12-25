@@ -99,6 +99,19 @@ test('nothing beyond the reader’s place reaches the browser', async ({ page, r
   })
 })
 
+test('every kind of response refuses framing and type guessing', async ({ request, lang }) => {
+  const requests: [string, Record<string, string>][] = [
+    [`/${lang}`, {}], [`/${lang}`, { rsc: '1' }], [`/${lang}/settings/account/delete`, {}], [`/${lang}/nope`, {}],
+    ['/auth/confirm', {}], ['/art/mark.svg', {}],
+  ]
+  for (const [path, headers] of requests) {
+    const response = await request.get(path, { headers, maxRedirects: 0 })
+    expect(response.headers(), path).toMatchObject({
+      'content-security-policy': "frame-ancestors 'none'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin',
+    })
+  }
+})
+
 test('private pages are refused to others and never stored by shared caches', async ({ page, request, t, lang }) => {
   const [owner, other] = await Promise.all([newUser('Owner'), newUser('Other')])
   const shelf = await addToShelf(owner.db, { bookId: ANIMAL_FARM, status: 'reading' })
