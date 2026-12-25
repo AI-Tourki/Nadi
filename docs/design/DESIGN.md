@@ -116,7 +116,7 @@ Omit the line when a book has no ordered sections.
 - Vocabulary: thought `خاطرة`, final reflection `التأمل الختامي`, club `نادٍ`, host `المضيف`, discussion `نقاش`, activity `المستجدات`, section `قسم`, place `موضع`.
 - Every Arabic plural has all six forms. Run counts through ICU; never join a number to a noun by hand.
 - `participation.post{Start}{Reply}` has one sentence per permission pair. Build the plain-language rules as `join*` + `post*`.
-- Section labels: print `section.chapter` from a stored number where there is one. Print a host's or reader's own label exactly as typed.
+- Section labels are stored as `label_ar` and `label_en`. When someone enters a number of chapters, fill both from `section.chapter`. Print the one for the interface language and fall back to the other. Print a host's or reader's own label exactly as typed.
 - `common.sample` is for development seed data only. Production never shows it.
 
 ## Surface notes
