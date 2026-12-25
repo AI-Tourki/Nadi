@@ -108,7 +108,7 @@ Omit the line when a book has no ordered sections.
 - Email and password fields are always `dir="ltr"`.
 - `messages/*.json` wraps names and titles in U+2068/U+2069 isolates, so mixed titles hold together where markup is impossible (page titles, `aria-label`, notifications).
   They are invisible, but a test that matches the exact text must include them or match a part.
-- Arabic digits: plain `ar` prints 0-9 in Node 22. The copy works with either set; see owner choices.
+- Arabic digits: plain `ar` prints 0-9 in Node 22. The copy works with either set; see owner decisions.
 
 ## Copy
 
@@ -142,10 +142,12 @@ Omit the line when a book has no ordered sections.
 HTML in `prototypes/ar`, `prototypes/en` and `prototypes/index.html` is generated. Edit `prototypes/src/`, `tokens.css` or `messages/`, then run
 `node docs/design/prototypes/src/build.mjs` (it needs `intl-messageformat`, which `next-intl` installs). A missing message key stops the build.
 
-## Owner choices
+## Owner decisions
 
-1. **Arabic name.** The wordmark reads نادي. The brief says "NADI" only.
-2. **Digits in Arabic.** Now 2; the alternative is ٢. Switching is a locale setting (`ar-u-nu-arab`), not a copy change.
-3. **Fig as the signature colour**, with green for actions.
-4. **Headline.** The Arabic (`لكل كتاب خاطرة تستحق أن تبقى`) is its own line, not a translation of the English one.
+The owner approved this design on 2026-12-25, as built:
+
+1. **Arabic name:** نادي.
+2. **Digits in Arabic:** 2, not ٢.
+3. **Colour:** fig as the signature, green for actions.
+4. **Arabic headline:** `لكل كتاب خاطرة تستحق أن تبقى`.
 5. **Light only.** No dark theme in v1.
