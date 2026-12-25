@@ -30,7 +30,7 @@ export async function shareEntry(input: z.input<typeof shareSchema>): Promise<Re
 
 export async function editThread(input: z.input<typeof editThreadSchema>): Promise<Result> {
   return runAsUser(editThreadSchema, input, async (db, t) => {
-    unwrap(await db.from('threads').update({ title: t.title, body: t.body, visibility: t.visibility })
+    unwrap(await db.from('threads').update({ title: t.title || null, body: t.body, visibility: t.visibility })
       .eq('id', t.threadId).select('id').maybeSingle())
     return null
   })

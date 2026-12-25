@@ -76,7 +76,7 @@ export async function signOut(): Promise<void> {
   const { error } = await (await createClient()).auth.signOut({ scope: 'local' })
   if (error) console.error('Sign-out could not reach the auth server', error.message)
   revalidatePath('/', 'layout')
-  redirect(await home())
+  redirect(`${await home()}/sign-in?status=signed-out`)
 }
 
 /** Says nothing about whether the address has an account. */

@@ -38,7 +38,7 @@ describe('the private journal', () => {
       expect((await person.db.from('journal_entries').select('*')).data).toEqual([])
       expect((await person.db.from('journal_entries').select('*').eq('id', noteId)).data).toEqual([])
       expect((await person.db.from('shelf_entries').select('*').eq('id', shelfId)).data).toEqual([])
-      expect(await getReflection(person.db, shelfId)).toBeNull()
+      expect(await getReflection(person.db, ANIMAL_FARM)).toBeNull()
       expect((await getBook(person.db, ANIMAL_FARM, person.id))?.journal).toEqual([])
       expect((await getBook(person.db, ANIMAL_FARM, reader.id))?.journal).toEqual([])
     }
@@ -119,28 +119,28 @@ describe('finishing a book', () => {
 
     await setStatus(reader.db, { shelfEntryId: shelf.id, status: 'finished' })
     expect((await getHome(reader.db, reader.id)).awaitingReflection.map((s) => s.id)).toEqual([shelf.id])
-    const page = await getReflection(reader.db, shelf.id)
+    const page = await getReflection(reader.db, ANIMAL_FARM)
     expect(page).toMatchObject({ original: { id: first.id, section_label_en: 'Chapter 2' }, reflection: null })
-    expect((await getReflection(reader.db, shelf.id, second.id))?.original?.id).toBe(second.id)
+    expect((await getReflection(reader.db, ANIMAL_FARM, second.id))?.original?.id).toBe(second.id)
 
     // Two tabs, then a reopened book: still one reflection, and the original untouched.
     await Promise.all([reflect('I was wrong.'), reflect('I was wrong.')])
     await setStatus(reader.db, { shelfEntryId: shelf.id, status: 'reading' })
     await setStatus(reader.db, { shelfEntryId: shelf.id, status: 'finished' })
     await reflect('I was so wrong.')
-    const after = await getReflection(reader.db, shelf.id)
+    const after = await getReflection(reader.db, ANIMAL_FARM)
     expect(after).toMatchObject({ original: { body: EARLY }, reflection: { body: 'I was so wrong.', reflects_on_id: first.id } })
     expect((await listJournal(reader.db, shelf.id)).filter((e) => e.kind === 'reflection')).toHaveLength(1)
 
     await deleteEntry(reader.db, first.id)
-    expect(await getReflection(reader.db, shelf.id)).toMatchObject({ original: null, reflection: { body: 'I was so wrong.' } })
+    expect(await getReflection(reader.db, ANIMAL_FARM)).toMatchObject({ original: null, reflection: { body: 'I was so wrong.' } })
   })
 
   it('should offer a first reflection when nothing was written along the way', async () => {
     const reader = await newUser('Quiet')
     const shelf = await addToShelf(reader.db, { bookId: ANIMAL_FARM, status: 'finished' })
-    expect(await getReflection(reader.db, shelf.id)).toMatchObject({ original: null, reflection: null, thoughts: [] })
+    expect(await getReflection(reader.db, ANIMAL_FARM)).toMatchObject({ original: null, reflection: null, thoughts: [] })
     await saveReflection(reader.db, { clientId: randomUUID(), shelfEntryId: shelf.id, body: 'What stayed with me.', reflectsOnId: null })
-    expect((await getReflection(reader.db, shelf.id))?.reflection?.body).toBe('What stayed with me.')
+    expect((await getReflection(reader.db, ANIMAL_FARM))?.reflection?.body).toBe('What stayed with me.')
   })
 })

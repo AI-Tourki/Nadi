@@ -24,7 +24,8 @@ export async function GET(request: NextRequest) {
     confirmed = !(await auth.exchangeCodeForSession(code)).error
   }
   // Built on the configured address: request.url can carry an internal host behind a proxy.
-  return NextResponse.redirect(new URL(confirmed ? next : `/${locale}/link-expired`, env.siteUrl), {
+  const expired = `/${locale}/link-expired?${new URLSearchParams({ next, ...(type === 'recovery' && { type }) })}`
+  return NextResponse.redirect(new URL(confirmed ? next : expired, env.siteUrl), {
     headers: { 'Cache-Control': 'private, no-store' },
   })
 }

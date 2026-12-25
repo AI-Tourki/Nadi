@@ -57,6 +57,7 @@
     "enName": "English"
   },
   "section": {
+    "mayReveal": "These names may give something away. Hide each one until a reader gets there.",
     "beforeStart": "Before you start",
     "chapter": "Chapter {number}",
     "partChapter": "Part {part}, Chapter {number}",
@@ -110,6 +111,7 @@
     "howExampleNote": "Example, from Animal Farm"
   },
   "discover": {
+    "missingPrompt": "Can’t see the book you mean?",
     "title": "Discover",
     "tabBooks": "Books",
     "tabClubs": "Clubs",
@@ -580,6 +582,10 @@
     "errorTitle": "Your activity didn’t load"
   },
   "auth": {
+    "continue": "Continue",
+    "samePassword": "That’s the password you already use.",
+    "wrongCurrentPassword": "That isn’t your current password.",
+    "currentPassword": "Current password",
     "signInTitle": "Welcome back",
     "signUpTitle": "Create an account",
     "returnTo": "You’ll go back to \u2068{title}\u2069 after this.",

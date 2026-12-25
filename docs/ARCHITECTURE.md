@@ -36,6 +36,7 @@ The service-role key is used in one place only: account deletion. It is imported
 | `club_sections` | The club's own ordered stopping points, copied from the book or set by the host. Optional `book_section_id`. |
 | `club_members` | One per (club, user). Status `pending`, `approved`, `removed`. `is_selected` grants posting where policy is `selected`. |
 | `club_progress` | One per (club, user). Owner only: hosts cannot see how far a member has read. |
+| `club_visits` | One per (club, user). Owner only. When the reader last opened the club. |
 | `threads`, `replies` | Club content. A thread has a club section and `visibility` (`members` or `public`). |
 | `shared_entries` | Owner-only link from journal entry to thread. Kept off `threads` so nobody else learns a post came from a note. |
 | `reports` | Visible to the reporter and the club's host. |
@@ -47,6 +48,7 @@ The service-role key is used in one place only: account deletion. It is imported
 - **Membership changes** (join, approve, decline, remove, grant posting) go through database functions. Clients get no
   direct update grant on `status` or `is_selected`. `removed` is kept so a removed person cannot rejoin an open club.
 - **Joining twice** is a no-op that returns the existing membership.
+- **Declined is not removed.** Declining deletes the request, so the person may ask again (rate limited). Removal is final.
 - **Public previews.** The author, not the host, chooses "members only" (default) or "also visible to visitors" when posting.
   Replies are always members only. Previews still obey spoiler gating.
 - **Spoiler position.** Unknown progress shows only sections marked spoiler-free (position 0, "Before you start").
@@ -56,6 +58,8 @@ The service-role key is used in one place only: account deletion. It is imported
 - **Club progress** is seeded from the shelf only on an exact section match; otherwise ask. After that, whichever the reader
   updated most recently counts.
 - **Sharing** inserts a new thread with copied text and a row in `shared_entries`. Editing either side never touches the other.
+  The reader may edit the copy before publishing; exactly the text they confirmed is published, never the note re-read from the database.
+  A title is offered from the thought's first words and may be left blank; lists then show the start of the text, under the same gating.
 - **Finishing.** The earliest thought is offered first and the reader can pick another. One reflection per shelf entry, enforced by a
   partial unique index, so refresh and reopen edit the same reflection. Deleting the original keeps the reflection.
 - **Repeat submissions.** Creates carry a client-generated UUID with a unique constraint per author; a retry returns the first row.
@@ -65,9 +69,15 @@ The service-role key is used in one place only: account deletion. It is imported
 - **Rate limits** are enforced in Postgres per user over a time window, on books, clubs, joins, threads, replies and reports.
 - **Reports.** The host can keep the post, move it to a later section (fixes a mis-tagged spoiler), or remove it.
 - **Profile clubs.** Hosted clubs are always public. Joined clubs appear only if the person opts in and the club has open joining;
-  approval-club membership is never shown.
+  approval-club membership is never shown. `club_members.joined_openly` records how each person joined, so a host who later opens an
+  approval club does not expose the people who joined it privately.
+- **Avatars** use one fixed path per person, `<user id>/avatar`, so nobody can fill the bucket. The profile stores when it changed, which
+  versions the public URL.
+- **Finished means reached.** Marking a book finished opens every section of its clubs, even where sections do not match exactly.
+  Authors can always open their own posts.
+- **New in your clubs.** `club_visits` stores when a reader last opened a club. Owner only, like progress.
 - **Auth.** Email and password with email confirmation and a reset route. The `next` parameter accepts same-site paths only.
-- **Caching.** Anything that depends on a user is rendered dynamically. No personal or member-only data in shared caches or metadata.
+- **Caching.** Anything that depends on a user is rendered dynamically. Next.js Cache Components stay off. No personal or member-only data in shared caches or metadata.
 
 ### Deleting an account
 

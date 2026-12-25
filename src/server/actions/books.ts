@@ -1,12 +1,12 @@
 'use server'
 
 import type { z } from 'zod'
-import { check, unwrap, type Result } from '@/lib/result'
-import { bookSectionsSchema, newBookSchema, titlesSchema } from '@/lib/schemas'
+import { unwrap, type Result } from '@/lib/result'
+import { newBookSchema, titlesSchema } from '@/lib/schemas'
 import { similarBooks } from '@/server/books'
 import { runAsUser } from './run'
 
-function toRows(sections: z.output<typeof bookSectionsSchema>['sections']) {
+function toRows(sections: z.output<typeof newBookSchema>['sections']) {
   return sections.map((s) => ({ label_ar: s.labelAr, label_en: s.labelEn, label_reveals_plot: s.revealsPlot }))
 }
 
@@ -23,12 +23,4 @@ export async function createBook(input: z.input<typeof newBookSchema>): Promise<
       p_author_ar: b.authorAr, p_author_en: b.authorEn, p_sections: toRows(b.sections),
     })),
   }))
-}
-
-/** Only for a book that has no reading order yet. */
-export async function addBookSections(input: z.input<typeof bookSectionsSchema>): Promise<Result> {
-  return runAsUser(bookSectionsSchema, input, async (db, { bookId, sections }) => {
-    check(await db.rpc('add_book_sections', { p_book: bookId, p_sections: toRows(sections) }))
-    return null
-  })
 }

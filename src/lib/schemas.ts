@@ -19,7 +19,6 @@ export const newBookSchema = z.object({
   clientId, titleAr: optionalText(200), titleEn: optionalText(200), authorAr: optionalText(200), authorEn: optionalText(200),
   sections: z.array(section).max(200).default([]),
 }).refine((b) => b.titleAr || b.titleEn, { path: ['title'] })
-export const bookSectionsSchema = z.object({ bookId: id, sections: z.array(section).min(1).max(200) })
 
 export const addToShelfSchema = z.object({ bookId: id, status: status.default('want') })
 export const setStatusSchema = z.object({ shelfEntryId: id, status })
@@ -38,21 +37,22 @@ const clubPolicies = {
 export const newClubSchema = z.object({
   clientId, bookId: id, ...clubText, ...clubPolicies,
   /** Null copies the book's sections. */
-  sections: z.array(z.object({ ...labels, bookSectionId: id.nullable().default(null) }).refine(hasLabel, { path: ['label'] }))
+  sections: z.array(z.object({ ...labels, bookSectionId: id.nullable().default(null) })
+    // Without a label it keeps the book section's own name, which the host may not have been shown.
+    .refine((s) => hasLabel(s) || s.bookSectionId, { path: ['label'] }))
     .min(1).max(200).nullable().default(null),
 })
 export const editClubSchema = z.object({ clubId: id, ...clubText, ...clubPolicies })
-export const clubSectionSchema = z.object({ clubId: id, afterSectionId: id, ...labels }).refine(hasLabel, { path: ['label'] })
 export const manageMemberSchema = z.object({
   clubId: id, userId: id, action: z.enum(['approve', 'decline', 'remove', 'select', 'deselect']),
 })
 export const clubPlaceSchema = z.object({ clubId: id, sectionId: id })
 
 export const newThreadSchema = z.object({
-  clientId, clubId: id, sectionId: id, title: text(120), body: text(10000), visibility: visibility.default('members'),
+  clientId, clubId: id, sectionId: id, title: optionalText(120), body: text(10000), visibility: visibility.default('members'),
 })
 export const shareSchema = newThreadSchema.extend({ entryId: id })
-export const editThreadSchema = z.object({ threadId: id, title: text(120), body: text(10000), visibility })
+export const editThreadSchema = z.object({ threadId: id, title: optionalText(120), body: text(10000), visibility })
 export const newReplySchema = z.object({ clientId, threadId: id, body: text(5000) })
 export const editReplySchema = z.object({ replyId: id, body: text(5000) })
 export const pinSchema = z.object({ threadId: id, pinned: z.boolean() })

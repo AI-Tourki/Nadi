@@ -3,26 +3,34 @@
 import { cookies } from 'next/headers'
 import type { z } from 'zod'
 import { check, unwrap, type Result } from '@/lib/result'
-import { clubPlaceSchema, clubSectionSchema, editClubSchema, id, manageMemberSchema, newClubSchema } from '@/lib/schemas'
-import { currentUserId } from '@/lib/supabase/server'
+import { clubPlaceSchema, editClubSchema, id, manageMemberSchema, newClubSchema } from '@/lib/schemas'
+import { createClient, currentUserId } from '@/lib/supabase/server'
 import { setClubPlace } from '@/server/places'
+import { recordVisit } from '@/server/shelf'
 import { PLACES_COOKIE, readGuestPlaces } from '@/server/reader'
 import { runAsAnyone, runAsUser } from './run'
 
 export async function createClub(input: z.input<typeof newClubSchema>): Promise<Result<{ clubId: string }>> {
-  return runAsUser(newClubSchema, input, async (db, c) => ({
-    clubId: unwrap(await db.rpc('create_club', {
+  return runAsUser(newClubSchema, input, async (db, c) => {
+    const fromBook = c.sections?.some((s) => s.bookSectionId)
+      ? unwrap(await db.from('book_sections').select('id, label_ar, label_en, label_reveals_plot').eq('book_id', c.bookId))
+      : []
+    return { clubId: unwrap(await db.rpc('create_club', {
       p_client_id: c.clientId, p_book: c.bookId, p_name: c.name, p_language: c.language,
       p_description: c.description, p_rules: c.rules,
       p_join_policy: c.joinPolicy, p_start_policy: c.startPolicy, p_reply_policy: c.replyPolicy,
       // Left out when null: the function then copies the book's own sections.
       ...(c.sections && {
-        p_sections: c.sections.map((s) => ({
-          label_ar: s.labelAr, label_en: s.labelEn, label_reveals_plot: s.revealsPlot, book_section_id: s.bookSectionId,
-        })),
+        p_sections: c.sections.map((s) => {
+          const original = s.labelAr || s.labelEn ? undefined : fromBook.find((b) => b.id === s.bookSectionId)
+          return {
+            label_ar: original?.label_ar ?? s.labelAr, label_en: original?.label_en ?? s.labelEn,
+            label_reveals_plot: s.revealsPlot || original?.label_reveals_plot === true, book_section_id: s.bookSectionId,
+          }
+        }),
       }),
-    })),
-  }))
+    })) }
+  })
 }
 
 export async function updateClub(input: z.input<typeof editClubSchema>): Promise<Result> {
@@ -33,14 +41,6 @@ export async function updateClub(input: z.input<typeof editClubSchema>): Promise
     }).eq('id', c.clubId).select('id').maybeSingle())
     return null
   })
-}
-
-export async function addClubSection(input: z.input<typeof clubSectionSchema>): Promise<Result<{ sectionId: string }>> {
-  return runAsUser(clubSectionSchema, input, async (db, s) => ({
-    sectionId: unwrap(await db.rpc('add_club_section', {
-      p_club: s.clubId, p_after: s.afterSectionId, p_label_ar: s.labelAr, p_label_en: s.labelEn, p_reveals_plot: s.revealsPlot,
-    })),
-  }))
 }
 
 /** 'approved' for an open club, 'pending' where the host decides. Safe to press twice. */
@@ -77,4 +77,10 @@ export async function setPlaceInClub(input: z.input<typeof clubPlaceSchema>): Pr
       httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 60 * 60 * 24 * 180,
     })
   })
+}
+
+/** Called when a member opens a club. No refresh: nothing on the page depends on it. */
+export async function recordClubVisit(clubId: string): Promise<void> {
+  if (!id.safeParse(clubId).success || !(await currentUserId())) return
+  await recordVisit(await createClient(), clubId)
 }

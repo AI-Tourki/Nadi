@@ -1,4 +1,5 @@
 import 'server-only'
+import { cache } from 'react'
 import { AppError, check, unwrap } from '@/lib/result'
 import { isReached, sectionView } from '@/lib/spoilers'
 import type { Db } from '@/lib/supabase/server'
@@ -33,7 +34,7 @@ async function memberCounts(db: Db, ids: string[]) {
 export type Membership = 'guest' | 'none' | 'pending' | 'approved' | 'removed' | 'host'
 
 /** Facts about a club and what this reader may do in it. The database enforces the same rules on every write. */
-export async function getClubAccess(db: Db, clubId: string, userId: string | null) {
+export const getClubAccess = cache(async (db: Db, clubId: string, userId: string | null) => {
   const club = check(await db.from('clubs').select(CLUB).eq('id', clubId).maybeSingle())
   if (!club) return null
   const row = userId
@@ -50,7 +51,7 @@ export async function getClubAccess(db: Db, clubId: string, userId: string | nul
     canStart: mayPost(club.start_policy),
     canReply: mayPost(club.reply_policy),
   }
-}
+})
 
 export type ThreadSummary = {
   id: string
@@ -174,7 +175,7 @@ export async function getReportedPost(db: Db, reader: Reader, reportId: string, 
   const position = sections.find((s) => s.id === report.thread.club_section_id)?.position ?? Infinity
   if (!reveal && !isReached(position, place)) return null
   const row = report.reply_id
-    ? unwrap(await db.from('replies').select(`body, author:profiles!replies_author_id_fkey(${PERSON})`).eq('id', report.reply_id).maybeSingle())
-    : unwrap(await db.from('threads').select(`body, author:profiles!threads_author_id_fkey(${PERSON})`).eq('id', report.thread_id).maybeSingle())
-  return { body: row.body, author: row.author && toPerson(row.author) }
+    ? { title: null, ...unwrap(await db.from('replies').select(`body, author:profiles!replies_author_id_fkey(${PERSON})`).eq('id', report.reply_id).maybeSingle()) }
+    : unwrap(await db.from('threads').select(`title, body, author:profiles!threads_author_id_fkey(${PERSON})`).eq('id', report.thread_id).maybeSingle())
+  return { title: row.title, body: row.body, author: row.author && toPerson(row.author) }
 }

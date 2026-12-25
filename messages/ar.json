@@ -57,6 +57,7 @@
     "enName": "الإنجليزية"
   },
   "section": {
+    "mayReveal": "قد تكشف هذه الأسماء شيئًا من الأحداث، فيُخفى كل اسم حتى يصل القارئ إلى قسمه.",
     "beforeStart": "قبل البدء",
     "chapter": "الفصل {number}",
     "partChapter": "الجزء {part}، الفصل {number}",
@@ -110,6 +111,7 @@
     "howExampleNote": "مثال عن مزرعة الحيوان"
   },
   "discover": {
+    "missingPrompt": "الكتاب المطلوب ليس بين النتائج؟",
     "title": "استكشاف",
     "tabBooks": "الكتب",
     "tabClubs": "النوادي",
@@ -580,6 +582,10 @@
     "errorTitle": "تعذّر تحميل المستجدات"
   },
   "auth": {
+    "continue": "متابعة",
+    "samePassword": "كلمة المرور الجديدة هي نفسها الحالية.",
+    "wrongCurrentPassword": "كلمة المرور الحالية غير صحيحة.",
+    "currentPassword": "كلمة المرور الحالية",
     "signInTitle": "أهلًا بعودتك",
     "signUpTitle": "حساب جديد",
     "returnTo": "بعد الدخول تُفتح صفحة \u2068{title}\u2069.",
