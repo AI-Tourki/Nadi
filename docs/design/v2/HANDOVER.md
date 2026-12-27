@@ -72,7 +72,7 @@ The first three are the owner's words in Arabic. Do not correct their spelling. 
 ## Watch for
 
 - **Weight.** The Arabic guest home is about 420 KB before app code. Set width and height on every cut-out, and load those below the first screen lazily.
-- **Inline SVG.** Every poster and scrap is in the HTML: about 1 KB and 6 KB. On long lists, round the scrap's points or cache them as files.
+- **Inline SVG.** Every poster and scrap is in the HTML: under 1 KB and about 7 KB before compression. On long lists, round the scrap's points or cache them as files.
 - **CSS masks** make the torn edges. Check Safari first: it was not tested here.
 - **Handwriting and long text.** Use the smaller size over 160 characters. On the reflection page both halves take the size the longer one needs.
 - **Long club names** over 28 characters use the smaller heading.

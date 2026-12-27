@@ -113,7 +113,7 @@ NADI's own poster for that book stands in the frame from the first paint. It bli
 ### Loud pages and desk pages
 
 The style is loud where people arrive, read and talk, and quiet where they work. Host tools and settings are **desk pages**: a smaller title, no marker stroke, no cut-outs, no torn paper, calm lists, one column of 44rem beside the tabs.
-Tried the loud way, every row competed with every other and the one action that mattered was hard to find. Three things stay, because they carry meaning: the lime tab, the bubble around a reported post, and the red frame around account deletion.
+These lists have several actions on every row, and scraps, bubbles and strokes would compete with them. This was a judgement, not a comparison: no loud version was drawn. Three things stay, because they carry meaning: the lime tab, the bubble around a reported post, and the red frame around account deletion.
 Forms (add a book, create a club, new discussion) sit between the two: a marked title, then calm rows.
 
 ## The reflection page
