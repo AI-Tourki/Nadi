@@ -16,7 +16,7 @@ Markup and class names in the prototypes are a guide; `prototypes/src/v2.css` ca
 |---|---|---|
 | `docs/design/tokens.css` | Values in `prototypes/src/build.mjs` (`vars`) and `shapes.mjs` (`C`) | Same idea, new names. `journal` → `private`, `club` → `shared`, `green` → `blue`, `fig` → `violet`. |
 | Markazi, Plex (`layout.tsx`) | Rubik with `next/font/google`; Playpen Sans Arabic with `next/font/local` | Use the subset files in `prototypes/assets/fonts/`. Google's Latin file is 196 KB against 58 KB. Do not preload Playpen. |
-| Wordmark SVGs (`nav.tsx`) | Text in Rubik 900 with the lime swipe | `mark.svg` and `favicon.svg` still show the old look. They need new drawings: not designed yet. |
+| Wordmark SVGs (`layout.tsx`) | Text in Rubik 900 with the lime swipe | Icons are listed below. |
 | `ReadingLine` | `.way` | Takes a start and an end. Keep the rule for more than 24 sections. |
 | `Cover`, `coverNumber`, `cover-1..6.svg` | `poster()` in `shapes.mjs`, drawn as inline SVG | Port to TypeScript with its hash. The hash must use the book's id only, so a book never changes poster. |
 | `CoverImage`, `Waiting` | `.cover.coming` with `.spin` | Same timing. `Waiting` without a book becomes a poster with no words. |
@@ -39,6 +39,19 @@ Markup and class names in the prototypes are a guide; `prototypes/src/v2.css` ca
 | `public/art/*.svg` | `prototypes/assets/art/*.webp` | Six cut-outs, 5 to 66 KB, plus a 2 KB grain tile. |
 
 New small helpers, both pure and worth a unit test: `depth()` (how far a phrase drops, for the marker) and the marker component. In `messages/`, mark the words with a tag, such as `<m>مع بعض</m>`, and render with `t.rich`.
+
+## Icons
+
+All in `prototypes/assets/art/`, shown at real sizes in `prototypes/parts.html`. The letter ن, drawn for NADI.
+
+| File | Goes to | For |
+|---|---|---|
+| `favicon.svg` | `public/art/favicon.svg` (replace) | Browser tabs. `layout.tsx` already points to it. |
+| `favicon.ico` | `src/app/favicon.ico` (replace) | Older browsers and direct requests. Holds 16, 32 and 48px. |
+| `apple-touch-icon.png` | `src/app/apple-icon.png` (new) | iPhone and iPad home screens, 180px, square. Next adds the tag itself, but `layout.tsx` sets `icons` by hand: check that the page's head has all three. |
+| `mark.svg` | `public/art/mark.svg` (replace) | Tight spaces on paper or white, 24px and up. Not for dark or lime surfaces; use `favicon.svg` there. Nothing uses it today. |
+
+`apple-touch-icon.svg` is only the drawing behind the PNG. To change an icon, edit `prototypes/src/icons.mjs`, then run `build.mjs` and `src/art/icons.mjs`.
 
 ## Words to add to `messages/`
 
