@@ -84,11 +84,24 @@ Leading changes with script through `:lang(ar)` in `tokens.css`, so set `lang` o
 | Focus | 3px `fig` outline, 2px offset, on every interactive element. Segmented controls and the photo button show it on their label. |
 | Message | Sheet background with a thick start edge: green for success, ink for waiting, error tint for failure. Beside the form it concerns. `role="status"`, or `role="alert"` for errors. Not a toast that disappears. |
 | Failed save | Text stays in the field, the message says so, the button works again. |
-| Loading | `common.loading` text plus bars in the shape of what is coming. |
+| Loading | `common.loading` text plus bars in the shape of what is coming, in pale green, never gray. Covers have their own rule, below. |
 | Empty | Say what is true, then offer the next step the person is allowed to take. Drawings only when the page is otherwise empty. |
 | Dialog | Native `<dialog>`. The title names the thing; the confirm button repeats the verb. |
 
-Motion: the ribbon drops once in 0.6s, the second 0.45s later. Covers lift 4px on hover. Nothing else moves. `prefers-reduced-motion` turns it all off.
+Motion: the ribbon drops once in 0.6s, the second 0.45s later. Covers lift 4px on hover. A cover on its way blinks and turns a small spinner. Nothing else moves. `prefers-reduced-motion` turns it all off.
+
+### A cover on its way
+
+A published cover can take seconds, and a frame is never gray or empty meanwhile.
+
+- The book's own cloth cover stands in the frame from the first paint, growing gently paler and back every 1.6s, with a spinner above its label. The published
+  cover fades in over it in 0.35s. Same 2:3 frame, so nothing moves. These signs start after 0.2s, so a cover the browser already has shows none.
+- A cover to choose has no cloth cover of its own: plain green with the spinner. The rows shown while searching look the same.
+- If it fails, NADI asks once more by itself. After that the cloth cover stays, still. The finder then offers "Try again".
+- With reduced motion, a still clock on a paler cover replaces the spinner and the blinking.
+- Screen readers hear nothing for covers in lists. The finder says once that pictures take a few seconds (`cover.picturesComing`).
+- Without JavaScript the published cover simply covers the cloth one when it arrives.
+- The prototypes show covers already loaded, and still use the older sand-coloured bars and frames for loading.
 
 ### Reading line
 
@@ -126,9 +139,12 @@ Omit the line when a book has no ordered sections.
   and it must stay true: the server does the search, sending only title and author, and candidate pictures come through NADI, never straight from Open Library to the browser.
   - Choosing is one press per candidate. The button's accessible description is that candidate's title, year and language, since every button reads the same.
   - Nothing found is a normal end, not an error: no red, no retry, one button back to the book. "Too many" has no retry either, because it would fail again.
-  - A candidate whose picture fails cannot be chosen, so nobody saves a cover unseen. Reserve its 2:3 frame while it loads.
+  - A candidate whose picture fails cannot be chosen, so nobody saves a cover unseen. Its 2:3 frame waits in green while it loads.
   - Every page with an Open Library cover links to that edition there, and offers "Ask to remove this cover" to everyone, signed in or not.
-  - **Open question:** the removal address. `cover.removalBody` takes `{contact}`, and the prototype prints `[RIGHTS_CONTACT]`. Do not ship until the owner has chosen one.
+  - **Open question:** the removal address. The app reads it from `RIGHTS_CONTACT` and hides the request until the owner has chosen one. The prototype prints `[RIGHTS_CONTACT]`.
+  - **Changing and going back.** The reader who chose may do both at any time. "Go back" is offered however the search ended, since undoing a mistake must not
+    depend on Open Library. "Back to the book" sits beside it, so looking changes nothing. When the other language still has a chosen cover, that one shows
+    next, and the button and message say so. A cover taken down for its rights holder is never offered again (`cover.removed`).
 - **Host reports.** Hosts read too. If the reported post is beyond the host's own place, ask before showing it (`host.beyondPlace`).
 - **Club page.** Order on phones: club, join, place, discussions, later sections, rules. The participation sentence always sits under the join button.
 - **Sharing.** Original on wheat, copy on sage, side by side. A thread needs a title, so offer the thought's first words, editable. The publish button names the club.

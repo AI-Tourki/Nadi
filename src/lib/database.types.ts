@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "book_covers": {
                   Row: {
-                    "book_id": string,"chosen_by": string | null,"cover_id": number,"created_at": string,"language": string,"removed_at": string | null
+                    "book_id": string,"chosen_by": string | null,"cover_id": number,"created_at": string,"language": string,"removed_at": string | null,"source": string | null,"undone_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "book_id": string,"chosen_by"?: string | null,"cover_id": number,"created_at"?: string,"language": string,"removed_at"?: string | null
+                    "book_id": string,"chosen_by"?: string | null,"cover_id": number,"created_at"?: string,"language": string,"removed_at"?: string | null,"source"?: string | null,"undone_at"?: string | null
                   }
                   Update: {
-                    "book_id"?: string,"chosen_by"?: string | null,"cover_id"?: number,"created_at"?: string,"language"?: string,"removed_at"?: string | null
+                    "book_id"?: string,"chosen_by"?: string | null,"cover_id"?: number,"created_at"?: string,"language"?: string,"removed_at"?: string | null,"source"?: string | null,"undone_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -540,6 +540,12 @@ isOneToOne: false
 "resolve_report":
 { Args: { "p_report": string,"p_resolution": string,"p_section"?: string }; Returns: undefined
                            },
+"save_cover_search":
+{ Args: { "p_book": string,"p_found": Json,"p_language": string }; Returns: undefined
+                           },
+"saved_cover_search":
+{ Args: { "p_book": string,"p_language": string }; Returns: Json
+                           },
 "search_books":
 { Args: { "p_limit"?: number,"p_offset"?: number,"p_query"?: string }; Returns: {
               "author_ar": string,"author_en": string,"id": string,"title_ar": string,"title_en": string
@@ -551,7 +557,7 @@ isOneToOne: false
             }[]
                            },
 "set_book_cover":
-{ Args: { "p_book": string,"p_cover_id": number,"p_language": string }; Returns: undefined
+{ Args: { "p_book": string,"p_cover_id": number,"p_language": string,"p_source": string }; Returns: undefined
                            },
 "share_entry":
 { Args: { "p_body": string,"p_client_id": string,"p_club": string,"p_entry": string,"p_section": string,"p_title": string,"p_visibility"?: string }; Returns: string
@@ -563,6 +569,9 @@ isOneToOne: false
                            },
 "start_cover_search":
 { Args: { "p_book": string }; Returns: number
+                           },
+"undo_book_cover":
+{ Args: { "p_book": string,"p_language": string }; Returns: undefined
                            }
           }
           Enums: {

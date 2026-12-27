@@ -70,5 +70,6 @@ export async function getPublicProfile(db: Db, profileId: string) {
   }
 }
 
-export const BOOK_CARD = 'id, title_ar, title_en, author_ar, author_en' as const
+export const COVER = 'language, cover_id, source' as const
+export const BOOK_CARD = `id, title_ar, title_en, author_ar, author_en, covers:book_covers(${COVER})` as const
 const CLUB_CARD = `id, name, language, join_policy, archived_at, book:books(${BOOK_CARD})` as const

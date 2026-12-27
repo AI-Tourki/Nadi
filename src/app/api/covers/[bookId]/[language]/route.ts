@@ -5,28 +5,32 @@ import { env } from '@/lib/env'
 import { AppError, check } from '@/lib/result'
 import { bookCoverSchema } from '@/lib/schemas'
 import { createClient } from '@/lib/supabase/server'
-import { findCoverCandidates } from '@/server/book-covers'
+import { savedCandidates } from '@/server/book-covers'
 import { fetchCover } from '@/server/open-library'
 
 type Slot = { bookId: string; language: 'ar' | 'en' }
 
 /**
  * A book's cover, passed on from Open Library so readers' browsers never contact it. `?candidate=<number>` previews
- * one that our search found for this book, for the reader who added it. No other number is ever fetched.
+ * one that our search found for this book, for the reader who added it. `?v=<number>` must be the live cover's.
+ * `&retry=1` asks once more past a cached failure.
+ * No other number is ever fetched.
  */
 export async function GET(request: NextRequest, { params }: RouteContext<'/api/covers/[bookId]/[language]'>) {
   const slot = bookCoverSchema.safeParse(await params)
   const query = request.nextUrl.searchParams
   const candidate = query.get('candidate')
+  const version = query.get('v')
+  const known = candidate === null && version === null ? 0 : query.get('retry') === '1' ? 2 : 1
   // Any other query would let one image be fetched again and again past the cache.
-  if (!slot.success || query.size > (candidate === null ? 0 : 1)) return reply(null, 'public, max-age=60, s-maxage=60')
+  if (!slot.success || query.size > known) return reply(null, 'public, max-age=60, s-maxage=60')
   try {
     if (candidate !== null) {
       const image = await isCandidate(slot.data, candidate) ? await fetchCover(Number(candidate)) : null
       return reply(image, image ? 'private, max-age=3600' : 'private, no-store')
     }
     const coverId = await liveCover(slot.data)
-    const image = coverId && await fetchCover(coverId)
+    const image = coverId && (version === null || version === String(coverId)) && await fetchCover(coverId)
     return reply(image || null, image ? 'public, max-age=86400, s-maxage=86400' : 'public, max-age=60, s-maxage=60')
   } catch (error) {
     if (!(error instanceof AppError)) console.error('Cover not served', error)
@@ -41,7 +45,7 @@ async function liveCover({ bookId, language }: Slot) {
 }
 
 async function isCandidate(slot: Slot, candidate: string) {
-  return (await findCoverCandidates(await createClient(), slot)).some((c) => String(c.coverId) === candidate)
+  return (await savedCandidates(await createClient(), slot))?.some((c) => String(c.coverId) === candidate) ?? false
 }
 
 function reply(image: Awaited<ReturnType<typeof fetchCover>>, cacheControl: string) {

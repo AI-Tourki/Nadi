@@ -102,15 +102,24 @@ Covers for books that readers add come from Open Library:
 - **Our server looks them up.** Readers' browsers never contact Open Library or archive.org, so no outside site learns who is
   looking at which book. We send the title and author only, and only when a reader asks for a cover.
 - **A person confirms the match.** Searches return portraits and other-language editions, so nothing is attached automatically.
-  Only the reader who added the book may choose, once per language.
+  Only the reader who added the book may choose, one cover per language.
 - **We store the Open Library cover number, not the image.** Open Library asks sites to link to its images and says nothing about
   keeping copies, so the image passes through our server with a one-day cache.
 - **Served by book, not by cover number:** `/api/covers/[bookId]/[language]`. A route taking any number would be an open proxy.
-- **Only covers we found.** The server accepts and previews a cover number only when its own search, remembered for a day, returned
-  it for that book. Someone who calls the database function directly skips that check, but can still only name an Open Library
+- **Only covers we found.** The server accepts and previews a cover number only when its own search returned it for that book. The
+  answer is kept in the database for a day, so previewing and choosing never search. Next's own cache does not fit: it does not
+  share entries between an action and a route handler. Someone who calls the database function directly skips that check, but can still only name an Open Library
   cover, once per language, on a book they added. Closing that would need the service-role key in a second place.
-- **Removal sticks.** Marking a cover removed hides it within a day and stops it being chosen again for that book.
-  The row stays, so another cover may be chosen for that language. How: README, "Remove a book cover".
+- **Which cover shows.** Ours from `src/lib/covers.ts` first, and then no search is offered. Otherwise the one chosen for the wanted
+  language, then the other language's, then the cloth cover.
+- **Never in the way.** Covers load after the page, and only when near the screen. The cloth cover shows until they arrive. One that
+  fails is asked for once more, with `retry=1` in its address, because the plain address would be answered from the cached 404.
+- **Asking for removal.** Every published cover's book page says where rights holders can write, once `RIGHTS_CONTACT` is set.
+- **Undoing is not a takedown.** Everyone sees a chosen cover, so one wrong tap must not be permanent: its reader may change it or go
+  back to the cloth cover. That sets `undone_at`, and the same cover may be chosen again. A takedown for a rights holder sets
+  `removed_at`, which only the owner's SQL can do and no function clears.
+- **Removal sticks.** Marking a cover removed hides it within a day and stops it being chosen again for that book, even if its reader
+  had already moved on to another. The row stays, and a different cover may be chosen. How: README, "Remove a book cover".
 - **Good manners.** Use cover numbers, which are not rate limited, never ISBN image links. Send a User-Agent naming NADI, cache
   search answers, stay under one search a second, and link back to Open Library on the book page. The database hands out the
   search times, so the limit holds across every server instance.

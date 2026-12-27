@@ -124,7 +124,7 @@ export function FailureMsg({ failure, title }: { failure: ReturnType<typeof useS
   return failure && <Msg kind="bad" title={title}>{hint && <p>{hint}</p>}</Msg>
 }
 
-export function Dialog({ open, onClose, title, children, actions }: { open: boolean; onClose: () => void; title: string; children?: ReactNode; actions: ReactNode }) {
+export function Dialog({ open, onClose, title, children, actions }: { open: boolean; onClose: () => void; title: string; children?: ReactNode; actions?: ReactNode }) {
   const t = useTranslations('common')
   const id = useId()
   const ref = useRef<HTMLDialogElement>(null)
@@ -138,7 +138,7 @@ export function Dialog({ open, onClose, title, children, actions }: { open: bool
         <div className="stack">
           <h2 id={id}>{title}</h2>
           {children}
-          <div className="row">{actions}<Button look="sec" onClick={onClose}>{t('cancel')}</Button></div>
+          <div className="row">{actions}<Button look="sec" onClick={onClose}>{t(actions ? 'cancel' : 'close')}</Button></div>
         </div>
       )}
     </dialog>

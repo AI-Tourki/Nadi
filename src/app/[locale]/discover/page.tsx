@@ -5,6 +5,7 @@ import { LanguageFilter } from '@/components/books/language-filter'
 import { Finder } from '@/components/finder'
 import { LoadError } from '@/components/load-error'
 import { BookCard, ClubRow, Empty, Skeleton } from '@/components/ui'
+import { Waiting } from '@/components/cover-image'
 import { SignInLink } from '@/components/nav'
 import { Link } from '@/i18n/navigation'
 import { attempt } from '@/lib/attempt'
@@ -54,7 +55,7 @@ async function Loading() {
     <>
       <p role="status">{t('loading')}</p>
       <ul className="books" aria-hidden="true">
-        {[0, 1, 2].map((i) => <li key={i}><span className="skel" style={{ aspectRatio: '2/3', blockSize: 'auto' }} /><Skeleton widths={[70]} /></li>)}
+        {[0, 1, 2].map((i) => <li key={i}><span className="cover"><Waiting /></span><Skeleton widths={[70]} /></li>)}
       </ul>
     </>
   )

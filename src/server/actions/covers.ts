@@ -12,7 +12,12 @@ export async function findCoverCandidates(input: z.input<typeof bookCoverSchema>
   return runAsUser(bookCoverSchema, input, covers.findCoverCandidates)
 }
 
-/** Once per language. The reader has confirmed that the cover belongs to this book. */
+/** Replaces an earlier choice. The reader has confirmed that the cover belongs to this book. */
 export async function chooseCover(input: z.input<typeof chooseCoverSchema>): Promise<Result<void>> {
   return runAsUser(chooseCoverSchema, input, covers.chooseCover)
+}
+
+/** Takes the reader's choice for this language back. */
+export async function undoCover(input: z.input<typeof bookCoverSchema>): Promise<Result<void>> {
+  return runAsUser(bookCoverSchema, input, covers.undoCover)
 }

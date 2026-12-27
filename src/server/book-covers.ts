@@ -1,37 +1,69 @@
 import 'server-only'
 import { setTimeout } from 'node:timers/promises'
-import { unstable_cache } from 'next/cache'
+import { z } from 'zod'
+import { hasKeptCover } from '@/lib/covers'
 import { AppError, check, unwrap } from '@/lib/result'
 import type { Db } from '@/lib/supabase/server'
 import { bookText } from '@/lib/text'
 import { getBookFacts } from './books'
-import { searchOpenLibrary, type CoverCandidate, type CoverQuery } from './open-library'
+import { candidateSchema, searchOpenLibrary, type CoverCandidate, type CoverQuery } from './open-library'
 
 type Slot = { bookId: string; language: 'ar' | 'en' }
 
-/** One search, remembered for a day. The reader's limit and NADI's one search a second apply only when we really ask. */
-function search(db: Db, bookId: string, query: CoverQuery): Promise<CoverCandidate[]> {
-  return unstable_cache(async () => {
-    await setTimeout(unwrap(await db.rpc('start_cover_search', { p_book: bookId })))
-    return searchOpenLibrary(query)
-  }, ['open-library', JSON.stringify(query)], { revalidate: 60 * 60 * 24 })()
+/** Covers removed from a book this reader added. Null when they did not add it, and so may not choose at all. */
+async function removedCovers(db: Db, bookId: string) {
+  return check<number[] | null>(await db.rpc('removed_covers', { p_book: bookId }))
+}
+
+export async function addedBook(db: Db, bookId: string): Promise<boolean> {
+  return (await removedCovers(db, bookId)) !== null
+}
+
+/** Waits for NADI's turn, which also counts towards the reader's own limit. */
+async function search(db: Db, bookId: string, query: CoverQuery) {
+  await setTimeout(unwrap(await db.rpc('start_cover_search', { p_book: bookId })))
+  return searchOpenLibrary(query)
+}
+
+/**
+ * What a search in the last day found for this book, or null. Kept in the database and not in Next's cache, which
+ * does not share entries between an action and a route handler.
+ */
+export async function savedCandidates(db: Db, { bookId, language }: Slot): Promise<CoverCandidate[] | null> {
+  const [removed, saved] = await Promise.all([
+    removedCovers(db, bookId),
+    db.rpc('saved_cover_search', { p_book: bookId, p_language: language }).then(check),
+  ])
+  if (!removed) throw new AppError('not_allowed')
+  return saved === null ? null : z.array(candidateSchema).parse(saved).filter((c) => !removed.includes(c.coverId))
 }
 
 /** Covers that may belong to this book, for the reader who added it. Refuses anyone else. */
-export async function findCoverCandidates(db: Db, { bookId, language }: Slot): Promise<CoverCandidate[]> {
-  const removed = check<number[] | null>(await db.rpc('removed_covers', { p_book: bookId }))
-  const book = removed && await getBookFacts(db, bookId)
-  if (!book) throw new AppError('not_allowed')
+export async function findCoverCandidates(db: Db, slot: Slot): Promise<CoverCandidate[]> {
+  const { bookId, language } = slot
+  const [saved, book] = await Promise.all([savedCandidates(db, slot), getBookFacts(db, bookId)])
+  if (!book) throw new AppError('not_found')
+  if (hasKeptCover(book)) throw new AppError('not_allowed')
+  if (saved) return saved
   const { title, author } = bookText(book, language)
   let found = await search(db, bookId, { title, author, language })
   // Open Library often has an Arabic title under an author written only in Latin letters.
   if (!found.length && author) found = await search(db, bookId, { title, author: '', language })
-  return found.filter((c) => !removed.includes(c.coverId))
+  check(await db.rpc('save_cover_search', { p_book: bookId, p_language: language, p_found: found }))
+  return (await savedCandidates(db, slot)) ?? []
 }
 
-/** Takes only a cover our own search found for this book, never any number the browser sends. */
+/** Takes back this reader's own choice. A cover the owner removed is out of reach. */
+export async function undoCover(db: Db, { bookId, language }: Slot): Promise<void> {
+  check(await db.rpc('undo_book_cover', { p_book: bookId, p_language: language }))
+}
+
+/** Replaces any earlier choice for this language. Takes only a cover our own search found for this book, never any number the browser sends. */
 export async function chooseCover(db: Db, { coverId, ...slot }: Slot & { coverId: number }): Promise<void> {
-  const candidates = await findCoverCandidates(db, slot)
-  if (!candidates.some((c) => c.coverId === coverId)) throw new AppError('invalid_input')
-  check(await db.rpc('set_book_cover', { p_book: slot.bookId, p_language: slot.language, p_cover_id: coverId }))
+  const chosen = (await savedCandidates(db, slot))?.find((c) => c.coverId === coverId)
+  // Taken down while the reader had the list open: say that, and not merely that it failed.
+  if (!chosen) throw new AppError((await removedCovers(db, slot.bookId))?.includes(coverId) ? 'cover_removed' : 'invalid_input')
+  check(await db.rpc('set_book_cover', {
+    p_book: slot.bookId, p_language: slot.language, p_cover_id: coverId, p_source: chosen.source,
+  }))
 }

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
+import { CoverFinder, FindCover } from '@/components/books/cover-finder'
+import { CoverRemoval } from '@/components/books/cover-removal'
 import { AddToShelf, ReadingPlace, ShelfStatusControl } from '@/components/books/shelf-controls'
 import { Composer } from '@/components/journal/composer'
 import { JournalEntries } from '@/components/journal/entries'
@@ -9,10 +11,12 @@ import { SignInLink } from '@/components/nav'
 import { ClubRow, Cover, Empty, Name, Who } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
 import { attempt } from '@/lib/attempt'
+import { hasKeptCover, realCover } from '@/lib/covers'
+import { env } from '@/lib/env'
 import { idParam } from '@/lib/params'
 import { createClient, currentUserId } from '@/lib/supabase/server'
 import { bookText, langOf } from '@/lib/text'
-import { realCover } from '@/lib/covers'
+import { addedBook } from '@/server/book-covers'
 import { getBook, getBookFacts } from '@/server/books'
 import { searchClubs } from '@/server/clubs'
 import type { ShelfStatus } from '@/server/shelf'
@@ -35,37 +39,42 @@ export default async function BookPage({ params }: PageProps<'/[locale]/books/[i
   const { book, sections, shelf, journal } = loaded
   const { title, otherTitle, author } = bookText(book, locale)
   const cover = realCover(book, locale)
+  const mayFindCover = userId !== null && !hasKeptCover(book) && await addedBook(db, id)
+  const chosen = { here: book.covers.some((c) => c.language === locale), other: book.covers.some((c) => c.language !== locale) }
   const total = sections.filter((s) => s.position > 0).length
 
   return (
     <div className="wrap page stack g2">
-      <header className="book-head">
-        <span className="w-s"><Cover book={book} described /></span>
-        <div className="stack g05">
-          <h1 lang={langOf(title)}>{title}</h1>
-          {otherTitle && <p className="read soft"><Name>{otherTitle}</Name></p>}
-          {author && <p>{t('common.by', { author })}</p>}
-          <p className="note soft">{total ? t('book.sectionCount', { count: total }) : t('book.namedSections')}</p>
-          {cover && <p className="note soft">{t('common.coverCredit', { credit: cover.credit })}</p>}
-        </div>
-        {userId && (
-          <div className="status stack g05">
-            {shelf
-              ? <ShelfStatusControl key={shelf.status} shelfEntryId={shelf.id} bookId={id} title={title} status={shelf.status as ShelfStatus} thoughtCount={journal.length} />
-              : <AddToShelf bookId={id} />}
+      <CoverFinder bookId={id} title={title} chosen={chosen}>
+        <header className="book-head">
+          <span className="w-s"><Cover book={book} described /></span>
+          <div className="stack g05">
+            <h1 lang={langOf(title)}>{title}</h1>
+            {otherTitle && <p className="read soft"><Name>{otherTitle}</Name></p>}
+            {author && <p>{t('common.by', { author })}</p>}
+            <p className="note soft">{total ? t('book.sectionCount', { count: total }) : t('book.namedSections')}</p>
+            {cover?.credit && <p className="note soft">{t('common.coverCredit', { credit: cover.credit })}</p>}
+            {cover?.openLibrary && <p className="note"><a className="underline" href={cover.openLibrary}>{t('cover.source')}</a></p>}
           </div>
-        )}
-      </header>
-      <div className="cols a" style={{ alignItems: 'start' }}>
-        {shelf ? <Journal bookId={id} sections={sections} shelf={shelf} journal={journal} /> : (
-          <section className="stack">
-            <Empty art="journal-empty" title={t('book.guestTitle')} body={t('book.guestBody')}>
-              {!userId && <SignInLink className="btn">{t('book.guestAction')}</SignInLink>}
-            </Empty>
-          </section>
-        )}
-        <BookClubs bookId={id} />
-      </div>
+          <div className="status stack g05">
+            {userId && (shelf
+              ? <ShelfStatusControl key={shelf.status} shelfEntryId={shelf.id} bookId={id} title={title} status={shelf.status as ShelfStatus} thoughtCount={journal.length} />
+              : <AddToShelf bookId={id} />)}
+            {mayFindCover && <FindCover change={chosen.here} />}
+            {cover && env.rightsContact && <CoverRemoval contact={env.rightsContact} />}
+          </div>
+        </header>
+        <div className="cols a" style={{ alignItems: 'start' }}>
+          {shelf ? <Journal bookId={id} sections={sections} shelf={shelf} journal={journal} /> : (
+            <section className="stack">
+              <Empty art="journal-empty" title={t('book.guestTitle')} body={t('book.guestBody')}>
+                {!userId && <SignInLink className="btn">{t('book.guestAction')}</SignInLink>}
+              </Empty>
+            </section>
+          )}
+          <BookClubs bookId={id} />
+        </div>
+      </CoverFinder>
     </div>
   )
 }

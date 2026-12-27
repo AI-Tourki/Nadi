@@ -3,7 +3,7 @@ export const errorCodes = [
   'invalid_section', 'sections_exist', 'different_book', 'book_not_finished',
   'membership_removed', 'club_archived', 'post_removed',
   'wrong_credentials', 'email_not_confirmed', 'weak_password', 'same_password',
-  'cover_exists', 'cover_removed', 'covers_unavailable',
+  'cover_removed', 'covers_unavailable',
   'photo_too_large', 'photo_wrong_type', 'deletion_interrupted',
 ] as const
 export type ErrorCode = (typeof errorCodes)[number]

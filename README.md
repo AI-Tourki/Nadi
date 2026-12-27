@@ -38,7 +38,7 @@ DOCKER_HOST=unix://$HOME/.colima/nadi/docker.sock npm run db:start
 | `npm test` | Unit and database tests. Needs the local Supabase and `.env.local` |
 | `npm run test:unit` | Pure logic only. Needs nothing running |
 | `npm run test:db` | Privacy and journey tests with real signed-in accounts. Refuses any address that is not local |
-| `npm run test:e2e` | Browser journeys in Arabic and English, phone and desktop, plus spoiler checks on the raw responses. Run `npm run build` first. Uses the installed Google Chrome and its own server on port 3100 |
+| `npm run test:e2e` | Browser journeys in Arabic and English, phone and desktop, plus spoiler checks on the raw responses. Run `npm run build` first. Uses the installed Google Chrome and its own server on port 3100, where `tests/e2e/open-library.mjs` stands in for Open Library |
 | `npm run db:reset` | **Deletes local data**, then reapplies migrations and the seed |
 | `npm run db:types` | Regenerates `src/lib/database.types.ts`. Run after every migration change |
 
@@ -65,6 +65,7 @@ Names and placeholders are in [.env.example](.env.example).
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Safe in the browser |
 | `SITE_URL` | Public address without a trailing slash, used in emailed links. Server only |
+| `RIGHTS_CONTACT` | **Required before launch.** Where rights holders can ask for a cover to be removed. Shown publicly on book pages, so not a personal address. Without it, readers are not offered the request |
 | `OPEN_LIBRARY_CONTACT` | Optional, server only. An address Open Library can write to about our requests, sent to them with each one. Use a shared address, not a personal one |
 | `SUPABASE_SECRET_KEY` | Server only. Bypasses row level security. Used only to delete an account's auth user |
 
@@ -92,11 +93,13 @@ The book's id is in its address, `/books/<id>`; the language is `ar` or `en`.
 
 ```sql
 update public.book_covers set removed_at = now()
-where book_id = '<id>' and language = '<language>' and removed_at is null;
+where book_id = '<id>' and language = '<language>' and removed_at is null and undone_at is null;
 ```
 
-The drawn cover returns as copies expire, within a day. That book can never have the same cover again. To take one image off every
-book, use `where cover_id = <number> and removed_at is null` instead. Do not delete the row: that would let it be chosen again.
+The drawn cover returns as copies expire, within a day. That book can never have the same cover again, and its reader cannot undo
+this. To take one image off every book that has it or had it, use `where cover_id = <number> and removed_at is null` instead; the number
+is in the image's address, after `?v=`. Do not delete the row: that would let it be chosen again. `undone_at` is something else, the
+reader's own change of mind.
 
 ### If a release goes wrong
 
