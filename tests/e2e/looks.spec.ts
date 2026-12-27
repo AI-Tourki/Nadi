@@ -39,6 +39,15 @@ test('before the first club, nobody is told that their search failed', async ({ 
   }
 })
 
+test('trying too often says only that, not that something is wrong on our side', async ({ page, t, lang }) => {
+  await page.goto(`/${lang}/sign-in`)
+  await page.getByLabel(t('auth.email')).fill('too-often@test.local')
+  await page.getByLabel(t('auth.password'), { exact: true }).fill('anything-at-all')
+  await page.locator('form').getByRole('button', { name: t('auth.signIn'), exact: true }).click()
+  await expect(page.getByRole('main').getByRole('alert')).toHaveText(t('errors.rateLimited'))
+  await expect(page.getByText(t('errors.generic'))).toHaveCount(0)
+})
+
 test('only a reader’s private words are in handwriting', async ({ page, t, lang }) => {
   const reader = await newUser('Handwriting Reader')
   const club = await newClub(await newUser('Host'))

@@ -126,10 +126,11 @@ export function LinkButton({ look = '', ...button }: ComponentProps<'button'> & 
 }
 
 export function FailureMsg({ failure, title }: { failure: ReturnType<typeof useSubmit>['failure']; title: string }) {
+  const t = useTranslations('errors')
   const hint = useFailureHint()(failure)
   if (!failure) return null
-  // Nothing went wrong on our side, and trying again would not help.
-  if (failure.error === 'not_signed_in') return <Msg kind="bad" title={hint} />
+  // We know what happened, so "something went wrong on our side" would be untrue. Someone who was signed out gains nothing by trying again either.
+  if (hint && (failure.error === 'not_signed_in' || title === t('generic'))) return <Msg kind="bad" title={hint} />
   return <Msg kind="bad" title={title}>{hint && <p className="plain">{hint}</p>}</Msg>
 }
 
