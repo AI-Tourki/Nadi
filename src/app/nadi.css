@@ -17,6 +17,8 @@ legend{padding:0}
 bdi{line-height:inherit}
 img,svg{display:block;max-inline-size:100%}
 ul{list-style:none;padding:0}
+/* Safari settles a list item's side once and passes that on, so words in the other language would start on the wrong side. */
+li{text-align:start}
 button,input,select,textarea{font:inherit;color:inherit}
 fieldset{border:0;padding:0;min-inline-size:0}
 a{color:var(--blue);text-underline-offset:.25em;text-decoration-thickness:2px}

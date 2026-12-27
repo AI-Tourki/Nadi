@@ -38,7 +38,7 @@ DOCKER_HOST=unix://$HOME/.colima/nadi/docker.sock npm run db:start
 | `npm test` | Unit and database tests. Needs the local Supabase and `.env.local` |
 | `npm run test:unit` | Pure logic only. Needs nothing running |
 | `npm run test:db` | Privacy and journey tests with real signed-in accounts. Refuses any address that is not local |
-| `npm run test:e2e` | Browser journeys in Arabic and English, phone and desktop, plus spoiler checks on the raw responses. Run `npm run build` first. Uses the installed Google Chrome and its own server on port 3100, where `tests/e2e/open-library.mjs` stands in for Open Library |
+| `npm run test:e2e` | Browser journeys in Arabic and English, phone and desktop, plus spoiler checks on the raw responses. Run `npm run build` first. Uses the installed Google Chrome, WebKit for what only Safari gets wrong (`npx playwright install webkit` once), and its own servers on ports 3100 and 3101, where `tests/e2e/open-library.mjs` stands in for Open Library |
 | `npm run db:reset` | **Deletes local data**, then reapplies migrations and the seed |
 | `npm run db:types` | Regenerates `src/lib/database.types.ts`. Run after every migration change |
 

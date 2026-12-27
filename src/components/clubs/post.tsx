@@ -19,7 +19,8 @@ type Rights = { own: boolean; mayEdit: boolean; mayReport: boolean; mayPin: bool
 
 function Written({ at, edited }: { at: string; edited: boolean }) {
   const t = useTranslations('common')
-  return <time className="note" dateTime={at}>{useFormatter().dateTime(new Date(at), { dateStyle: 'long' })}{edited && ` · ${t('edited')}`}</time>
+  // Safari punctuates Arabic dates differently from the server. The server's version stays.
+  return <time className="note" dateTime={at} suppressHydrationWarning>{useFormatter().dateTime(new Date(at), { dateStyle: 'long' })}{edited && ` · ${t('edited')}`}</time>
 }
 
 /** The words of a discussion or a reply, with what this person may do about them. */
