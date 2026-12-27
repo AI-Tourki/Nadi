@@ -1,7 +1,7 @@
 # NADI, new look: direction
 
 Every screen of the bold style: 17 screens, 207 states, Arabic and English. Open `prototypes/index.html`. No server or network is needed.
-The live app still uses `docs/design/tokens.css`. Nothing here changes it. When it is built, this file replaces `docs/design/DESIGN.md` for looks; its rules on spoilers, copy and right-to-left stay.
+**Approved by the owner on 2026-12-27.** Once the build is merged, this file replaces `docs/design/DESIGN.md` for looks; its rules on spoilers, copy and right-to-left stay. Until then the live app uses `docs/design/tokens.css`.
 The order to build in is in `HANDOVER.md`.
 
 ## The idea
@@ -154,6 +154,7 @@ Decided by the owner on 2026-12-27. The Arabic is used exactly as written. Its s
 
 The marker sits under the bold words. They end the headline, so the stroke has clear space.
 The button opens Discover on clubs. Search stays under it with a quieter button. The private journal, which the lead no longer mentions, has its own section: "One thought, twice" now opens by saying that it works without a club.
+The owner's words «اختر» and «انضم» stay as written. Everywhere else the Arabic addresses nobody as male or female.
 The plural of نادٍ is **أندية** across the whole site, never نوادٍ (owner, 2026-12-27).
 Before the first club opens, the page says so, and the button leads to an invitation to start one.
 
