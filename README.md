@@ -3,7 +3,7 @@
 An Arabic and English reading journal, with clubs built around one book each.
 
 What it does: [docs/BRIEF.md](docs/BRIEF.md). How and why it is built this way: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-How it looks: [docs/design/DESIGN.md](docs/design/DESIGN.md).
+How it looks: [docs/design/v2/DIRECTION.md](docs/design/v2/DIRECTION.md). Its rules on spoilers, copy and right-to-left are still in [docs/design/DESIGN.md](docs/design/DESIGN.md).
 
 Next.js App Router, TypeScript, Tailwind CSS 4, next-intl, Supabase (Postgres, Auth, Storage).
 
@@ -54,7 +54,8 @@ The tests leave accounts and clubs behind in the local database; `npm run db:res
 - `src/server/actions/`: Server Actions. Each returns `{ ok: true, data }` or `{ ok: false, error, fields? }`; codes are in `src/lib/result.ts`.
 - `src/server/open-library.ts`: the only code that contacts Open Library. `src/app/api/covers/`: passes its images on to readers.
 - `src/lib/spoilers.ts`: the spoiler rules, as pure functions.
-- `src/app/nadi.css`: component styles ported from the prototypes. Colours and type come from `docs/design/tokens.css`.
+- `src/app/nadi.css`: component styles ported from the prototypes. Colours, torn edges and marker strokes are in `src/app/shapes.css`.
+- `src/lib/shapes.ts`: the drawn shapes. A book's poster comes from its id and a club's scrap from the club's, so neither ever changes.
 - `messages/`: interface copy in both languages.
 
 ## Environment variables
