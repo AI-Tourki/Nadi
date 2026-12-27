@@ -8,7 +8,8 @@ export const kit = (L, messagesDir) => {
   const t = (key, v) => {
     const m = key.split('.').reduce((o, k) => o?.[k], msg)
     if (typeof m !== 'string') throw new Error(`Missing message: ${key}`)
-    return esc(new IntlMessageFormat(m, L).format(v))
+    // <m> marks the words under the app's marker. Here they are plain words.
+    return esc(new IntlMessageFormat(m, L).format({ m: x => x.join(''), ...v }))
   }
   // Published covers are the app's. The rest of this old look's art lives here, since the app no longer uses it.
   const A = '../../../../public/art', OLD = '../art'
