@@ -52,7 +52,7 @@ The tests leave accounts and clubs behind in the local database; `npm run db:res
 ## Where things are
 
 - `supabase/migrations/`: tables, row level security, functions, notification triggers, avatar bucket.
-- `supabase/seeds/dev.sql`: three example books, for development and tests only.
+- `supabase/seeds/books.sql`: the 20 books NADI starts with. No people, clubs or activity. Their covers are in `src/lib/kept-covers.ts`.
 - `src/server/`: queries. Each takes the caller's own client, so row level security always applies. Spoiler gating happens here.
 - `src/server/actions/`: Server Actions. Each returns `{ ok: true, data }` or `{ ok: false, error, fields? }`; codes are in `src/lib/result.ts`.
 - `src/server/open-library.ts`: the only code that contacts Open Library. `src/app/api/covers/`: passes its images on to readers.
