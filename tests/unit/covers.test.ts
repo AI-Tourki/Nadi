@@ -13,7 +13,8 @@ it('should show the cover in the asked language when both exist', () => {
   expect(realCover(animalFarm, 'en')?.language).toBe('en')
 })
 it('should show the only cover there is when the asked language has none', () => {
-  expect(realCover(prayer, 'en')?.language).toBe('ar')
+  expect(realCover(prayer, 'en')).toMatchObject({ language: 'ar', credit: 'Masciliana, 2024' })
+  expect(realCover(prayer, 'ar')?.credit).toBe('مسكيلياني، 2024')
 })
 it('should match when the initials and capitals were typed differently', () => {
   expect(realCover(book(null, null, 'the lord of the rings ', 'J.R.R. Tolkien'), 'en')).not.toBeNull()

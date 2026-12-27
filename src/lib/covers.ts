@@ -2,7 +2,9 @@ import type { Locale } from '@/i18n/routing'
 import type { BookFacts } from './text'
 
 export type RealCover = { src: string; language: Locale; credit: string }
-type Known = { names: [title: string, author: string][]; covers: Partial<Record<Locale, Omit<RealCover, 'language'>>> }
+/** `abroad` names the publisher for readers of the other language, when it is the only cover they can see. */
+type Edition = { src: string; credit: string; abroad?: string }
+type Known = { names: [title: string, author: string][]; covers: Partial<Record<Locale, Edition>> }
 
 // shortcut: a hand-kept list matched by title and author, move it to the books table when readers can add covers.
 // Publishers have not licensed these images. To take one down, delete its line and its file.
@@ -23,7 +25,7 @@ const known: Known[] = [
   },
   {
     names: [['صلاة القلق', 'محمد سمير ندا']],
-    covers: { ar: { src: '/art/covers/prayer-of-anxiety-ar.webp', credit: 'مسكيلياني، 2024' } },
+    covers: { ar: { src: '/art/covers/prayer-of-anxiety-ar.webp', credit: 'مسكيلياني، 2024', abroad: 'Masciliana, 2024' } },
   },
 ]
 
@@ -37,5 +39,5 @@ export function realCover(book: BookFacts, language: Locale): RealCover | null {
   if (!match) return null
   const found = match.covers[language] ? language : language === 'ar' ? 'en' : 'ar'
   const cover = match.covers[found]
-  return cover ? { ...cover, language: found } : null
+  return cover ? { src: cover.src, language: found, credit: (found !== language && cover.abroad) || cover.credit } : null
 }
