@@ -18,19 +18,22 @@ export function useSubmit() {
     busy.current = true
     setFailure(null)
     startTransition(async () => {
+      let result: Result<T>
       try {
-        const result = await action()
-        // Follows an await, so React needs a new transition to group it with the refreshed page.
-        startTransition(() => {
-          if (result.ok) onSuccess?.(result.data)
-          else setFailure({ error: result.error, fields: result.fields ?? [] })
-        })
+        result = await action()
       } catch (error) {
+        busy.current = false
         unstable_rethrow(error) // redirect() travels as an exception
         startTransition(() => setFailure({ error: navigator.onLine ? 'unexpected' : 'offline', fields: [] }))
-      } finally {
-        busy.current = false
+        return
       }
+      // Before onSuccess, which may submit a next step. That step then holds the guard, so nothing may release it after this.
+      busy.current = false
+      // Follows an await, so React needs a new transition to group it with the refreshed page.
+      startTransition(() => {
+        if (result.ok) onSuccess?.(result.data)
+        else setFailure({ error: result.error, fields: result.fields ?? [] })
+      })
     })
   }
   return { submit, pending, failure, setFailure }

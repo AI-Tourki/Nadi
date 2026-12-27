@@ -7,7 +7,7 @@ import { newUser, type TestUser } from '../db/helpers'
 export type Lang = 'ar' | 'en'
 /** The interface's own copy, so a test reads the same words a person does. */
 export const translator = (lang: Lang) => createTranslator({ locale: lang, messages: lang === 'ar' ? (ar as typeof en) : en })
-type T = ReturnType<typeof translator>
+export type T = ReturnType<typeof translator>
 
 export const test = base.extend<{ lang: Lang; t: T }>({
   lang: async ({ locale }, use) => use(locale === 'ar' ? 'ar' : 'en'),
