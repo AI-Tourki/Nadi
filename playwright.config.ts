@@ -33,9 +33,9 @@ export default defineConfig({
     { name: 'en-phone', testIgnore: 'safari.spec.ts', use: { ...phone, locale: 'en' } },
     { name: 'ar-desktop', testIgnore: 'safari.spec.ts', use: { ...desktop, locale: 'ar' } },
     { name: 'en-desktop', testIgnore: 'safari.spec.ts', use: { ...desktop, locale: 'en' } },
-    // Safari's engine, for what only it gets wrong. Needs `npx playwright install webkit` once.
-    { name: 'ar-safari', testMatch: 'safari.spec.ts', use: { ...devices['iPhone 13'], locale: 'ar' } },
-    { name: 'en-safari', testMatch: 'safari.spec.ts', use: { ...devices['Desktop Safari'], locale: 'en' } },
+    // Safari's engine, for what only it gets wrong. Needs `npx playwright install webkit` once. It is far slower on GitHub's Linux machines.
+    { name: 'ar-safari', testMatch: 'safari.spec.ts', timeout: 120_000, use: { ...devices['iPhone 13'], locale: 'ar' } },
+    { name: 'en-safari', testMatch: 'safari.spec.ts', timeout: 120_000, use: { ...devices['Desktop Safari'], locale: 'en' } },
   ],
   // Their own ports, so they never meet a dev server. The second is NADI before its first club. Build first: `npm run build`.
   webServer: [server(3100), server(3101, { NO_CLUBS: '1' })],

@@ -1,0 +1,61 @@
+# Runs NADI's tests on every pull request. Needs no secrets: the database is a throwaway local Supabase.
+# Private repositories pay for minutes from a monthly allowance, so pushes to a branch without a pull request run nothing.
+name: Checks
+
+on:
+  pull_request:
+    paths-ignore: ['docs/**', '*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push replaces the run it makes out of date.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  code:
+    name: Types, lint and unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to a commit, because a tag can be moved to different code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+        if: ${{ !cancelled() }}
+      - run: npm run test:unit
+        if: ${{ !cancelled() }}
+
+  app:
+    name: Privacy, build and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run db:start
+      - run: npm run env:local
+      - run: npm run test:db
+      - run: npm run build
+      - run: npx playwright install --with-deps webkit # Google Chrome is already on the machine
+      - run: npm run test:e2e -- --workers=2 # the machine has two cores
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ failure() }}
+        with:
+          name: browser-test-traces
+          path: test-results/
+          retention-days: 5
+          if-no-files-found: ignore

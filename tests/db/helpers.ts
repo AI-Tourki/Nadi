@@ -24,8 +24,8 @@ export const deleteAuthUser = async (id: string) => {
   if (error) throw error
 }
 
-/** SQL as the database administrator, which is how the owner removes a cover. Always the local database. */
-export const asOwner = (sql: string) => execFileSync('npx', ['supabase', 'db', 'query', sql], { stdio: ['ignore', 'pipe', 'pipe'] })
+/** SQL as the database administrator, which is how the owner removes a cover. Always the local database. Answers in JSON: the CLI prints a table to people and JSON to AI agents unless told. */
+export const asOwner = (sql: string) => execFileSync('npx', ['supabase', 'db', 'query', '--agent', 'no', '--output', 'json', sql], { stdio: ['ignore', 'pipe', 'pipe'] })
 
 /** Runs SQL and keeps its transaction open for two seconds, so a test can act while its locks are held. */
 export function asOwnerSlowly(sql: string) {

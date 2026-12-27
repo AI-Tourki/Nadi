@@ -42,6 +42,9 @@ DOCKER_HOST=unix://$HOME/.colima/nadi/docker.sock npm run db:start
 | `npm run db:reset` | **Deletes local data**, then reapplies migrations and the seed |
 | `npm run db:types` | Regenerates `src/lib/database.types.ts`. Run after every migration change |
 
+GitHub runs the same checks on every pull request (`.github/workflows/checks.yml`), against a throwaway local Supabase and with no secrets. Pull requests
+that change only documentation are skipped. On this plan GitHub shows the result but cannot block a merge, so wait for the green mark.
+
 To add a migration, run `npx supabase migration new <name> < /dev/null`. Without the redirect, CLI 3 waits for SQL on standard input.
 
 The tests leave accounts and clubs behind in the local database; `npm run db:reset` clears them.
