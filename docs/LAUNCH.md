@@ -3,6 +3,9 @@
 Prices and limits read from the providers' own pages on 2026-12-27, in US dollars before tax. Nothing here has been bought or created.
 Setup commands are in the README under "Hosting on Supabase and Vercel".
 
+**On hold, 2026-12-27:** the owner decided not to use any domain for now. Do not buy, reserve or configure one. Without it, a preview can
+still run on a free Vercel address, but sign-up emails reach only members of the Supabase project's team, so other people cannot register.
+
 ## Cost
 
 | | Private preview | Public launch |
