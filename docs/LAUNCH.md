@@ -1,0 +1,57 @@
+# NADI launch plan
+
+Prices and limits read from the providers' own pages on 2026-12-27, in US dollars before tax. Nothing here has been bought or created.
+Setup commands are in the README under "Hosting on Supabase and Vercel".
+
+## Cost
+
+| | Private preview | Public launch |
+|---|---|---|
+| Domain | about $12 a year | same |
+| Supabase | Free, $0 | Pro, $25 a month |
+| Vercel | Hobby, $0 | Hobby, $0, or Pro, $20 a month |
+| Email (Resend) | Free, $0 | Free, $0 |
+| **Total** | **about $12 a year** | **$25 to $45 a month, plus the domain** |
+
+- **Why Supabase Pro for the public.** Free projects have no automatic backups and pause after a week without use. People's journals cannot be
+  written again. Pro keeps seven days of daily backups and never pauses.
+- **Use a separate Supabase organisation for NADI.** Pro is charged per organisation, and a second project in it adds $10 a month. The
+  current organisation already holds another project and is on the Free plan, which allows two active projects.
+- **Vercel Hobby or Pro.** Hobby is for "personal or non-commercial use", and the terms do not define commercial. Move to Pro before NADI
+  earns money, carries advertising or serves a business. Over its limits, Hobby can be paused; Pro charges instead.
+- **Email.** Supabase's own mailer sends two messages an hour, only to the project's team, so sign-up needs another provider. Resend's free
+  plan allows 3,000 emails a month and 100 a day: at most 100 sign-ups and password resets a day. The next step is $20 a month.
+- **Region.** Neither provider lists a region in the Gulf. Mumbai looks closest to Kuwait, by our reading of the map. A Supabase project's region
+  cannot be changed later, so compare Mumbai and Frankfurt from Kuwait during the preview.
+
+## Stage 1: private preview
+
+1. Owner: buy the domain; create a Resend account; prove the domain belongs to NADI by adding the DNS records Resend gives.
+2. Manager, after approval: create the free Supabase project, apply the migrations without the sample data, and set up sign-in.
+3. Manager, after approval: connect the repository to Vercel, with Vercel Authentication on so that only invited people can open it.
+4. Owner: paste the secret keys and the email password. Agents never handle them.
+5. Together: check real sign-up and reset emails, sign-in links, photo upload, cover search, both languages, and an iPhone in Safari.
+6. Manager: run the privacy checks against the hosted project with throwaway accounts, then delete those accounts.
+
+## Must be true before the public launch
+
+- [ ] Privacy policy and terms of use, in Arabic and English. NADI has neither yet, and it stores emails and private writing.
+- [ ] A starting catalogue. The live site begins with no books, because the sample data is for development only.
+- [ ] A public address for cover removal requests, set as `RIGHTS_CONTACT`.
+- [ ] Open Library asked whether passing its images through our server is acceptable.
+- [ ] Supabase Pro on, and a backup restored once to prove it works.
+- [ ] Automatic checks on GitHub, because merging to `main` will then publish the site.
+- [ ] iPhone and Safari checked, and the preview used for a few days by two or three real readers.
+
+## Domains available on 2026-12-27
+
+| Name | First year | Renewal |
+|---|---|---|
+| nadireads.com | $11.90 | $11.90 |
+| readnadi.com | $11.90 | $11.90 |
+| nadibook.com | $11.90 | $11.90 |
+| nadi.page | $11.99 | $11.99 |
+| nadibooks.app | $9.99 | $15.00 |
+
+Taken: nadi.app, nadi.club, nadi.io, nadi.me, nadi.co, nadi.ink, nadibooks.com, nadiread.com, joinnadi.com. Others may cost far more to renew than to
+buy: nadi.reviews is $7.99, then $59.
