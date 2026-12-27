@@ -13,6 +13,7 @@ type Slot = { bookId: string; language: 'ar' | 'en' }
 /**
  * A book's cover, passed on from Open Library so readers' browsers never contact it. `?candidate=<number>` previews
  * one that our search found for this book, for the reader who added it. `?v=<number>` must be the live cover's.
+ * `&retry=1` asks once more past a cached failure.
  * No other number is ever fetched.
  */
 export async function GET(request: NextRequest, { params }: RouteContext<'/api/covers/[bookId]/[language]'>) {
@@ -20,8 +21,9 @@ export async function GET(request: NextRequest, { params }: RouteContext<'/api/c
   const query = request.nextUrl.searchParams
   const candidate = query.get('candidate')
   const version = query.get('v')
+  const known = candidate === null && version === null ? 0 : query.get('retry') === '1' ? 2 : 1
   // Any other query would let one image be fetched again and again past the cache.
-  if (!slot.success || query.size > (candidate === null && version === null ? 0 : 1)) return reply(null, 'public, max-age=60, s-maxage=60')
+  if (!slot.success || query.size > known) return reply(null, 'public, max-age=60, s-maxage=60')
   try {
     if (candidate !== null) {
       const image = await isCandidate(slot.data, candidate) ? await fetchCover(Number(candidate)) : null

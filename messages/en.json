@@ -231,6 +231,7 @@
     "searching": "Looking on Open Library…",
     "found": "{count, plural, one {# cover found} other {# covers found}}",
     "check": "The search can bring up a different book, so check that the cover is for this one. Everyone who opens the book on NADI will see it.",
+    "picturesComing": "The pictures take a few seconds to appear.",
     "editionIn": "Edition in {language}",
     "editionUnknown": "Edition language not given",
     "yearUnknown": "Year not given",

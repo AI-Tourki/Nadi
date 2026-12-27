@@ -231,6 +231,7 @@
     "searching": "جارٍ البحث في Open Library…",
     "found": "{count, plural, zero {لا أغلفة} one {غلاف واحد} two {غلافان} few {# أغلفة} many {# غلافًا} other {# غلاف}}",
     "check": "قد يُظهر البحث كتابًا آخر، فمن الأفضل التأكد من أن الغلاف لهذا الكتاب. سيراه كل من يفتح الكتاب في نادي.",
+    "picturesComing": "تظهر الصور خلال ثوانٍ.",
     "editionIn": "طبعة باللغة {language}",
     "editionUnknown": "لغة الطبعة غير مذكورة",
     "yearUnknown": "السنة غير مذكورة",

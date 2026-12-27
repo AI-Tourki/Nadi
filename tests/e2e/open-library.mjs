@@ -22,11 +22,11 @@ function search(q) {
   ] })
 }
 
-/** The third cover fails the first time it is asked for. */
+/** The third cover fails twice, once more than NADI tries by itself. The fourth fails once. */
 function image(id) {
   const times = (asked.get(id) ?? 0) + 1
   asked.set(id, times)
-  if (id % 10 === 3 && times === 1) return new Response(null, { status: 404 })
+  if ((id % 10 === 3 && times <= 2) || (id % 10 === 4 && times === 1)) return new Response(null, { status: 404 })
   return new Response(picture(id % 10 === 1 ? 'animal-farm-ar' : 'animal-farm-en'))
 }
 

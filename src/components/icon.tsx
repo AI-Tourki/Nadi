@@ -23,3 +23,8 @@ export function Icon({ name, flip = false }: { name: IconName; flip?: boolean })
   // The markup is the constant above, never anything a person typed.
   return <svg className={flip ? 'i flip' : 'i'} viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: paths[name] }} />
 }
+
+/** Turns; for people who asked for less motion it is a still clock instead. */
+export function Spinner() {
+  return <span className="spin"><Icon name="clock" /></span>
+}

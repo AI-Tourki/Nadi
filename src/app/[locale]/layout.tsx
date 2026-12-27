@@ -36,6 +36,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
   return (
     <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className={`${markazi.variable} ${plex.variable}`}>
       <body>
+        {/* Nothing would ever tell these that the picture has arrived. */}
+        <noscript><style>{'.arriving::after,.spin{display:none}'}</style></noscript>
         <NextIntlClientProvider>
           <a className="skip" href="#main">{t('common.skipToContent')}</a>
           <header className="top">

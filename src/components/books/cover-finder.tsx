@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { chooseCover, findCoverCandidates, undoCover } from '@/server/actions/covers'
 import type { CoverCandidate } from '@/server/open-library'
+import { Waiting } from '../cover-image'
 import { Button, FailureMsg } from '../form'
 import { Empty, Msg, Skeleton } from '../ui'
 import { useSubmit } from '../use-submit'
@@ -101,7 +102,7 @@ export function CoverFinder({ bookId, title, chosen, children }: Props) {
       <>
         {problem}
         <Arrived>
-          <div className="stack g05"><p role="status">{t('found', { count: found.length })}</p><p>{t('check')}</p></div>
+          <div className="stack g05"><p role="status">{t('found', { count: found.length })}<span className="vh">. {t('picturesComing')}</span></p><p>{t('check')}</p></div>
         </Arrived>
         <ul className="rows">
           {found.map((c) => (
@@ -133,7 +134,7 @@ function Searching({ onCancel }: { onCancel: () => void }) {
       <ul className="rows" aria-hidden="true">
         {[0, 1, 2].map((i) => (
           <li key={i} className="row cover-row">
-            <span className="w-s"><span className="skel" style={{ aspectRatio: '2/3', blockSize: 'auto' }} /></span>
+            <span className="w-s"><span className="cover"><Waiting /></span></span>
             <div className="grow stack"><Skeleton widths={[60, 35, 45]} /></div>
           </li>
         ))}

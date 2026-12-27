@@ -221,12 +221,12 @@ describe('finding and choosing through the server', () => {
       expect(Object.fromEntries(response.headers)).toEqual({
         'cache-control': 'public, max-age=86400, s-maxage=86400', 'content-type': 'image/jpeg', 'x-content-type-options': 'nosniff',
       })
-      expect((await get(book, 'en', '?v=31')).status).toBe(200)
-      expect(openLibrary.mock.calls.map(([url]) => url.pathname)).toEqual(['/b/id/31-L.jpg', '/b/id/31-L.jpg'])
+      for (const query of ['?v=31', '?v=31&retry=1']) expect((await get(book, 'en', query)).status).toBe(200)
+      expect(openLibrary.mock.calls.map(([url]) => url.pathname)).toEqual(Array(3).fill('/b/id/31-L.jpg'))
     })
 
     it('should answer 404 briefly, and ask nobody, when there is no cover or the address is wrong', async () => {
-      for (const [id, language, query] of [[book, 'ar', ''], [randomUUID(), 'en', ''], ['31', 'en', ''], [book, 'fr', ''], [book, 'en', '?fresh=1'], [book, 'en', '?cover=5'], [book, 'en', '?v=5'], [book, 'en', '?v=31&x=1']] as const) {
+      for (const [id, language, query] of [[book, 'ar', ''], [randomUUID(), 'en', ''], ['31', 'en', ''], [book, 'fr', ''], [book, 'en', '?fresh=1'], [book, 'en', '?cover=5'], [book, 'en', '?v=5'], [book, 'en', '?v=31&x=1'], [book, 'en', '?retry=1'], [book, 'en', '?v=31&retry=2'], [book, 'en', '?v=31&retry=1&x=1']] as const) {
         const response = await get(id, language, query)
         expect([response.status, response.headers.get('cache-control')]).toEqual([404, SHORT])
       }

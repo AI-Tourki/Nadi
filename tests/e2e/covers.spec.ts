@@ -39,7 +39,7 @@ test('a reader finds a cover for a book they added, and everyone sees it', async
   await expect(rows.nth(1)).toContainText(t('cover.yearUnknown'))
   await expect(rows.nth(1)).toContainText(t('cover.editionUnknown'))
 
-  // The third picture fails: it cannot be chosen until it has been seen.
+  // The third picture fails twice: it cannot be chosen until it has been seen.
   await rows.nth(2).scrollIntoViewIfNeeded()
   await expect(rows.nth(2)).toContainText(t('cover.imageFailedNote'))
   await expect(rows.nth(2).getByRole('button', { name: t('cover.use') })).toHaveCount(0)
@@ -134,7 +134,7 @@ test('a wrong cover can be changed or taken back, but a takedown cannot be undon
   const change = page.getByRole('button', { name: t('cover.change') })
   const use = page.locator('.cover-row').getByRole('button', { name: t('cover.use') })
   const restore = page.getByRole('button', { name: t('cover.restore') })
-  const drawn = page.locator('.book-head .cover:not(.real)')
+  const drawn = page.locator('.book-head .w-s > .cover:not(.real)')
   await signIn(page, t, lang, reader, `/${lang}/books/${id}`)
   await page.getByRole('button', { name: t('cover.find') }).click()
   await expect(page.getByRole('button', { name: t('cover.keep') })).toBeVisible()
@@ -209,7 +209,7 @@ test('a slow or failed cover never holds up the page or moves it', async ({ page
   await page.goto(`/${lang}/books/${id}`, { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   await expect(page.getByRole('link', { name: t('book.guestAction') })).toBeVisible()
-  const frame = page.locator('.book-head .cover')
+  const frame = page.locator('.book-head .w-s > .cover')
   const waiting = await frame.boundingBox()
   fail()
   await expect(frame.locator('span').first()).toContainText(title) // the label of the drawn cover

@@ -112,8 +112,8 @@ Covers for books that readers add come from Open Library:
   cover, once per language, on a book they added. Closing that would need the service-role key in a second place.
 - **Which cover shows.** Ours from `src/lib/covers.ts` first, and then no search is offered. Otherwise the one chosen for the wanted
   language, then the other language's, then the cloth cover.
-- **Never in the way.** Covers load after the page, and only when near the screen. One that fails gives way to the cloth cover in
-  the same frame.
+- **Never in the way.** Covers load after the page, and only when near the screen. The cloth cover shows until they arrive. One that
+  fails is asked for once more, with `retry=1` in its address, because the plain address would be answered from the cached 404.
 - **Asking for removal.** Every published cover's book page says where rights holders can write, once `RIGHTS_CONTACT` is set.
 - **Undoing is not a takedown.** Everyone sees a chosen cover, so one wrong tap must not be permanent: its reader may change it or go
   back to the cloth cover. That sets `undone_at`, and the same cover may be chosen again. A takedown for a rights holder sets

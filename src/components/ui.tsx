@@ -61,7 +61,7 @@ export function Skeleton({ widths }: { widths: number[] }) {
 }
 
 type CoverProps = { book: BookFacts; small?: boolean; described?: boolean; language?: string }
-/** The published cover when there is one and it loads, else a cloth one. A club passes its language, so every member sees the same cover. */
+/** The published cover when there is one, over its cloth cover until it loads, else the cloth one. A club passes its language, so every member sees the same cover. */
 export function Cover({ book, small = false, described = false, language }: CoverProps) {
   const t = useTranslations('common')
   const locale: Locale = useLocale()
@@ -78,7 +78,7 @@ export function Cover({ book, small = false, described = false, language }: Cove
   )
   if (!real) return cloth
   const alt = described ? t(real.language === locale ? 'coverAlt' : 'coverAltOther', { title }) : ''
-  return <CoverImage src={real.src} alt={alt} eager={described}>{cloth}</CoverImage>
+  return <CoverImage key={real.src} src={real.src} alt={alt} eager={described}>{cloth}</CoverImage>
 }
 
 export function BookCard({ book, as: Heading = 'h3', note }: { book: BookFacts; as?: 'h2' | 'h3'; note?: string }) {
