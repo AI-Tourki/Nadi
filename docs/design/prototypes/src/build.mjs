@@ -5,11 +5,12 @@ import { kit } from './kit.mjs'
 import * as one from './pages-reader.mjs'
 import * as two from './pages-club.mjs'
 import * as three from './pages-account.mjs'
+import * as four from './pages-cover.mjs'
 
 const at = p => fileURLToPath(new URL(p, import.meta.url))
-const surfaces = { ...one, ...two, ...three }
+const surfaces = { ...one, ...two, ...three, ...four }
 const kebab = s => s.replace(/[A-Z]/g, c => '-' + c.toLowerCase())
-const order = ['home', 'discover', 'readerHome', 'book', 'club', 'thread', 'share', 'reflection', 'profile', 'settings', 'createClub', 'host', 'activity', 'signIn']
+const order = ['home', 'discover', 'readerHome', 'book', 'bookCover', 'club', 'thread', 'share', 'reflection', 'profile', 'settings', 'createClub', 'host', 'activity', 'signIn']
 
 // Browsers ignore @theme, so copy its variables into :root for the prototypes.
 const tokens = readFileSync(at('../../tokens.css'), 'utf8')

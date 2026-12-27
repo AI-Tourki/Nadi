@@ -12,6 +12,7 @@ import { attempt } from '@/lib/attempt'
 import { idParam } from '@/lib/params'
 import { createClient, currentUserId } from '@/lib/supabase/server'
 import { bookText, langOf } from '@/lib/text'
+import { realCover } from '@/lib/covers'
 import { getBook, getBookFacts } from '@/server/books'
 import { searchClubs } from '@/server/clubs'
 import type { ShelfStatus } from '@/server/shelf'
@@ -33,6 +34,7 @@ export default async function BookPage({ params }: PageProps<'/[locale]/books/[i
   if (!loaded) notFound()
   const { book, sections, shelf, journal } = loaded
   const { title, otherTitle, author } = bookText(book, locale)
+  const cover = realCover(book, locale)
   const total = sections.filter((s) => s.position > 0).length
 
   return (
@@ -44,6 +46,7 @@ export default async function BookPage({ params }: PageProps<'/[locale]/books/[i
           {otherTitle && <p className="read soft"><Name>{otherTitle}</Name></p>}
           {author && <p>{t('common.by', { author })}</p>}
           <p className="note soft">{total ? t('book.sectionCount', { count: total }) : t('book.namedSections')}</p>
+          {cover && <p className="note soft">{t('common.coverCredit', { credit: cover.credit })}</p>}
         </div>
         {userId && (
           <div className="status stack g05">

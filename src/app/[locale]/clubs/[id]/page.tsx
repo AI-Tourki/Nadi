@@ -66,7 +66,7 @@ async function ClubHead({ access }: { access: Access }) {
     <header className="shared" style={{ marginInline: 'calc(50% - 50vw)', paddingBlock: '1.75rem' }}>
       <div className="wrap cols b" style={{ gap: '1.5rem 3rem', alignItems: 'end' }}>
         <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'start', gap: '1.25rem' }}>
-          <Link className="w-s" href={`/books/${club.book.id}`} aria-label={title}><Cover book={club.book} /></Link>
+          <Link className="w-s" href={`/books/${club.book.id}`} aria-label={title}><Cover book={club.book} language={club.language} /></Link>
           <div className="grow stack g05">
             <h1 lang={langOf(club.name)} style={{ fontSize: 'clamp(2rem,1.5rem + 2vw,3rem)' }}>{club.name}</h1>
             <p>{t('club.readsBook', { title })}</p>
