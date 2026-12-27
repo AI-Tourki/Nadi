@@ -8,9 +8,8 @@ import { Avatar } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
 import { routing } from '@/i18n/routing'
 import { env } from '@/lib/env'
-import { createClient, currentUserId } from '@/lib/supabase/server'
+import { createClient, currentProfile } from '@/lib/supabase/server'
 import { countUnread } from '@/server/activity'
-import { findOwnProfile } from '@/server/people'
 import '../globals.css'
 
 const markazi = Markazi_Text({ subsets: ['arabic', 'latin'], variable: '--font-markazi' })
@@ -31,8 +30,8 @@ export const viewport: Viewport = { themeColor: '#f8f3e6' }
 export default async function LocaleLayout({ children, params }: LayoutProps<'/[locale]'>) {
   const { locale } = await params
   if (!hasLocale(routing.locales, locale)) notFound()
-  const [t, db, userId] = await Promise.all([getTranslations(), createClient(), currentUserId()])
-  const [me, unread] = userId ? await Promise.all([findOwnProfile(db, userId), countUnread(db, userId)]) : [null, 0]
+  const [t, db, me] = await Promise.all([getTranslations(), createClient(), currentProfile()])
+  const unread = me ? await countUnread(db, me.id) : 0
 
   return (
     <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className={`${markazi.variable} ${plex.variable}`}>
@@ -42,7 +41,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           <header className="top">
             <div className="wrap">
               <Link className="logo" href="/" aria-label={t('nav.homeLink')}><img src={`/art/wordmark-${locale}.svg`} alt="" /></Link>
-              <MainNav userId={me && userId} unread={unread} />
+              <MainNav userId={me && me.id} unread={unread} />
               <div className="end">
                 <LanguageLink />
                 {me
@@ -52,7 +51,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
             </div>
           </header>
           <main id="main" tabIndex={-1} className={me ? 'has-tabs' : undefined}>{children}</main>
-          {me && <MainNav bar userId={userId} unread={unread} />}
+          {me && <MainNav bar userId={me.id} unread={unread} />}
         </NextIntlClientProvider>
       </body>
     </html>

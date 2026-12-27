@@ -4,8 +4,8 @@ import { notFound } from 'next/navigation'
 import { Avatar, BookCard, ClubRow, Msg, Name, Prose } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
 import { idParam } from '@/lib/params'
-import { createClient, currentUserId } from '@/lib/supabase/server'
-import { findOwnProfile, findPerson, getPublicProfile } from '@/server/people'
+import { createClient, currentProfile } from '@/lib/supabase/server'
+import { findPerson, getPublicProfile } from '@/server/people'
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/people/[id]'>): Promise<Metadata> {
   const person = await findPerson(await createClient(), idParam((await params).id))
@@ -14,10 +14,10 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/people/[
 
 export default async function ProfilePage({ params }: PageProps<'/[locale]/people/[id]'>) {
   const id = idParam((await params).id)
-  const [t, format, db, userId] = await Promise.all([getTranslations(), getFormatter(), createClient(), currentUserId()])
+  const [t, format, db, me] = await Promise.all([getTranslations(), getFormatter(), createClient(), currentProfile()])
   const profile = await getPublicProfile(db, id)
   if (!profile) notFound()
-  const own = userId === id ? await findOwnProfile(db, id) : null
+  const own = me?.id === id ? me : null
   const languages = profile.preferredLanguages.map((l) => t(l === 'ar' ? 'language.arName' : 'language.enName'))
   const quiet = !profile.bio && !profile.hostedClubs.length && !profile.joinedClubs.length && !profile.shelf.length
 

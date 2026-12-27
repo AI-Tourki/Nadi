@@ -119,6 +119,8 @@ export function LinkButton({ look = '', ...button }: ComponentProps<'button'> & 
 
 export function FailureMsg({ failure, title }: { failure: ReturnType<typeof useSubmit>['failure']; title: string }) {
   const hint = useFailureHint()(failure)
+  // Nothing went wrong on our side, and trying again would not help.
+  if (failure?.error === 'not_signed_in') return <Msg kind="bad" title={hint} />
   return failure && <Msg kind="bad" title={title}>{hint && <p>{hint}</p>}</Msg>
 }
 

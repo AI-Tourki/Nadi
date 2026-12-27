@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { saveThought } from '@/server/journal'
 import { addToShelf } from '@/server/shelf'
 import { getThread } from '@/server/threads'
-import { ANIMAL_FARM, bookSection, clubSection, join, newClub, newThread, newUser, PRAYER_OF_ANXIETY, readingAt, tryReply } from '../db/helpers'
+import { ANIMAL_FARM, bookSection, clubSection, deleteAuthUser, join, newClub, newThread, newUser, PRAYER_OF_ANXIETY, readingAt, tryReply } from '../db/helpers'
 import { expect, expectNoSidewaysScroll, person, signIn, test } from './support'
 
 const chapter = (lang: string, n: number) => (lang === 'ar' ? `الفصل ${n}` : `Chapter ${n}`)
@@ -395,4 +395,55 @@ test('an account can be deleted, after its consequences are shown', async ({ pag
   await expect(theirs.getByText('Friend words')).toBeVisible()
   await expect(theirs.getByText('Leaver words')).toHaveCount(0)
   await context.close()
+})
+
+test('an interrupted account deletion can be finished from the same page', async ({ page, t, lang }) => {
+  const leaver = await newUser('Leaver')
+  await signIn(page, t, lang, leaver, `/${lang}/settings/account/delete`)
+  await leaver.db.rpc('prepare_account_deletion').throwOnError() // As far as the first attempt got.
+  await page.getByLabel(t('deleteAccount.confirmLabel', { word: t('deleteAccount.confirmWord') })).fill(t('deleteAccount.confirmWord'))
+  await page.getByRole('button', { name: t('deleteAccount.submit') }).click()
+  await expect(page.getByRole('heading', { name: t('deleteAccount.doneTitle') })).toBeVisible()
+})
+
+test('a deleted account is a guest everywhere, even on a page opened before', async ({ page, browser, t, lang, viewport, baseURL }) => {
+  const [gone, host] = await Promise.all([newUser('Gone Reader'), newUser('Host')])
+  const club = await newClub(host)
+  // A place this browser saved as a guest, before signing in.
+  const places = { name: 'nadi_places', value: encodeURIComponent(JSON.stringify({ [club]: await clubSection(club, 2) })), url: baseURL }
+  await page.context().addCookies([places])
+  await signIn(page, t, lang, gone, `/${lang}/books/${ANIMAL_FARM}`)
+  const add = page.getByRole('button', { name: t('status.add') })
+  await expect(add).toBeVisible()
+
+  await deleteAuthUser(gone.id) // On another device: this browser keeps its cookies.
+  await add.click()
+  await expect(page.getByText(t('errors.sessionExpired'))).toBeVisible()
+  await expect(page.getByText(t('errors.generic'))).toHaveCount(0)
+
+  const context = await browser.newContext({ baseURL, locale: lang, viewport })
+  await context.addCookies([places])
+  const guest = await context.newPage()
+  for (const path of ['', `/books/${ANIMAL_FARM}`, `/clubs/${club}`, '/clubs/new', '/discover?q=zzzz', '/discover?tab=clubs&q=zzzz', `/people/${host.id}`, '/activity', '/new-password', '/sign-up']) {
+    await Promise.all([page, guest].map((p) => p.goto(`/${lang}${path}`)))
+    await expect(guest.getByRole('banner').getByRole('link', { name: t('nav.signIn') })).toBeVisible()
+    // React leaves one of these in the page for each part still streaming in.
+    for (const p of [page, guest]) await expect(p.locator('template[id^="B:"]')).toHaveCount(0)
+    expect(await page.locator('body').ariaSnapshot(), path).toBe(await guest.locator('body').ariaSnapshot())
+    if (path.endsWith(club)) await expect(page.getByText(t('club.upTo', { section: chapter(lang, 2) }))).toBeVisible()
+  }
+  await context.close()
+})
+
+test('a reset link sets a new password and keeps the reader signed in', async ({ page, t, lang }) => {
+  const reader = await newUser('Forgetful')
+  await page.goto(`/${lang}/forgot-password`)
+  await page.getByLabel(t('auth.email')).fill(reader.email)
+  await page.getByRole('button', { name: t('auth.resetSend') }).click()
+  await expect(page.getByText(t('auth.resetSent'))).toBeVisible()
+  await page.goto(await emailedLink(reader.email))
+  await page.getByLabel(t('auth.newPassword')).fill(randomUUID())
+  await page.getByRole('button', { name: t('auth.newPasswordSave') }).click()
+  await expect(page.getByText(t('auth.passwordChanged'))).toBeVisible()
+  await expect(page.getByRole('banner').getByRole('link', { name: t('nav.settings') })).toBeVisible()
 })
