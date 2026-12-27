@@ -1,78 +1,98 @@
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
+import type { ReactNode } from 'react'
 import { Link } from '@/i18n/navigation'
-import { bookText } from '@/lib/text'
 import type { searchBooks } from '@/server/books'
 import type { searchClubs } from '@/server/clubs'
+import { CutOut, Scrap, Sparks } from '../art'
 import { Finder } from '../finder'
-import { BookCard, ClubRow, Empty, Name, ReadingLine } from '../ui'
+import { Icon } from '../icon'
+import { Sheet } from '../journal/sheet'
+import { marked } from '../marker'
+import { BookCard, ClubCard, Hand, Who } from '../ui'
 
 type Props = { books: Awaited<ReturnType<typeof searchBooks>>; clubs: Awaited<ReturnType<typeof searchClubs>> }
 
 export function GuestHome({ books, clubs }: Props) {
-  const t = useTranslations()
-  const locale = useLocale()
+  const t = useTranslations('home')
   return (
     <>
-      <div className="hero">
+      <section className="hero">
         <div className="wrap">
-          <div className="hero-text stack g2">
-            <div className="stack">
-              <h1 className="display">{t('home.title')}</h1>
-              <p className="read measure">{t('home.intro')}</p>
-            </div>
-            <Finder>
-              {books.length > 0 && (
-                <p className="note">
-                  {t('home.searchExamples')}{' '}
-                  {books.slice(0, 3).map((book) => {
-                    const { title } = bookText(book, locale)
-                    return (
-                      <Link key={book.id} href={{ pathname: '/discover', query: { q: title } }} style={{ display: 'inline-block', paddingBlock: '.6rem', marginInlineEnd: '.6rem' }}>
-                        <Name>{title}</Name>
-                      </Link>
-                    )
-                  })}
-                </p>
-              )}
-            </Finder>
+          <div className="say">
+            <h1 className="giant">{t.rich('title', marked)}</h1>
+            <p className="lead">{t('intro')}</p>
+            <Link className="btn large" href="/discover?tab=clubs">{t('explore')}</Link>
+            <Finder quiet />
           </div>
-          <img className="hero-shelf" src="/art/shelf.svg" alt="" />
+          <Collage />
         </div>
-      </div>
-      <div className="wrap stack" style={{ '--gap': '4rem', paddingBlock: '3rem 5rem' } as React.CSSProperties}>
-        {books.length > 0 && (
-          <section className="stack g2">
-            <div className="row between"><h2>{t('home.booksTitle')}</h2><Link className="link" href="/discover">{t('home.allBooks')}</Link></div>
-            <ul className="books">{books.map((book) => <BookCard key={book.id} book={book} />)}</ul>
-          </section>
-        )}
-        {clubs.length > 0 ? (
-          <section className="stack g2">
-            <div className="row between"><h2>{t('home.clubsTitle')}</h2><Link className="link" href="/discover?tab=clubs">{t('home.allClubs')}</Link></div>
-            <ul className="rows">{clubs.map((club) => <ClubRow key={club.id} club={club} />)}</ul>
-          </section>
-        ) : (
-          <section>
-            <Empty art="club-empty" title={t('home.noClubsTitle')} body={t('home.noClubsBody')}>
-              <Link className="btn sec" href="/clubs/new">{t('nav.createClub')}</Link>
-            </Empty>
-          </section>
-        )}
-        <section className="stack g2">
-          <h2>{t('home.howTitle')}</h2>
-          <div>
-            <ReadingLine total={10} at={[2, 10]} />
-            <div className="twice">
-              <div className="panel private stack">
-                <p>{t('home.howStart')}</p>
-                <p className="read" style={{ fontSize: '1.625rem' }}>{t('home.howExample')}</p>
-                <p className="note">{t('home.howExampleNote')}</p>
-              </div>
-              <div className="panel sheet stack"><p>{t('home.howEnd')}</p></div>
-            </div>
-          </div>
-        </section>
-      </div>
+      </section>
+      {clubs.length > 0 && (
+        <Shelf title={t('clubsTitle')} more={t('allClubs')} href="/discover?tab=clubs">
+          <ul className="clubs">{clubs.map((club) => <ClubCard key={club.id} club={club} />)}</ul>
+        </Shelf>
+      )}
+      {books.length > 0 && (
+        <Shelf title={t('booksTitle')} more={t('allBooks')} href="/discover">
+          <ul className="books">{books.map((book) => <BookCard key={book.id} book={book} />)}</ul>
+        </Shelf>
+      )}
+      <Twice />
+      {!clubs.length && <NoClubs />}
     </>
+  )
+}
+
+function Shelf({ title, more, href, children }: { title: string; more: string; href: string; children: ReactNode }) {
+  return (
+    <section className="wrap pad">
+      <div className="split"><h2>{title}</h2><Link className="link" href={href}><span>{more}</span><Icon name="forward" flip /></Link></div>
+      {children}
+    </section>
+  )
+}
+
+/** The main picture: a book that is a table, with empty seats around it. True on a day with no members. */
+function Collage() {
+  const t = useTranslations('home')
+  return (
+    <div className="collage" aria-hidden="true">
+      <span className="lime"><Scrap seed={12} w={300} h={340} color="lime" /></span>
+      <span className="blue"><Scrap seed={31} w={420} h={400} color="blue" /></span>
+      <span className="squares"><Scrap seed={58} w={240} h={200} color="squares" /><Hand>{t('note')}</Hand></span>
+      <span className="art"><CutOut name="many" /></span>
+      <Sparks lime />
+    </div>
+  )
+}
+
+function Twice() {
+  const t = useTranslations()
+  return (
+    <section className="room how">
+      <div className="wrap">
+        <div className="stack"><h2 className="big">{t.rich('home.howTitle', marked)}</h2><p className="lead">{t('home.journal')}</p></div>
+        <Sheet look="joined"
+          first={<><div className="tag-row"><Who audience="you" /></div><Hand className="thought">{t('home.howExample')}</Hand><p className="note">{t('home.howStart')}</p></>}
+          second={<><p className="ask">{t('reflection.question')}</p><p className="note">{t('home.howEnd')}</p></>} />
+        <p className="note">{t('home.howExampleNote')}</p>
+      </div>
+    </section>
+  )
+}
+
+function NoClubs() {
+  const t = useTranslations()
+  return (
+    <section className="band blue">
+      <div className="wrap">
+        <div>
+          <h2 className="big">{t('home.noClubsTitle')}</h2>
+          <p className="lead">{t('home.noClubsBody')}</p>
+          <Link className="btn paper" href="/clubs/new">{t('nav.createClub')}</Link>
+        </div>
+        <span className="seat" aria-hidden="true"><Scrap seed={77} w={340} h={300} color="lime" /><CutOut name="one" /></span>
+      </div>
+    </section>
   )
 }

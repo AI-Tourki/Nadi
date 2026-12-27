@@ -1,5 +1,6 @@
 // Loaded into the test server before Next.js starts (see playwright.config.ts). It stands in for Open Library, and
 // refuses every other address outside this machine, so no test can reach the real service.
+// It also plays two moments the shared local database cannot be brought to: before the first club, and a sign-in tried too often.
 import { readFileSync } from 'node:fs'
 
 const real = globalThis.fetch
@@ -32,6 +33,10 @@ function image(id) {
 
 globalThis.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input)
+  if (process.env.NO_CLUBS && url.pathname.endsWith('/rpc/search_clubs')) return Response.json([])
+  if (url.pathname.endsWith('/auth/v1/token') && String(init?.body).includes('too-often@')) {
+    return Response.json({ code: 'over_request_rate_limit', error_code: 'over_request_rate_limit', msg: 'Request rate limit reached' }, { status: 429 })
+  }
   if (['127.0.0.1', 'localhost'].includes(url.hostname)) return real(input, init)
   if (url.hostname === 'openlibrary.org') return search(url.searchParams.get('q') ?? '')
   if (url.hostname === 'covers.openlibrary.org') return image(Number(/\/b\/id\/(\d+)-L/.exec(url.pathname)?.[1]))
