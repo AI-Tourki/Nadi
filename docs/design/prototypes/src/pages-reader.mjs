@@ -19,11 +19,11 @@ ${o.quiet ? '' : `<div>${who('you')}</div>`}</form>`
 }
 
 export const home = (k, page) => {
-  const { t, B, C, A, bookCard, clubRow, btn, link, empty, line, who } = k
+  const { t, B, C, OLD, bookCard, clubRow, btn, link, empty, line, who } = k
   const hero = `<div class="hero"><div class="wrap"><div class="hero-text stack g2"><div class="stack"><h1 class="display">${t('home.title')}</h1><p class="read measure">${t('home.intro')}</p></div>
 <form class="finder" role="search"><label for="q" style="font-size:1.125rem">${t('home.searchLabel')}</label><div class="go"><input id="q" type="search" dir="auto" placeholder="${t('home.searchPlaceholder')}">${btn(t('home.searchButton'), { href: 'discover.html#results', ic: 'search' })}</div>
 <p class="note">${t('home.searchExamples')} ${[B.farm, B.rings, B.qalaq].map(b => `<a href="discover.html#results" style="display:inline-block;padding-block:.6rem;margin-inline-end:.6rem">${k.u(b.t)}</a>`).join('')}</p></form></div>
-<img class="hero-shelf" src="${A}/shelf.svg" alt=""></div></div>`
+<img class="hero-shelf" src="${OLD}/shelf.svg" alt=""></div></div>`
   const books = `<section class="stack g2"><div class="row between"><h2>${t('home.booksTitle')}</h2>${link(t('home.allBooks'), { href: 'discover.html' })}</div><ul class="books">${[B.farm, B.rings, B.qalaq].map(b => bookCard(b, 'h3', 'book.html#guest')).join('')}</ul></section>`
   const twice = `<section class="stack g2"><h2>${t('home.howTitle')}</h2><div>${line(10, 2, 10)}<div class="twice"><div class="panel private stack"><p>${t('home.howStart')}</p><p class="read" style="font-size:1.625rem">${t('home.howExample')}</p><p class="note">${t('home.howExampleNote')}</p></div><div class="panel sheet stack"><p>${t('home.howEnd')}</p></div></div></div></section>`
   const wrap = clubs => page('guest', '', `${hero}<div class="wrap stack" style="--gap:4rem;padding-block:3rem 5rem">${books}${clubs}${twice}</div>`, { bare: true })
