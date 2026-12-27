@@ -225,7 +225,7 @@
     "guestTitle": "Keep a journal for this book",
     "guestBody": "Save a thought at any chapter. It stays private, and comes back to you when you finish.",
     "guestAction": "Sign in to add it to your shelf",
-    "sectionCount": "{count, plural, =0 {No chapters listed} one {# chapter} other {# chapters}}",
+    "sectionCount": "{count, plural, =0 {No sections listed} one {# section} other {# sections}}",
     "sectionsUnset": "Chapters not set yet",
     "noSections": "This book has no sections listed yet. You can name a place yourself, such as “Opening section”.",
     "customPlace": "Name your place",
