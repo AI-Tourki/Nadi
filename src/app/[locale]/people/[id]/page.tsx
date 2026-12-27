@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { getFormatter, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
-import { Avatar, BookCard, ClubRow, Msg, Name, Prose } from '@/components/ui'
+import { Avatar, BookCard, ClubCard, Msg, Name, Prose } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
 import { idParam } from '@/lib/params'
 import { createClient, currentProfile } from '@/lib/supabase/server'
@@ -22,32 +22,32 @@ export default async function ProfilePage({ params }: PageProps<'/[locale]/peopl
   const quiet = !profile.bio && !profile.hostedClubs.length && !profile.joinedClubs.length && !profile.shelf.length
 
   return (
-    <div className="wrap page stack g3">
+    <div className="wrap pad roomy">
       {own && (
-        <Msg title={t('profile.selfNote')}>
-          {!own.showShelves && <p className="note">{t('profile.shelfHidden')}</p>}
+        <Msg kind="eye" title={t('profile.selfNote')}>
+          {!own.showShelves && <p className="plain">{t('profile.shelfHidden')}</p>}
           <Link className="link" href="/settings/visibility">{t('settings.sectionVisibility')}</Link>
         </Msg>
       )}
-      <header className="row" style={{ alignItems: 'start', gap: '1.5rem' }}>
+      <header className="profile-head">
         <Avatar name={profile.name} url={profile.avatarUrl} large />
-        <div className="grow stack" style={{ minInlineSize: '14rem' }}>
+        <div className="stack">
           <h1><Name>{profile.name}</Name></h1>
-          {profile.bio && <div className="measure"><Prose>{profile.bio}</Prose></div>}
-          {languages.length > 0 && <p className="note soft">{t('profile.reads')}: {format.list(languages)}</p>}
+          {profile.bio && <Prose className="lead">{profile.bio}</Prose>}
+          {languages.length > 0 && <p className="facts">{t('profile.reads')}: {format.list(languages)}</p>}
           {own && <Link className="btn sec small" href="/settings/profile">{t('profile.edit')}</Link>}
         </div>
       </header>
-      {quiet && !own && <p>{t('profile.quiet')}</p>}
+      {quiet && !own && <p className="lead">{t('profile.quiet')}</p>}
       {(profile.hostedClubs.length > 0 || own) && (
         <section className="stack">
           <h2>{t('profile.hosts')}</h2>
-          {profile.hostedClubs.length ? <ul className="rows">{profile.hostedClubs.map((club) => <ClubRow key={club.id} club={club} />)}</ul>
+          {profile.hostedClubs.length ? <ul className="clubs">{profile.hostedClubs.map((club) => <ClubCard key={club.id} club={club} />)}</ul>
             : <><p>{t('profile.noHosted')}</p><Link className="link" href="/clubs/new">{t('nav.createClub')}</Link></>}
         </section>
       )}
       {profile.shelf.length > 0 && (
-        <section className="stack g2">
+        <section className="stack">
           <h2>{t('profile.shelf')}</h2>
           <ul className="books">
             {profile.shelf.map(({ book, status, sectionPosition, sectionCount }) => (
@@ -59,7 +59,7 @@ export default async function ProfilePage({ params }: PageProps<'/[locale]/peopl
         </section>
       )}
       {profile.joinedClubs.length > 0 && (
-        <section className="stack"><h2>{t('profile.memberOf')}</h2><ul className="rows">{profile.joinedClubs.map((club) => <ClubRow key={club.id} club={club} />)}</ul></section>
+        <section className="stack"><h2>{t('profile.memberOf')}</h2><ul className="clubs">{profile.joinedClubs.map((club) => <ClubCard key={club.id} club={club} />)}</ul></section>
       )}
     </div>
   )

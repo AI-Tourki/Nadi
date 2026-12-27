@@ -27,7 +27,7 @@ export default async function ManagePage({ params, searchParams }: PageProps<'/[
   if (!access) notFound()
   if (access.membership !== 'host' || access.club.archived_at) {
     return (
-      <div className="wrap page">
+      <div className="wrap pad">
         <Empty as="h1" art="door" title={t('host.deniedTitle')} body={t('host.deniedBody')}><Link className="btn" href={`/clubs/${id}`}>{t('thread.seeClub')}</Link></Empty>
       </div>
     )
@@ -37,20 +37,21 @@ export default async function ManagePage({ params, searchParams }: PageProps<'/[
   const { club, requests, reports, members, sections } = page
   const counts: Record<Tab, number> = { requests: requests.length, reports: reports.length, members: 0, settings: 0 }
   return (
-    <div className="wrap page stack g2">
-      <div className="stack g05"><BackLink href={`/clubs/${id}`}>{club.name}</BackLink><h1>{t('host.title')}</h1></div>
-      <div className="cols c">
+    <div className="wrap pad desk">
+      <BackLink href={`/clubs/${id}`}>{club.name}</BackLink>
+      <h1 className="quiet">{t('host.title')}</h1>
+      <div className="cols side">
         <nav className="subnav side" aria-label={t('host.title')}>
           {(Object.keys(tabs) as Tab[]).map((key) => (
             <Link key={key} href={{ pathname: `/clubs/${id}/manage`, query: { tab: key } }} aria-current={key === tab ? 'page' : undefined}>
-              {t(`host.${tabs[key]}`)}{counts[key] > 0 && <span className="note"> ({counts[key]})</span>}
+              {t(`host.${tabs[key]}`)}{counts[key] > 0 && <span className="count">{counts[key]}</span>}
             </Link>
           ))}
         </nav>
-        <div className="stack g2 min0" style={{ maxInlineSize: '44rem' }}>
+        <div className="main">
           <Notices key={tab}>
           {tab === 'requests' && (requests.length
-            ? <ul className="rows">{requests.map((p) => <RequestRow key={p.id} clubId={id} person={p} />)}</ul>
+            ? <ul className="lines people">{requests.map((p) => <RequestRow key={p.id} clubId={id} person={p} />)}</ul>
             : <Nothing title={t('host.noRequests')} body={t('host.noRequestsBody')} />)}
           {tab === 'reports' && (reports.length
             ? await Promise.all(reports.map(async (r) => (
@@ -59,12 +60,12 @@ export default async function ManagePage({ params, searchParams }: PageProps<'/[
               )))
             : <Nothing title={t('host.noReports')} body={t('host.noReportsBody')} />)}
           {tab === 'members' && (
-            <div className="stack">
+            <>
               <h2>{t('host.memberCount', { count: members.length })}</h2>
-              {members.length ? <ul className="rows">{members.map((p) => <MemberRow key={p.id} clubId={id} person={p} selects={club.start_policy === 'selected' || club.reply_policy === 'selected'} />)}</ul> : <p>{t('host.noMembersBody')}</p>}
+              {members.length ? <ul className="lines people">{members.map((p) => <MemberRow key={p.id} clubId={id} person={p} selects={club.start_policy === 'selected' || club.reply_policy === 'selected'} />)}</ul> : <p className="lead">{t('host.noMembersBody')}</p>}
               <CopyClubLink clubId={id} />
-              <p className="note soft">{t('host.privacyNote')}</p>
-            </div>
+              <p className="note">{t('host.privacyNote')}</p>
+            </>
           )}
           {tab === 'settings' && <ClubRules club={club} />}
           </Notices>
@@ -75,5 +76,5 @@ export default async function ManagePage({ params, searchParams }: PageProps<'/[
 }
 
 function Nothing({ title, body }: { title: string; body: string }) {
-  return <div className="stack"><h2>{title}</h2><p>{body}</p></div>
+  return <div className="stack"><h2>{title}</h2><p className="lead">{body}</p></div>
 }

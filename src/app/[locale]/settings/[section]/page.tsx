@@ -11,7 +11,7 @@ export default async function SettingsPage({ params }: PageProps<'/[locale]/sett
   const t = await getTranslations()
   if (section === 'profile') return <ProfileForm profile={profile} />
   if (section === 'visibility') return <VisibilityForm profile={profile} userId={userId} />
-  if (section === 'language') return <div className="stack"><LanguageChoice /><p>{t('settings.languageHelp')}</p></div>
+  if (section === 'language') return <><LanguageChoice /><p>{t('settings.languageHelp')}</p></>
   if (section !== 'account') notFound()
   const { data } = await db.auth.getUser()
   return (
@@ -20,15 +20,14 @@ export default async function SettingsPage({ params }: PageProps<'/[locale]/sett
         <div>
           <p className="label">{t('settings.email')}</p>
           <p><Address>{data.user?.email ?? ''}</Address></p>
-          <p className="help">{t('auth.emailHelp')}</p>
+          <p className="note">{t('auth.emailHelp')}</p>
         </div>
         <div className="row"><Link className="btn sec" href="/settings/password">{t('settings.changePassword')}</Link><SignOutButton /></div>
       </section>
-      <hr />
-      <section className="stack">
+      <section className="stack apart-line">
         <h2>{t('deleteAccount.title')}</h2>
         <p>{t('deleteAccount.goneBody')}</p>
-        <Link className="btn bad sec" href="/settings/account/delete">{t('deleteAccount.open')}</Link>
+        <Link className="btn bad-line" href="/settings/account/delete">{t('deleteAccount.open')}</Link>
       </section>
     </>
   )

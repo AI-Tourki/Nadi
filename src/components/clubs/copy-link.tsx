@@ -22,7 +22,7 @@ export function CopyClubLink({ clubId }: { clubId: string }) {
     }
   }
   return (
-    <div className="stack g05">
+    <div className="stack">
       <Button look="sec" onClick={copy}>{t('copyLink')}</Button>
       {link && (copied ? <Msg title={t('linkCopied')} /> : <p className="note" dir="ltr">{link}</p>)}
     </div>

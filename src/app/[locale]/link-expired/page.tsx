@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
+import { EntryPage } from '@/components/auth/entry'
 import { EmailLinkForm } from '@/components/auth/forms'
 import { Link } from '@/i18n/navigation'
+import { Title } from '@/components/marker'
 import { one } from '@/lib/params'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,13 +15,10 @@ export default async function LinkExpiredPage({ searchParams }: PageProps<'/[loc
   const query = await searchParams
   const next = one(query.next)
   return (
-    <div className="wrap page">
-      <div className="narrow stack g2">
-        <h1>{t('linkExpiredTitle')}</h1>
-        <p>{t('linkExpiredBody')}</p>
-        <EmailLinkForm purpose={one(query.type) === 'recovery' ? 'reset' : 'confirm'} next={next} />
-        <Link className="link" href="/sign-in">{t('goSignIn')}</Link>
-      </div>
-    </div>
+    <EntryPage>
+      <div className="stack"><Title>{t('linkExpiredTitle')}</Title><p className="lead">{t('linkExpiredBody')}</p></div>
+      <EmailLinkForm purpose={one(query.type) === 'recovery' ? 'reset' : 'confirm'} next={next} />
+      <Link className="link" href="/sign-in">{t('goSignIn')}</Link>
+    </EntryPage>
   )
 }

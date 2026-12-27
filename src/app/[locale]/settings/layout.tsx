@@ -9,9 +9,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SettingsLayout({ children }: LayoutProps<'/[locale]/settings'>) {
   const t = await getTranslations('settings')
   return (
-    <div className="wrap page stack g2">
-      <h1>{t('title')}</h1>
-      <div className="cols c"><SettingsNav /><div className="measure stack g2 min0">{children}</div></div>
+    <div className="wrap pad desk settings">
+      <h1 className="quiet">{t('title')}</h1>
+      <div className="cols side"><SettingsNav /><div className="main form-page">{children}</div></div>
     </div>
   )
 }

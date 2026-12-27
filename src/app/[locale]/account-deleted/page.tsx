@@ -5,7 +5,7 @@ import { Link } from '@/i18n/navigation'
 export default async function AccountDeletedPage() {
   const t = await getTranslations()
   return (
-    <div className="wrap page">
+    <div className="wrap pad">
       <Empty as="h1" art="door" title={t('deleteAccount.doneTitle')} body={t('deleteAccount.doneBody')}><Link className="btn" href="/">{t('errors.goHome')}</Link></Empty>
     </div>
   )
