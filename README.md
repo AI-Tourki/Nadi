@@ -52,6 +52,7 @@ The tests leave accounts and clubs behind in the local database; `npm run db:res
 - `supabase/seeds/dev.sql`: three example books, for development and tests only.
 - `src/server/`: queries. Each takes the caller's own client, so row level security always applies. Spoiler gating happens here.
 - `src/server/actions/`: Server Actions. Each returns `{ ok: true, data }` or `{ ok: false, error, fields? }`; codes are in `src/lib/result.ts`.
+- `src/server/open-library.ts`: the only code that contacts Open Library. `src/app/api/covers/`: passes its images on to readers.
 - `src/lib/spoilers.ts`: the spoiler rules, as pure functions.
 - `src/app/nadi.css`: component styles ported from the prototypes. Colours and type come from `docs/design/tokens.css`.
 - `messages/`: interface copy in both languages.
@@ -64,6 +65,7 @@ Names and placeholders are in [.env.example](.env.example).
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Safe in the browser |
 | `SITE_URL` | Public address without a trailing slash, used in emailed links. Server only |
+| `OPEN_LIBRARY_CONTACT` | Optional, server only. An address Open Library can write to about our requests, sent to them with each one. Use a shared address, not a personal one |
 | `SUPABASE_SECRET_KEY` | Server only. Bypasses row level security. Used only to delete an account's auth user |
 
 ## Hosting on Supabase and Vercel
@@ -79,9 +81,22 @@ Nothing is hosted yet, and these steps have not been run against a hosted projec
    - Turn on **Secure password change**.
    - Set up a custom SMTP provider. Supabase's own mailer is limited to a few messages for team members, and free projects cannot edit templates without one.
    - Paste `supabase/templates/confirmation.html` and `recovery.html` into the email templates. With the default templates, links work only in the browser that asked for them.
-3. In Vercel, import the repository and set the four variables. Mark `SUPABASE_SECRET_KEY` as sensitive.
+3. In Vercel, import the repository and set the variables above. Mark `SUPABASE_SECRET_KEY` as sensitive.
 
 `supabase/config.toml` configures the local stack only, including its generous email limits. Do not `config push` it.
+
+### Remove a book cover
+
+For a rights holder's request about a cover a reader chose. Run it as an administrator, in the SQL editor of the Supabase dashboard.
+The book's id is in its address, `/books/<id>`; the language is `ar` or `en`.
+
+```sql
+update public.book_covers set removed_at = now()
+where book_id = '<id>' and language = '<language>' and removed_at is null;
+```
+
+The drawn cover returns as copies expire, within a day. That book can never have the same cover again. To take one image off every
+book, use `where cover_id = <number> and removed_at is null` instead. Do not delete the row: that would let it be chosen again.
 
 ### If a release goes wrong
 

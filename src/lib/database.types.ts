@@ -5,7 +5,33 @@ export type Database = {
   
   "public": {
           Tables: {
-            "book_sections": {
+            "book_covers": {
+                  Row: {
+                    "book_id": string,"chosen_by": string | null,"cover_id": number,"created_at": string,"language": string,"removed_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "book_id": string,"chosen_by"?: string | null,"cover_id": number,"created_at"?: string,"language": string,"removed_at"?: string | null
+                  }
+                  Update: {
+                    "book_id"?: string,"chosen_by"?: string | null,"cover_id"?: number,"created_at"?: string,"language"?: string,"removed_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "book_covers_book_id_fkey"
+      columns: ["book_id"]
+isOneToOne: false
+      referencedRelation: "books"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "book_covers_chosen_by_fkey"
+      columns: ["chosen_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"book_sections": {
                   Row: {
                     "book_id": string,"id": string,"label_ar": string | null,"label_en": string | null,"label_reveals_plot": boolean,"position": number
                   }
@@ -505,6 +531,9 @@ isOneToOne: false
 "remove_own_post":
 { Args: { "p_reply"?: string,"p_thread"?: string }; Returns: undefined
                            },
+"removed_covers":
+{ Args: { "p_book": string }; Returns: (number)[]
+                           },
 "report_post":
 { Args: { "p_details"?: string,"p_reason": string,"p_reply"?: string,"p_thread": string }; Returns: undefined
                            },
@@ -521,6 +550,9 @@ isOneToOne: false
               "id": string
             }[]
                            },
+"set_book_cover":
+{ Args: { "p_book": string,"p_cover_id": number,"p_language": string }; Returns: undefined
+                           },
 "share_entry":
 { Args: { "p_body": string,"p_client_id": string,"p_club": string,"p_entry": string,"p_section": string,"p_title": string,"p_visibility"?: string }; Returns: string
                            },
@@ -528,6 +560,9 @@ isOneToOne: false
 { Args: { "p_title_ar": string,"p_title_en": string }; Returns: {
               "author_ar": string,"author_en": string,"id": string,"title_ar": string,"title_en": string
             }[]
+                           },
+"start_cover_search":
+{ Args: { "p_book": string }; Returns: number
                            }
           }
           Enums: {

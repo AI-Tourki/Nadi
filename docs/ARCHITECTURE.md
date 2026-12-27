@@ -106,9 +106,16 @@ Covers for books that readers add come from Open Library:
 - **We store the Open Library cover number, not the image.** Open Library asks sites to link to its images and says nothing about
   keeping copies, so the image passes through our server with a one-day cache.
 - **Served by book, not by cover number:** `/api/covers/[bookId]/[language]`. A route taking any number would be an open proxy.
+- **Only covers we found.** The server accepts and previews a cover number only when its own search, remembered for a day, returned
+  it for that book. Someone who calls the database function directly skips that check, but can still only name an Open Library
+  cover, once per language, on a book they added. Closing that would need the service-role key in a second place.
 - **Removal sticks.** Marking a cover removed hides it within a day and stops it being chosen again for that book.
+  The row stays, so another cover may be chosen for that language. How: README, "Remove a book cover".
 - **Good manners.** Use cover numbers, which are not rate limited, never ISBN image links. Send a User-Agent naming NADI, cache
-  search answers, stay under one search a second, and link back to Open Library on the book page.
+  search answers, stay under one search a second, and link back to Open Library on the book page. The database hands out the
+  search times, so the limit holds across every server instance.
+- **Search by words, not by the title field.** The title field misses Arabic editions filed under the original title. If title and
+  author find nothing, the title is tried alone, because authors are often recorded only in Latin letters.
 - **Limit.** Open Library is not meant for high-traffic commercial services. Review this if NADI grows or starts charging.
 
 ## Not in v1

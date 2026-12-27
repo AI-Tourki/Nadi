@@ -8,7 +8,7 @@ import { ANIMAL_FARM, clubSection, connect, join, newClub, newThread, newUser, r
  * asks for each table directly. A new table belongs in one of these lists.
  */
 const ownerOnly = ['shelf_entries', 'journal_entries', 'club_progress', 'shared_entries', 'notifications', 'reports', 'club_members', 'replies', 'club_visits'] as const
-const everyTable = [...ownerOnly, 'threads', 'profiles', 'books', 'book_sections', 'clubs', 'club_sections'] as const
+const everyTable = [...ownerOnly, 'threads', 'profiles', 'books', 'book_sections', 'clubs', 'club_sections', 'book_covers'] as const
 
 describe('direct requests by someone unconnected', () => {
   let owner: TestUser, stranger: TestUser
@@ -38,7 +38,7 @@ describe('direct requests by someone unconnected', () => {
 
   it.each(everyTable)('should let a guest write nothing to %s', async (table) => {
     const db = connect()
-    const filter = table === 'club_members' || table === 'club_progress' || table === 'club_visits' ? 'club_id' : table === 'shared_entries' ? 'thread_id' : 'id'
+    const filter = table === 'club_members' || table === 'club_progress' || table === 'club_visits' ? 'club_id' : table === 'shared_entries' ? 'thread_id' : table === 'book_covers' ? 'book_id' : 'id'
     expect((await db.from(table).insert({} as never)).error?.code).toBe('42501')
     expect((await db.from(table).delete().eq(filter as never, randomUUID() as never)).error?.code).toBe('42501')
   })
@@ -47,6 +47,7 @@ describe('direct requests by someone unconnected', () => {
     'create_book', 'add_book_sections', 'similar_books', 'create_club', 'add_club_section', 'join_club', 'leave_club', 'manage_member',
     'create_thread', 'share_entry', 'create_reply', 'pin_thread', 'remove_own_post', 'report_post', 'resolve_report', 'remove_from_shelf',
     'account_deletion_preview', 'prepare_account_deletion', 'record_club_visit',
+    'removed_covers', 'start_cover_search', 'set_book_cover',
   ])('should let a guest call %s only to be refused', async (name) => {
     const id = randomUUID()
     const args: Record<string, object> = {
@@ -60,6 +61,7 @@ describe('direct requests by someone unconnected', () => {
       create_reply: { p_client_id: id, p_thread: id, p_body: 'x' }, pin_thread: { p_thread: id, p_pinned: true },
       remove_own_post: { p_thread: id }, report_post: { p_thread: id, p_reason: 'other' }, resolve_report: { p_report: id, p_resolution: 'kept' },
       remove_from_shelf: { p_shelf_entry: id }, record_club_visit: { p_club: id },
+      removed_covers: { p_book: id }, start_cover_search: { p_book: id }, set_book_cover: { p_book: id, p_language: 'ar', p_cover_id: 1 },
     }
     expect((await connect().rpc(name as never, args[name] as never)).error).toMatchObject({ code: '42501' })
   })
