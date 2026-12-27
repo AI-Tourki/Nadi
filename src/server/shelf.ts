@@ -1,6 +1,6 @@
 import 'server-only'
 import { isReached, sectionView } from '@/lib/spoilers'
-import { check, unwrap } from '@/lib/result'
+import { AppError, check, unwrap } from '@/lib/result'
 import type { Db } from '@/lib/supabase/server'
 import { BOOK_CARD } from './people'
 import { loadPlaces } from './places'
@@ -25,7 +25,9 @@ export async function setPlace(db: Db, input: { shelfEntryId: string; place: { s
     ? { current_section_id: input.place.sectionId, current_label: null }
     : { current_section_id: null, current_label: input.place.label }
   check(await db.from('shelf_entries').update({ status: 'reading' }).eq('id', input.shelfEntryId).eq('status', 'want'))
-  return unwrap(await db.from('shelf_entries').update(place).eq('id', input.shelfEntryId).select(SHELF).maybeSingle())
+  const updated = await db.from('shelf_entries').update(place).eq('id', input.shelfEntryId).select(SHELF).maybeSingle()
+  if (updated.error?.code === '23503') throw new AppError('invalid_section') // The book's sections were replaced meanwhile.
+  return unwrap(updated)
 }
 
 /** Where the shelf stands now. A saved thought can move it; see the thought_moves_place trigger. */

@@ -42,13 +42,6 @@ describe('adding a book', () => {
     expect(page).toMatchObject({ shelf: null, journal: [] })
   })
 
-  it('should accept a reading order once and then protect it', async () => {
-    const id = (await add('Unordered')).data as string
-    const order = (label: string) => reader.db.rpc('add_book_sections', { p_book: id, p_sections: [{ label_en: label }] })
-    expect((await order('Opening')).error).toBeNull()
-    expect((await order('Vandalised')).error?.message).toBe('sections_exist')
-  })
-
   it('should need a title and an account, and only through the function', async () => {
     expect((await add('')).error?.code).toBe('23514')
     expect((await connect().rpc('create_book', { p_client_id: randomUUID(), p_title_ar: '', p_title_en: 'x', p_author_ar: '', p_author_en: '' })).error?.code).toBe('42501')

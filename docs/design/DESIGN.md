@@ -135,6 +135,9 @@ Omit the line when a book has no ordered sections.
 ## Surface notes
 
 - **Spoilers.** Gated text is absent, not blurred. In the prototypes each state is a separate `<template>`. Say which section is hidden; never say how many discussions or give a title. "Reveal it this once" does not change the reader's saved place; "I've reached" does.
+- **Chapters added later.** A book without them says "Chapters not set yet". Only the reader who added it sees "Add chapters", with the same fields as adding a book, minus "I'm not sure yet",
+  and is told that everyone will see them. "Edit chapters" stays until someone uses them; then a plain note says why they are fixed, with no disabled button. Others see no control and
+  can still name their place themselves. If the chapters change while someone is writing, their text stays and they choose the section again. No prototype shows this.
 - **Finding a cover** (`book-cover`). Only the reader who added the book sees "Find a cover". The sentence about Open Library sits under the button, before anything is sent,
   and it must stay true: the server does the search, sending only title and author, and candidate pictures come through NADI, never straight from Open Library to the browser.
   - Choosing is one press per candidate. The button's accessible description is that candidate's title, year and language, since every button reads the same.

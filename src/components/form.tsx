@@ -47,6 +47,13 @@ export function TextArea({ label, help, error, optional, onValue, ...area }: Are
   )
 }
 
+/** Moves the reader's focus to what just appeared, so it is read out and the keyboard continues from there. */
+export function Arrived({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => { ref.current?.focus() }, [])
+  return <div ref={ref} tabIndex={-1}>{children}</div>
+}
+
 export type Option = { value: string; label: string }
 type SelectProps = Shared & Omit<ComponentProps<'select'>, 'onChange'> & { options: Option[]; onValue: (value: string) => void; placeholder?: string }
 export function SelectField({ label, help, error, optional, options, onValue, placeholder, ...select }: SelectProps) {

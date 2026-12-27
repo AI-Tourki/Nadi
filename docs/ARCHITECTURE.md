@@ -92,6 +92,18 @@ Shown in plain words before a typed confirmation:
 - Clubs they host with nobody else in them are deleted. Others are archived: readable by members, closed to new posts and joins.
 - Steps run so an interrupted deletion can be retried safely; the auth user goes last.
 
+## A book's sections
+
+A book may be added before anyone knows its chapters. Readers then name their place in their own words, and hosts set their own stops.
+
+- **Who.** Only the reader who added the book may set its sections, through `set_book_sections`. Nobody else is offered it.
+- **Until someone uses them.** A typo should not be permanent, so they may be replaced while no shelf place, thought or club stop, from
+  anyone, is tied to one. After that they are fixed, because other people's places hang on them. "Before you start" never counts.
+- **One transaction.** The function locks the book and its sections before it looks. A thought or club being saved at that moment is
+  finished and seen, or refused; it never loses its section silently. The page then shows the new sections and keeps what was typed.
+- **Nothing is matched up.** Places and notes in a reader's own words stay as they are, and existing clubs keep their own stops.
+  A similar name is not evidence of the same place.
+
 ## Book covers
 
 The owner decided on 2026-12-27 to show real covers without asking publishers first, and accepts that a rights holder may

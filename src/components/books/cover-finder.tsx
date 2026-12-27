@@ -5,7 +5,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { chooseCover, findCoverCandidates, undoCover } from '@/server/actions/covers'
 import type { CoverCandidate } from '@/server/open-library'
 import { Waiting } from '../cover-image'
-import { Button, FailureMsg } from '../form'
+import { Arrived, Button, FailureMsg } from '../form'
 import { Empty, Msg, Skeleton } from '../ui'
 import { useSubmit } from '../use-submit'
 import { CandidateRow } from './cover-candidate'
@@ -17,18 +17,11 @@ export function FindCover({ change }: { change: boolean }) {
   const t = useTranslations('cover')
   const open = useContext(OpenFinder)
   return (
-    <>
+    <div className="stack g05">
       <div className="row"><Button look="sec" icon="search" aria-describedby="cover-lookup" onClick={(e) => open(e.currentTarget)}>{t(change ? 'change' : 'find')}</Button></div>
       <p className="note soft measure" id="cover-lookup">{t('lookupNote')}</p>
-    </>
+    </div>
   )
-}
-
-/** Moves the reader's focus to what just appeared, so it is read out and the keyboard continues from there. */
-function Arrived({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => { ref.current?.focus() }, [])
-  return <div ref={ref} tabIndex={-1}>{children}</div>
 }
 
 type Props = {

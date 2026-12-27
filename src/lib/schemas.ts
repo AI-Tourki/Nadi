@@ -23,6 +23,8 @@ export const newBookSchema = z.object({
 export const bookCoverSchema = z.object({ bookId: id, language })
 export const chooseCoverSchema = bookCoverSchema.extend({ coverId: z.int().positive().max(2 ** 31 - 1) })
 
+export const bookSectionsSchema = z.object({ bookId: id, sections: z.array(section).min(1).max(200) })
+
 export const addToShelfSchema = z.object({ bookId: id, status: status.default('want') })
 export const setStatusSchema = z.object({ shelfEntryId: id, status })
 export const setPlaceSchema = z.object({ shelfEntryId: id, place })

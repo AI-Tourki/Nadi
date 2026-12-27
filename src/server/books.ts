@@ -1,6 +1,6 @@
 import 'server-only'
 import { cache } from 'react'
-import { check, unwrap } from '@/lib/result'
+import { AppError, check, unwrap } from '@/lib/result'
 import { sectionView } from '@/lib/spoilers'
 import type { Db } from '@/lib/supabase/server'
 import { listJournal } from './journal'
@@ -49,4 +49,19 @@ export async function getBook(db: Db, bookId: string, userId: string | null) {
     shelf,
     journal: shelf ? await listJournal(db, shelf.id) : [],
   }
+}
+
+/**
+ * Whether this reader may set the book's sections: null when they did not add the book, false once a reader's place, a
+ * thought or a club is tied to one of them.
+ */
+export async function sectionsOpen(db: Db, bookId: string): Promise<boolean | null> {
+  return check<boolean | null>(await db.rpc('book_sections_open', { p_book: bookId }))
+}
+
+/** The sections as they were typed, for correcting them. Only for the reader who typed them, hidden names included. */
+export async function getSectionsToEdit(db: Db, bookId: string) {
+  const open = await sectionsOpen(db, bookId)
+  if (!open) throw new AppError(open === false ? 'sections_in_use' : 'not_allowed')
+  return unwrap(await db.from('book_sections').select('label_ar, label_en, label_reveals_plot').eq('book_id', bookId).gt('position', 0).order('position'))
 }
