@@ -13,7 +13,7 @@ export function LoadError({ title, body }: { title: string; body?: string }) {
   const [pending, start] = useTransition()
   return (
     <Msg kind="bad" title={title}>
-      {body && <p>{body}</p>}
+      {body && <p className="plain">{body}</p>}
       <Button look="sec small" pending={pending} pendingLabel={t('loading')} onClick={() => start(() => router.refresh())}>{t('retry')}</Button>
     </Msg>
   )

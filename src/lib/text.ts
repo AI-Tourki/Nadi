@@ -23,13 +23,6 @@ export function bookText(book: Omit<BookFacts, 'covers'>, locale: Locale) {
   return { title, otherTitle: other && other !== title ? other : null, author: pick(locale, book.author_ar, book.author_en) }
 }
 
-/** One of the six cloths. Hashed from the id, so a book keeps its cover. */
-export function coverNumber(id: string): number {
-  let hash = 0
-  for (const char of id) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
-  return (hash % 6) + 1
-}
-
 /** The opening words, for a suggested title or a list row without one. Never cuts a word unless it is alone. */
 export function firstWords(text: string, max = 60): string {
   const flat = text.trim().replace(/\s+/g, ' ')

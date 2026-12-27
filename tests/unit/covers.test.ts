@@ -20,7 +20,7 @@ it('should show the only cover there is when the asked language has none', () =>
 it('should match when the initials and capitals were typed differently', () => {
   expect(realCover(book(null, null, 'the lord of the rings ', 'J.R.R. Tolkien'), 'en')).not.toBeNull()
 })
-it('should keep the cloth cover when the author differs or is missing', () => {
+it('should keep the poster when the author differs or is missing', () => {
   expect(realCover(book(null, null, 'Animal Farm', 'Someone Else'), 'en')).toBeNull()
   expect(realCover(book(null, null, 'Animal Farm'), 'en')).toBeNull()
 })

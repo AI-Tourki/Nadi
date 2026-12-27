@@ -24,8 +24,8 @@ export function MainNav({ userId, unread, bar = false }: { userId: string | null
         const dot = key === 'activity' && unread > 0
         return (
           <Link key={key} href={hrefs[key]} aria-current={key === current ? 'page' : undefined}>
-            {(bar || dot) && <span className={dot ? 'dot' : undefined}><Icon name={icon} /></span>}
-            {t(key)}
+            {bar && <span className={dot ? 'dot' : undefined}><Icon name={icon} /></span>}
+            <span className={dot && !bar ? 'dot' : undefined}>{t(key)}</span>
             {dot && <span className="vh">{t('unread', { count: unread })}</span>}
           </Link>
         )

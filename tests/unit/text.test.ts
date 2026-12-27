@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import ar from '../../messages/ar.json' with { type: 'json' }
 import en from '../../messages/en.json' with { type: 'json' }
-import { coverNumber, firstWords, langOf, pick } from '@/lib/text'
+import { firstWords, langOf, pick } from '@/lib/text'
 
 const keys = (value: object, path = ''): string[] =>
   Object.entries(value).flatMap(([k, v]) => (typeof v === 'object' ? keys(v, `${path}${k}.`) : [`${path}${k}`]))
@@ -18,9 +18,4 @@ it('should suggest opening words without cutting one in half', () => {
 it('should show what exists when a language is missing', () => {
   expect(pick('en', 'صلاة القلق', null)).toBe('صلاة القلق')
   expect(langOf('مزرعة Animal')).toBe('ar')
-})
-it('should give a book the same cover every time', () => {
-  const id = '00000000-0000-4000-8000-000000000001'
-  expect(coverNumber(id)).toBe(coverNumber(id))
-  expect(new Set(Array.from({ length: 60 }, (_, i) => coverNumber(`${id}${i}`)))).toEqual(new Set([1, 2, 3, 4, 5, 6]))
 })

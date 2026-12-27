@@ -44,15 +44,15 @@ export function usePicture(src: string) {
   }
 }
 
-/** What lies under a picture until it has arrived. The browser leaves it alone while it is off screen. */
-export function Waiting({ still = false, children }: { still?: boolean; children?: ReactNode }) {
-  return <span className={still ? 'arriving still' : 'arriving'} aria-hidden="true">{children}{!still && <Spinner />}</span>
+/** NADI's poster (`children`) under a picture until it has arrived. The browser leaves it alone while it is off screen. */
+export function Waiting({ still = false, children }: { still?: boolean; children: ReactNode }) {
+  return <span className={still ? 'behind' : 'behind coming'} aria-hidden="true">{children}{!still && <Spinner />}</span>
 }
 
-/** A published cover in its 2:3 frame, over the cloth cover (`children`) until it has arrived, and replaced by it if it never does. */
+/** A published cover in its 2:3 frame, over NADI's poster (`children`) until it has arrived. If it never does, the poster stays. */
 export function CoverImage({ src, alt, eager = false, children }: { src: string; alt: string; eager?: boolean; children: ReactNode }) {
   const { picture, waiting, img } = usePicture(src)
-  if (picture === 'failed') return children
+  if (picture === 'failed') return <span className="cover" {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })}>{children}</span>
   return (
     <span className={`cover real ${picture}`}>
       {waiting && <Waiting still={picture === 'fading'}>{children}</Waiting>}
