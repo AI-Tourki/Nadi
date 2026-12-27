@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { getFormatter, getTranslations } from 'next-intl/server'
 import { ActivityLink, MarkAllRead } from '@/components/activity'
+import { Title } from '@/components/marker'
 import { LoadError } from '@/components/load-error'
 import { useSectionName } from '@/components/ui'
 import { attempt } from '@/lib/attempt'
@@ -32,21 +33,19 @@ export default async function ActivityPage() {
   const fresh = loaded?.data.filter((i) => !i.read) ?? []
   const earlier = loaded?.data.filter((i) => i.read) ?? []
   return (
-    <div className="wrap page">
-      <div className="measure stack g2">
-        <h1>{t('title')}</h1>
-        {!loaded && <LoadError title={t('errorTitle')} />}
-        {loaded && !loaded.data.length && <div className="stack"><h2>{t('emptyTitle')}</h2><p>{t('emptyBody')}</p></div>}
-        {fresh.length > 0 && (
-          <section className="stack">
-            <div className="row between"><h2>{t('new')}</h2><MarkAllRead /></div>
-            <ul className="rows">{fresh.map((item) => <Row key={item.id} item={item} />)}</ul>
-          </section>
-        )}
-        {earlier.length > 0 && (
-          <section className="stack"><h2>{t('earlier')}</h2><ul className="rows">{earlier.map((item) => <Row key={item.id} item={item} />)}</ul></section>
-        )}
-      </div>
+    <div className="wrap pad form-page">
+      <Title>{t('title')}</Title>
+      {!loaded && <LoadError title={t('errorTitle')} />}
+      {loaded && !loaded.data.length && <div className="stack"><h2>{t('emptyTitle')}</h2><p className="lead">{t('emptyBody')}</p></div>}
+      {fresh.length > 0 && (
+        <section className="stack">
+          <div className="split"><h2>{t('new')}</h2><MarkAllRead /></div>
+          <ul className="lines">{fresh.map((item) => <Row key={item.id} item={item} />)}</ul>
+        </section>
+      )}
+      {earlier.length > 0 && (
+        <section className="stack"><h2>{t('earlier')}</h2><ul className="lines">{earlier.map((item) => <Row key={item.id} item={item} />)}</ul></section>
+      )}
     </div>
   )
 }
@@ -54,14 +53,13 @@ export default async function ActivityPage() {
 async function Row({ item }: { item: Item }) {
   const [t, format] = await Promise.all([getTranslations('activity'), getFormatter()])
   return (
-    <li>
+    <li className={item.read ? 'news' : 'news fresh'}>
       <ActivityLink id={item.id} unread={!item.read} href={hrefFor(item)}>
-        <span style={item.read ? undefined : { fontWeight: 600 }}>{t(words[item.kind as keyof typeof words], { club: item.club.name, name: item.person?.name ?? '' })}</span>
-        <br />
-        <span className="note soft">
-          {item.section && <><Where item={item} /> · </>}{format.dateTime(new Date(item.createdAt), { dateStyle: 'long' })}
-        </span>
+        {t(words[item.kind as keyof typeof words], { club: item.club.name, name: item.person?.name ?? '' })}
       </ActivityLink>
+      <span className="note">
+        {item.section && <><Where item={item} /> · </>}<time dateTime={item.createdAt}>{format.dateTime(new Date(item.createdAt), { dateStyle: 'long' })}</time>
+      </span>
     </li>
   )
 }

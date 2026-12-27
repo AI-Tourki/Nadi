@@ -3,8 +3,9 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { useId, useState } from 'react'
 import { useRouter } from '@/i18n/navigation'
-import { langOf, pick } from '@/lib/text'
+import { pick } from '@/lib/text'
 import { Button, Dialog, LinkButton } from '../form'
+import { Hand } from '../ui'
 
 type Thought = { id: string; body: string; section_label_ar: string | null; section_label_en: string | null }
 
@@ -21,14 +22,14 @@ export function ChooseThought({ bookId, thoughts, currentId }: { bookId: string;
       <Dialog open={open} onClose={() => setOpen(false)} title={t('chooseTitle')} actions={
         <Button onClick={() => { setOpen(false); router.replace(`/books/${bookId}/reflection?thought=${picked}`) }}>{t('useThis')}</Button>
       }>
-        <div className="opts">
+        <div>
           {thoughts.map((thought, i) => (
-            <label key={thought.id} className="opt">
+            <label key={thought.id} className="pick">
               <input type="radio" name={name} checked={thought.id === picked} onChange={() => setPicked(thought.id)} />
               <span>
-                <span className="note" style={{ fontWeight: 600, color: 'var(--color-fig)' }}><bdi>{pick(locale, thought.section_label_ar, thought.section_label_en)}</bdi></span>{' '}
+                <b><bdi>{pick(locale, thought.section_label_ar, thought.section_label_en)}</bdi></b>{' '}
                 {i === 0 && <span className="tag">{t('earliest')}</span>}
-                <span className="read line-clamp-3" style={{ display: 'block' }} lang={langOf(thought.body)} dir="auto">{thought.body}</span>
+                <Hand as="span" className="line-clamp-3">{thought.body}</Hand>
               </span>
             </label>
           ))}

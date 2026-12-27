@@ -22,16 +22,16 @@ export function DeleteAccountForm({ children }: { children: ReactNode }) {
   const send = () => submit(() => deleteAccount(typed), () => router.replace('/account-deleted'))
   if (failure?.error === 'deletion_interrupted') {
     return (
-      <Msg kind="bad" title={<b>{t('interruptedTitle')}</b>}>
-        <p>{t('interruptedBody')}</p>
+      <Msg kind="bad" title={t('interruptedTitle')}>
+        <p className="plain">{t('interruptedBody')}</p>
         <Button look="bad small" pending={pending} pendingLabel={t('deleting')} onClick={send}>{tCommon('retry')}</Button>
       </Msg>
     )
   }
   return (
-    <div className="stack g2">
+    <>
       {children}
-      <form className="stack panel" style={{ border: '1px solid var(--color-error)' }} noValidate onSubmit={(e) => { e.preventDefault(); setChecked(true); if (matches) send() }}>
+      <form className="card danger" noValidate onSubmit={(e) => { e.preventDefault(); setChecked(true); if (matches) send() }}>
         <FailureMsg failure={failure} title={tErrors('generic')} />
         <TextField label={t('confirmLabel', { word })} value={typed} onValue={setTyped} autoComplete="off" error={checked && !matches && t('confirmMismatch', { word })} />
         <div className="row">
@@ -39,6 +39,6 @@ export function DeleteAccountForm({ children }: { children: ReactNode }) {
           <Link className="btn sec" href="/settings/account">{t('keep')}</Link>
         </div>
       </form>
-    </div>
+    </>
   )
 }

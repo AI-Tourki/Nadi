@@ -22,11 +22,9 @@ export default async function NewThreadPage({ params }: PageProps<'/[locale]/clu
   if (!access.canStart) redirect(`/${await getLocale()}/clubs/${id}`)
   const { sections, place } = (await loadPlaces(db, reader, [id])).get(id) ?? { sections: [], place: null }
   return (
-    <div className="wrap page">
-      <div className="measure stack g2" style={{ marginInline: 'auto' }}>
-        <BackLink href={`/clubs/${id}`}>{access.club.name}</BackLink>
-        <ThreadForm clubId={id} sections={sections.map((s) => sectionView(s, place))} currentId={sections.find((s) => s.position === place)?.id ?? ''} />
-      </div>
+    <div className="wrap thread">
+      <BackLink href={`/clubs/${id}`}>{access.club.name}</BackLink>
+      <ThreadForm clubId={id} sections={sections.map((s) => sectionView(s, place))} currentId={sections.find((s) => s.position === place)?.id ?? ''} />
     </div>
   )
 }

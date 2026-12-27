@@ -8,18 +8,20 @@ export default async function DeleteAccountPage() {
   const [t, clubs] = await Promise.all([getTranslations('deleteAccount'), getDeletionPreview(db)])
   return (
     <DeleteAccountForm>
-      <div className="stack"><h2>{t('title')}</h2><p>{t('intro')}</p></div>
-      <section className="stack g05"><h3>{t('goneTitle')}</h3><p>{t('goneBody')}</p></section>
-      <section className="stack g05"><h3>{t('postsTitle')}</h3><p>{t('postsBody')}</p></section>
-      <section className="stack g05">
+      <div className="stack"><h2>{t('title')}</h2><p className="lead">{t('intro')}</p></div>
+      <ul className="lines facts-list">
+      <li><h3>{t('goneTitle')}</h3><p>{t('goneBody')}</p></li>
+      <li><h3>{t('postsTitle')}</h3><p>{t('postsBody')}</p></li>
+      <li>
         <h3>{t('clubsTitle')}</h3>
         {clubs.length ? (
-          <ul className="stack g05">
+          <ul className="stack">
             {clubs.map((c) => <li key={c.club_id}>{c.outcome === 'archived' ? t('clubArchived', { club: c.name, count: c.other_members }) : t('clubDeleted', { club: c.name })}</li>)}
           </ul>
         ) : <p>{t('clubsNone')}</p>}
-        {clubs.some((c) => c.outcome === 'archived') && <p className="note soft">{t('archivedNote')}</p>}
-      </section>
+        {clubs.some((c) => c.outcome === 'archived') && <p className="note">{t('archivedNote')}</p>}
+      </li>
+      </ul>
     </DeleteAccountForm>
   )
 }

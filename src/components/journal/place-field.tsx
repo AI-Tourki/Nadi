@@ -27,7 +27,7 @@ export function PlaceField({ sections, value, onValue, label, error }: {
   const ordered = sections.some((s) => s.position > 0)
   const own = value.custom !== null
   return (
-    <div className="stack g05">
+    <div className="field">
       {ordered && (
         <SelectField label={label} value={own ? OWN : value.sectionId} placeholder={t('section.choose')} error={own ? null : error}
           options={[...sections.map((s) => ({ value: s.id, label: nameOf(s) })), { value: OWN, label: t('book.customPlace') }]}

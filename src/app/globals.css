@@ -1,3 +1,6 @@
-@import 'tailwindcss';
-@import '../../docs/design/tokens.css';
+@layer theme, components, utilities;
+/* Without Tailwind's own reset: nadi.css has the one the design was drawn with. */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import './shapes.css';
 @import './nadi.css';

@@ -20,13 +20,13 @@ export function MembershipBox({ clubId, name, membership, archived, needsApprova
   const [leaving, setLeaving] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const problem = !leaving && <FailureMsg failure={failure} title={failure?.error === 'club_archived' ? t('club.archivedBody') : t('errors.generic')} />
-  const said = notice && <p role="status">{notice}</p>
+  const said = notice && <Msg title={notice} />
 
-  if (membership === 'removed') return <Msg kind="wait" title={<b>{t('club.removedTitle')}</b>}><p>{t('club.removedBody')}</p></Msg>
+  if (membership === 'removed') return <Msg kind="wait" title={t('club.removedTitle')}><p className="plain">{t('club.removedBody')}</p></Msg>
   if (membership === 'pending') {
     return (
-      <Msg kind="wait" title={<b>{t('club.pendingTitle')}</b>}>
-        <p>{t('club.pendingBody')}</p>
+      <Msg kind="wait" title={t('club.pendingTitle')}>
+        <p className="plain">{t('club.pendingBody')}</p>
         {problem}
         <LinkButton aria-disabled={pending} onClick={() => submit(() => leaveClub(clubId), () => setNotice(t('club.requestWithdrawn')))}>{t('club.cancelRequest')}</LinkButton>
       </Msg>
@@ -35,21 +35,19 @@ export function MembershipBox({ clubId, name, membership, archived, needsApprova
   if (membership === 'host') {
     return (
       <>
-        <p className="who"><Icon name="check" />{t('club.hostStatus')}</p>
+        <p className="chip"><Icon name="check" />{t('club.hostStatus')}</p>
         {!archived && <Link className="btn sec" href={`/clubs/${clubId}/manage`}>{t('club.manage')}</Link>}
       </>
     )
   }
-  const archivedNote = archived && <Msg kind="wait" title={<b>{t('club.archivedTitle')}</b>}><p>{t('club.archivedBody')}</p></Msg>
+  const archivedNote = archived && <Msg kind="wait" title={t('club.archivedTitle')}><p className="plain">{t('club.archivedBody')}</p></Msg>
   if (membership === 'approved') {
     return (
       <>
         {said}
         {archivedNote}
-        <div className="row">
-          <p className="who"><Icon name="check" />{t('club.memberStatus')}</p>
-          <LinkButton onClick={() => setLeaving(true)}>{t('club.leave')}</LinkButton>
-        </div>
+        <p className="chip"><Icon name="check" />{t('club.memberStatus')}</p>
+        <LinkButton onClick={() => setLeaving(true)}>{t('club.leave')}</LinkButton>
         <Dialog open={leaving} onClose={() => setLeaving(false)} title={t('club.leaveTitle', { club: name })} actions={
           <Button look="bad" pending={pending} onClick={() => submit(() => leaveClub(clubId), () => { setLeaving(false); setNotice(t('club.left', { club: name })) })}>{t('club.leave')}</Button>
         }>

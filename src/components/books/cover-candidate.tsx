@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { useId } from 'react'
 import type { CoverCandidate } from '@/server/open-library'
+import { Poster } from '../art'
 import { usePicture, Waiting } from '../cover-image'
 import { Button } from '../form'
 import { Icon } from '../icon'
@@ -19,31 +20,29 @@ export function CandidateRow({ candidate, src, busy, saving, onUse }: Props) {
   const language = candidate.languages.map((code) => languages.of(code)).find(Boolean)
   const about = `${id}-t ${id}-f`
   return (
-    <li className="row cover-row">
-      <span className="w-s">
+    <li>
+      <span className="w">
         {picture === 'failed' ? <span className="cover real missing"><Icon name="alert" /></span> : (
           <span className={`cover real ${picture}`}>
-            {waiting && <Waiting still={picture === 'fading'} />}
+            {waiting && <Waiting still={picture === 'fading'}><Poster id={String(candidate.coverId)} title={candidate.title} author={candidate.author ?? ''} /></Waiting>}
             <img {...img} alt="" loading="lazy" />
           </span>
         )}
       </span>
-      <div className="grow stack g05">
-        <h2 className="read" id={`${id}-t`}><Name>{candidate.title}</Name></h2>
-        {candidate.author && <p className="note soft">{t('common.by', { author: candidate.author })}</p>}
-        <ul className="facts" id={`${id}-f`}>
-          <li>{candidate.year ?? t('cover.yearUnknown')}</li>
-          <li>{language ? t('cover.editionIn', { language }) : t('cover.editionUnknown')}</li>
-        </ul>
+      <div>
+        <h2 id={`${id}-t`}><Name>{candidate.title}</Name></h2>
+        {candidate.author && <p className="note">{t('common.by', { author: candidate.author })}</p>}
+        <p className="facts" id={`${id}-f`}>
+          <span>{candidate.year ?? t('cover.yearUnknown')}</span>
+          <span>{language ? t('cover.editionIn', { language }) : t('cover.editionUnknown')}</span>
+        </p>
         {picture === 'failed' ? (
           <>
             <p className="note" role="status"><b>{t('cover.imageFailed')}.</b> {t('cover.imageFailedNote')}</p>
-            <div className="row"><Button look="sec small" aria-describedby={about} onClick={restart}>{t('common.retry')}</Button></div>
+            <Button look="sec small" aria-describedby={about} onClick={restart}>{t('common.retry')}</Button>
           </>
         ) : (
-          <div className="row">
-            <Button look="small" aria-describedby={about} pending={busy || (waiting && picture !== 'fading')} pendingLabel={saving ? t('common.saving') : undefined} onClick={onUse}>{t('cover.use')}</Button>
-          </div>
+          <Button look="small" aria-describedby={about} pending={saving} pendingLabel={t('common.saving')} off={busy || (waiting && picture !== 'fading')} onClick={onUse}>{t('cover.use')}</Button>
         )}
       </div>
     </li>

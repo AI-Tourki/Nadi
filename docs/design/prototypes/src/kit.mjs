@@ -8,9 +8,11 @@ export const kit = (L, messagesDir) => {
   const t = (key, v) => {
     const m = key.split('.').reduce((o, k) => o?.[k], msg)
     if (typeof m !== 'string') throw new Error(`Missing message: ${key}`)
-    return esc(new IntlMessageFormat(m, L).format(v))
+    // <m> marks the words under the app's marker. Here they are plain words.
+    return esc(new IntlMessageFormat(m, L).format({ m: x => x.join(''), ...v }))
   }
-  const A = '../../../../public/art'
+  // Published covers are the app's. The rest of this old look's art lives here, since the app no longer uses it.
+  const A = '../../../../public/art', OLD = '../art'
   const paths = {
     lock: '<rect x="5" y="11" width="14" height="9" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
     people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 5a3.500 3.500 0 0 1 0 6.500M18 14.500c2 .8 3.200 2.600 3.500 5.500"/>',
@@ -44,7 +46,7 @@ export const kit = (L, messagesDir) => {
     long: { b: B.qalaq, n: 'جلسة المساء لقراءة الرواية العربية المعاصرة قسمًا بعد قسم', h: 'عبدالرحمن بن عبدالعزيز المنصوري', l: 'ar', open: false, start: 'All', reply: 'All' },
   }
   const sample = `<span class="tag">${t('common.sample')}</span>`
-  const cover = (b, size = '', alt = false) => `<span class="cover ${size}"${alt ? ` role="img" aria-label="${t('common.coverAlt', { title: b.t })}"` : ' aria-hidden="true"'}><img src="${A}/covers/cover-${b.c}.svg" alt=""><span lang="${lang(b.t)}" dir="auto">${esc(b.t)}<small lang="${lang(b.a)}">${esc(b.a)}</small></span></span>`
+  const cover = (b, size = '', alt = false) => `<span class="cover ${size}"${alt ? ` role="img" aria-label="${t('common.coverAlt', { title: b.t })}"` : ' aria-hidden="true"'}><img src="${OLD}/covers/cover-${b.c}.svg" alt=""><span lang="${lang(b.t)}" dir="auto">${esc(b.t)}<small lang="${lang(b.a)}">${esc(b.a)}</small></span></span>`
   const btn = (label, o = {}) => {
     const { go, open, cls = '', href, submit, ic, attrs = '' } = o, inner = `${ic ? icon(ic) : ''}${label}`
     if (href) return `<a class="btn ${cls}" href="${href}"${attrs}>${inner}</a>`
@@ -54,7 +56,7 @@ export const kit = (L, messagesDir) => {
   const closeBtn = (label = t('common.cancel')) => `<button class="btn sec" type="button" data-close>${label}</button>`
   const msgBox = (text, kind = '', extra = '') => `<div class="msg ${kind}" role="${kind === 'bad' ? 'alert' : 'status'}">${icon(kind === 'bad' ? 'alert' : kind === 'wait' ? 'clock' : 'check')}<div class="grow stack g05"><p>${text}</p>${extra}</div></div>`
   const err = (id, text) => `<p class="err" id="${id}">${icon('alert')}${text}</p>`
-  const empty = (art, title, body, action = '', h = 'h2') => `<div class="empty"><img src="${A}/${art}.svg" alt=""><div class="stack">${`<${h}>${title}</${h}>`}<p class="measure">${body}</p>${action ? `<div class="row">${action}</div>` : ''}</div></div>`
+  const empty = (art, title, body, action = '', h = 'h2') => `<div class="empty"><img src="${OLD}/${art}.svg" alt=""><div class="stack">${`<${h}>${title}</${h}>`}<p class="measure">${body}</p>${action ? `<div class="row">${action}</div>` : ''}</div></div>`
   const field = (id, label, control, o = {}) => `<div class="field"><label for="${id}">${label}${o.optional ? ` <span class="soft note" style="font-weight:400">${t('common.optional')}</span>` : ''}</label>${control}${o.help ? `<small id="${id}-h">${o.help}</small>` : ''}${o.err ? err(id + '-e', o.err) : ''}</div>`
   const input = (id, o = {}) => `<input id="${id}" name="${id}" type="${o.type ?? 'text'}" dir="${o.dir ?? 'auto'}" value="${esc(o.value ?? '')}" placeholder="${o.ph ?? ' '}"${o.auto ? ` autocomplete="${o.auto}"` : ''}${o.mode ? ` inputmode="${o.mode}"` : ''}${o.invalid ? ` aria-invalid="true" aria-describedby="${id}-e"` : o.help ? ` aria-describedby="${id}-h"` : ''}>`
   const area = (id, o = {}) => `<textarea id="${id}" name="${o.name ?? id}" dir="auto" rows="${o.rows ?? 3}"${o.keep === false ? '' : ' data-keep'} placeholder="${o.ph ?? ' '}"${o.invalid ? ` aria-invalid="true" aria-describedby="${id}-e"` : ''}>${esc(o.value ?? '')}</textarea>`
@@ -79,11 +81,11 @@ export const kit = (L, messagesDir) => {
     const cur = k => k === current ? ' aria-current="page"' : ''
     const guest = user === 'guest'
     return `<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">${t('common.skipToContent')}</a>
-<header class="top"><div class="wrap"><a class="logo" href="${guest ? 'home' : 'reader-home'}.html" aria-label="${t('nav.homeLink')}"><img src="${A}/wordmark-${L}.svg" alt=""></a>
+<header class="top"><div class="wrap"><a class="logo" href="${guest ? 'home' : 'reader-home'}.html" aria-label="${t('nav.homeLink')}"><img src="${OLD}/wordmark-${L}.svg" alt=""></a>
 <nav aria-label="${t('nav.label')}">${(guest ? [items[1]] : items).map(([k, f, i]) => `<a href="${f}.html"${cur(k)}>${k === 'activity' ? `<span class="dot">${icon(i)}</span>` : ''}${t('nav.' + k)}</a>`).join('')}</nav>
 <div class="end"><a class="lang" data-lang href="../${other}/${o.file}.html" lang="${other}" hreflang="${other}">${t('language.switchTo')}</a>${guest ? link(t('nav.signIn'), { href: 'sign-in.html' }) : `<a class="lang" href="settings.html" aria-label="${t('nav.settings')}">${avatar('ن')}</a>`}</div></div></header>
 <main id="main" tabindex="-1" class="${o.bare ? '' : 'wrap '}${guest ? '' : 'has-tabs'}">${body}</main>${guest ? '' : `<nav class="tabs" aria-label="${t('nav.label')}">${items.map(([k, f, i]) => `<a href="${f}.html"${cur(k)}><span class="${k === 'activity' ? 'dot' : ''}">${icon(i)}</span>${t('nav.' + k)}</a>`).join('')}</nav>`}`
   }
   const date = d => new Intl.DateTimeFormat(L, { dateStyle: 'long' }).format(new Date(d))
-  return { L, ar, t, esc, u, prose, lang, icon, B, C, sample, cover, btn, link, closeBtn, msgBox, err, empty, field, input, area, select, radios, seg, line, who, avatar, dialog, clubLang, rules, clubRow, bookCard, skeleton, more, page, date, chapters, A }
+  return { OLD, L, ar, t, esc, u, prose, lang, icon, B, C, sample, cover, btn, link, closeBtn, msgBox, err, empty, field, input, area, select, radios, seg, line, who, avatar, dialog, clubLang, rules, clubRow, bookCard, skeleton, more, page, date, chapters, A }
 }

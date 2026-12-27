@@ -44,33 +44,36 @@ export function AddBookForm({ title }: { title: string }) {
     <>
       <FailureMsg failure={failure} title={t('addBook.error')} />
       {similar.length > 0 && (
-        <div className="panel sheet stack" role="status">
+        <div className="card" role="status">
           <h2>{t('addBook.similarTitle')}</h2>
           <p>{t('addBook.similarBody')}</p>
-          <ul className="rows">
+          <ul className="alike">
             {similar.map((book) => {
               const text = bookText(book, locale)
               return (
-                <li key={book.id} className="row" style={{ flexWrap: 'nowrap', alignItems: 'start' }}>
-                  <span className="w-thumb"><Cover book={book} small /></span>
-                  <div className="stack g05 grow">
-                    <p className="read"><b><Name>{text.title}</Name></b> {text.otherTitle && <Name>{text.otherTitle}</Name>}</p>
-                    {text.author && <p className="note soft">{t('common.by', { author: text.author })}</p>}
+                <li key={book.id} className="found">
+                  <span className="w"><Cover book={book} /></span>
+                  <div>
+                    <h3><Name>{text.title}</Name></h3>
+                    {text.otherTitle && <p className="note"><Name>{text.otherTitle}</Name></p>}
+                    {text.author && <p className="note">{t('common.by', { author: text.author })}</p>}
                     <Link className="btn small" href={`/books/${book.id}`}>{t('addBook.useThis')}</Link>
                   </div>
                 </li>
               )
             })}
           </ul>
-          <div className="row"><Button look="sec" pending={pending} pendingLabel={t('addBook.submitting')} onClick={add}>{t('addBook.different')}</Button></div>
+          <Button look="sec" pending={pending} pendingLabel={t('addBook.submitting')} onClick={add}>{t('addBook.different')}</Button>
         </div>
       )}
       {/* Changing a title withdraws the comparison: it was about the old one. */}
-      <form className="stack g2" noValidate onSubmit={(e) => { e.preventDefault(); review() }}>
+      <form noValidate onSubmit={(e) => { e.preventDefault(); review() }}>
         <TextField label={t('addBook.titleAr')} value={titleAr} onValue={(v) => { setTitleAr(v); setSimilar([]) }} maxLength={200} error={checked && titleError} />
         <TextField label={t('addBook.titleEn')} value={titleEn} onValue={(v) => { setTitleEn(v); setSimilar([]) }} maxLength={200} />
-        <TextField label={t('addBook.authorAr')} optional value={authorAr} onValue={setAuthorAr} maxLength={200} />
-        <TextField label={t('addBook.authorEn')} optional value={authorEn} onValue={setAuthorEn} maxLength={200} />
+        <div className="duo">
+          <TextField label={t('addBook.authorAr')} optional value={authorAr} onValue={setAuthorAr} maxLength={200} />
+          <TextField label={t('addBook.authorEn')} optional value={authorEn} onValue={setAuthorEn} maxLength={200} />
+        </div>
         <SectionsFields draft={division} checked={checked} mayBeUnknown />
         <div className="row">
           <Button type="submit" pending={pending} pendingLabel={t('addBook.submitting')}>{t('addBook.submit')}</Button>

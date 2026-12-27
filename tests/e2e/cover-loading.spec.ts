@@ -34,36 +34,38 @@ async function hold(page: Page, url: string, answer: 'picture' | 'missing') {
   })
   return { asked, release }
 }
-const frameOf = (page: Page) => page.locator('.book-head .w-s > .cover')
+const frameOf = (page: Page) => page.locator('.book-head .w > .cover')
 const spinning = (within: Locator) => within.evaluate((e) => e.getAnimations({ subtree: true }).filter((a) => a.effect?.getTiming().iterations === Infinity && a.playState === 'running').length)
 /** False while the browser skips the waiting layer altogether: not laid out, not painted, its animations not advanced. */
 const drawn = (within: Locator) => within.locator('.spin').evaluate((e) => e.checkVisibility({ contentVisibilityAuto: true }))
 const loaded = (img: Locator) => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0 && getComputedStyle(e).opacity === '1')
 
 for (const kept of [false, true]) {
-  test(`a slow ${kept ? 'cover of ours' : 'chosen cover'} waits over its cloth cover, then takes its place without moving anything`, async ({ page, request, lang }) => {
+  test(`a slow ${kept ? 'cover of ours' : 'chosen cover'} waits over NADI’s poster, then takes its place without moving anything`, async ({ page, request, lang }) => {
     const id = kept ? ANIMAL_FARM : (await booksWithCovers(1)).ids[0]
     const { asked, release } = await hold(page, kept ? '**/art/covers/animal-farm-*' : API, 'picture')
-    // The very first paint, before any script, already has the cloth cover under the picture.
-    expect(await (await request.get(`/${lang}/books/${id}`)).text()).toMatch(/class="cover real unknown"><span class="arriving" aria-hidden="true"><span class="cover"/)
+    // The very first paint, before any script, already has the poster under the picture.
+    expect(await (await request.get(`/${lang}/books/${id}`)).text()).toMatch(/class="cover real unknown"><span class="behind coming" aria-hidden="true"><svg/)
     await page.goto(`/${lang}/books/${id}`, { waitUntil: 'domcontentloaded' })
     const frame = frameOf(page)
     await expect(frame).toHaveClass(/loading/)
-    await expect(frame.locator('.arriving .cover > img')).toBeVisible()
+    await expect(frame.locator('.behind .lettering')).toBeVisible()
     await expect(frame.locator('.spin')).toHaveCSS('opacity', '1')
-    expect(await spinning(frame)).toBe(2)
+    expect(await spinning(frame)).toBe(3) // the poster, its title and the ring
     const [box, below] = [await frame.boundingBox(), await page.locator('.cols').boundingBox()]
 
     release()
     await expect(frame).toHaveClass(/shown/)
-    await expect(frame.locator('.arriving')).toHaveCount(0)
+    await expect(frame.locator('.behind')).toHaveCount(0)
     expect(await loaded(frame.locator('img'))).toBe(true)
     expect([await frame.boundingBox(), await page.locator('.cols').boundingBox()]).toEqual([box, below])
-    expect(asked).toHaveLength(1)
+    // Club cards on the page may show the book's other edition. This one is asked for once.
+    const own = await frame.locator('img').evaluate((img: HTMLImageElement) => img.src)
+    expect(asked.filter((url) => url === own)).toHaveLength(1)
   })
 }
 
-test('covers that never come are each asked for twice, then the cloth covers stay', async ({ page, lang }) => {
+test('covers that never come are each asked for twice, then the posters stay', async ({ page, lang }) => {
   const { word, ids } = await booksWithCovers(3)
   const { asked, release } = await hold(page, API, 'missing')
   await page.goto(`/${lang}/discover?q=${word}`, { waitUntil: 'domcontentloaded' })

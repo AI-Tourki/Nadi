@@ -74,8 +74,8 @@ export function CreateClubForm({ book, sections, defaultLanguage, search, found 
       {checked && problems > 0 && <Msg kind="bad" title={t('validation.summary', { count: problems })} />}
       <FailureMsg failure={failure} title={t('createClub.error')} />
       {!book && <BookPicker search={search} found={found} error={checked && errors.book} />}
-      <form className="cols b" noValidate onSubmit={(e) => { e.preventDefault(); create() }}>
-        <div className="stack g2 min0">
+      <form className="cols making" noValidate onSubmit={(e) => { e.preventDefault(); create() }}>
+        <div className="form-page">
           {book && <ChosenBook book={book} />}
           <TextField label={t('createClub.name')} help={t('createClub.nameHelp')} value={name} onValue={setName} maxLength={80} error={checked && errors.name} />
           <TextArea label={t('createClub.description')} optional rows={2} value={description} onValue={setDescription} maxLength={500} />
@@ -86,20 +86,20 @@ export function CreateClubForm({ book, sections, defaultLanguage, search, found 
           {book && (sections.length > 0 ? (
             <Radios legend={t('createClub.sections')} help={t('createClub.sectionsHelp')} value={own ? 'own' : 'book'} onValue={(v) => setOwn(v === 'own')}
               options={[{ value: 'book', label: t('createClub.sectionsUseBook') }, { value: 'own', label: t('createClub.sectionsOwn') }]} />
-          ) : <div><p className="label">{t('createClub.sections')}</p><p className="help">{t('createClub.sectionsHelp')}</p></div>)}
+          ) : <div className="field"><p className="label">{t('createClub.sections')}</p><p className="note">{t('createClub.sectionsHelp')}</p></div>)}
           {book && own && (
-            <div>
+            <div className="field">
               <StopsEditor stops={stops} onStops={setStops} error={checked && errors.sections} />
               <Check label={t('section.mayReveal')} checked={revealing} onChange={(e) => setRevealing(e.target.checked)} />
             </div>
           )}
         </div>
-        <aside className="stack">
-          <div className="panel shared stack" style={{ position: 'sticky', insetBlockStart: '1rem' }}>
+        <aside>
+          <section className="ours">
             <h2>{t('createClub.previewTitle')}</h2>
             <p>{describe({ join_policy: policies.joinPolicy, start_policy: policies.startPolicy, reply_policy: policies.replyPolicy })}</p>
             <Button type="submit" pending={pending} pendingLabel={t('createClub.submitting')}>{t('createClub.submit')}</Button>
-          </div>
+          </section>
         </aside>
       </form>
     </>
@@ -110,12 +110,15 @@ function ChosenBook({ book }: { book: BookFacts }) {
   const t = useTranslations()
   const { title } = bookText(book, useLocale())
   return (
-    <div className="stack g05">
+    <div className="field">
       <p className="label">{t('createClub.book')}</p>
-      <div className="row" style={{ flexWrap: 'nowrap' }}>
-        <span className="w-thumb"><Cover book={book} small /></span>
-        <p className="read grow"><Name>{title}</Name><br /><span className="note soft font-ui">{t('createClub.bookHelp')}</span></p>
-        <Link className="link" href="/clubs/new">{t('common.change')}</Link>
+      <div className="found">
+        <span className="w"><Cover book={book} /></span>
+        <div>
+          <h2><Name>{title}</Name></h2>
+          <p className="note">{t('createClub.bookHelp')}</p>
+          <Link className="link" href="/clubs/new">{t('common.change')}</Link>
+        </div>
       </div>
     </div>
   )
@@ -128,22 +131,20 @@ function BookPicker({ search, found, error }: { search: string; found: BookFacts
   const router = useRouter()
   const [q, setQ] = useState(search)
   return (
-    <form className="stack measure" role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) router.replace({ pathname: '/clubs/new', query: { q: q.trim() } }) }}>
-      <div className="row" style={{ alignItems: 'end' }}>
-        <div className="grow" style={{ minInlineSize: '12rem' }}>
-          <TextField label={t('createClub.bookChoose')} type="search" value={q} onValue={setQ} maxLength={200} placeholder={t('home.searchPlaceholder')} error={error} />
-        </div>
-        <button className="btn sec" type="submit"><Icon name="search" />{t('home.searchButton')}</button>
-      </div>
+    <form className="picker" role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) router.replace({ pathname: '/clubs/new', query: { q: q.trim() } }) }}>
+      <TextField label={t('createClub.bookChoose')} type="search" value={q} onValue={setQ} maxLength={200} placeholder={t('home.searchPlaceholder')} error={error} />
+      <button className="btn sec" type="submit"><Icon name="search" /><span>{t('home.searchButton')}</span></button>
       {found.length > 0 && (
-        <ul className="rows">
+        <ul className="candidates short">
           {found.map((book) => {
             const { title, author } = bookText(book, locale)
             return (
-              <li key={book.id} className="row" style={{ flexWrap: 'nowrap' }}>
-                <span className="w-thumb"><Cover book={book} small /></span>
-                <p className="grow read"><Link className="t-link" href={{ pathname: '/clubs/new', query: { book: book.id } }}><Name>{title}</Name></Link>
-                  {author && <><br /><span className="note soft font-ui">{t('common.by', { author })}</span></>}</p>
+              <li key={book.id}>
+                <span className="w"><Cover book={book} /></span>
+                <div>
+                  <h2><Link href={{ pathname: '/clubs/new', query: { book: book.id } }}><Name>{title}</Name></Link></h2>
+                  {author && <p className="note">{t('common.by', { author })}</p>}
+                </div>
               </li>
             )
           })}
@@ -165,26 +166,24 @@ function StopsEditor({ stops, onStops, error }: { stops: Stop[]; onStops: (stops
     if (item) onStops(next.toSpliced(to, 0, item))
   }
   return (
-    <div className="stack g05">
-      <ol className="rows">
+    <>
+      <ol className="stops">
         {stops.map((stop, i) => (
-          <li key={stop.key} className="row" style={{ flexWrap: 'nowrap', paddingBlock: '.5rem', gap: '.25rem' }}>
+          <li key={stop.key}>
             <span className="note" aria-hidden="true">{i + 1}</span>
-            <div className="grow">
-              <label className="vh" htmlFor={`${id}${stop.key}`}>{t('sectionName')} {i + 1}</label>
-              <input id={`${id}${stop.key}`} type="text" dir="auto" placeholder=" " maxLength={120} value={stop.label}
-                onChange={(e) => onStops(stops.map((s) => (s === stop ? { ...s, label: e.target.value } : s)))} />
-            </div>
+            <label className="vh" htmlFor={`${id}${stop.key}`}>{t('sectionName')} {i + 1}</label>
+            <input id={`${id}${stop.key}`} type="text" dir="auto" placeholder=" " maxLength={120} value={stop.label}
+              onChange={(e) => onStops(stops.map((s) => (s === stop ? { ...s, label: e.target.value } : s)))} />
             {([['up', 'moveUp', i > 0, () => move(i, i - 1)], ['down', 'moveDown', i < stops.length - 1, () => move(i, i + 1)],
               ['x', 'removeSection', stops.length > 1, () => onStops(stops.filter((s) => s !== stop))]] as const).map(([icon, key, allowed, run]) => (
-              <LinkButton key={key} aria-disabled={!allowed} style={{ minInlineSize: '44px', justifyContent: 'center', opacity: allowed ? 1 : 0.4 }}
-                aria-label={t(key, { section: stop.label || String(i + 1) })} onClick={() => { if (allowed) run() }}><Icon name={icon} /></LinkButton>
+              <button key={key} type="button" className="tool" aria-disabled={!allowed || undefined}
+                aria-label={t(key, { section: stop.label || String(i + 1) })} onClick={() => { if (allowed) run() }}><Icon name={icon} /></button>
             ))}
           </li>
         ))}
       </ol>
-      {error && <p className="err"><Icon name="alert" />{error}</p>}
+      {error && <p className="err"><Icon name="alert" /><span>{error}</span></p>}
       {stops.length < 200 && <LinkButton onClick={() => onStops([...stops, { key: crypto.randomUUID(), label: '', from: null }])}>{t('sectionsAdd')}</LinkButton>}
-    </div>
+    </>
   )
 }

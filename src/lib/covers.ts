@@ -43,7 +43,7 @@ function keptCover(book: BookFacts, language: Locale): RealCover | null {
   return cover ? { src: cover.src, language: found, credit: (found !== language && cover.abroad) || cover.credit } : null
 }
 
-/** Ours first, then the one chosen for this language, then for the other. Null means the cloth cover. */
+/** Ours first, then the one chosen for this language, then for the other. Null means NADI's own poster. */
 export function realCover(book: BookFacts, language: Locale): RealCover | null {
   const kept = keptCover(book, language)
   if (kept) return kept

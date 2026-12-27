@@ -11,12 +11,8 @@ import { useSubmit } from './use-submit'
 export function ActivityLink({ id, unread, href, children }: { id: string; unread: boolean; href: string; children: ReactNode }) {
   const t = useTranslations('activity')
   return (
-    <Link className="t-link row" style={{ flexWrap: 'nowrap', alignItems: 'start' }} href={href}
-      onClick={() => { if (unread) markActivityRead(id).catch(() => {}) }}>
-      <span style={{ inlineSize: '.65rem', blockSize: '.65rem', borderRadius: '99px', marginBlockStart: '.55rem', flex: 'none', background: unread ? 'var(--color-green)' : undefined }}>
-        {unread && <span className="vh">{t('new')}</span>}
-      </span>
-      <span className="grow">{children}</span>
+    <Link href={href} onClick={() => { if (unread) markActivityRead(id).catch(() => {}) }}>
+      {unread && <span className="vh">{t('new')} </span>}{children}
     </Link>
   )
 }

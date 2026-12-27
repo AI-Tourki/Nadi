@@ -3,7 +3,7 @@
 An Arabic and English reading journal, with clubs built around one book each.
 
 What it does: [docs/BRIEF.md](docs/BRIEF.md). How and why it is built this way: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-How it looks: [docs/design/DESIGN.md](docs/design/DESIGN.md).
+How it looks: [docs/design/v2/DIRECTION.md](docs/design/v2/DIRECTION.md). Its rules on spoilers, copy and right-to-left are still in [docs/design/DESIGN.md](docs/design/DESIGN.md).
 
 Next.js App Router, TypeScript, Tailwind CSS 4, next-intl, Supabase (Postgres, Auth, Storage).
 
@@ -38,7 +38,7 @@ DOCKER_HOST=unix://$HOME/.colima/nadi/docker.sock npm run db:start
 | `npm test` | Unit and database tests. Needs the local Supabase and `.env.local` |
 | `npm run test:unit` | Pure logic only. Needs nothing running |
 | `npm run test:db` | Privacy and journey tests with real signed-in accounts. Refuses any address that is not local |
-| `npm run test:e2e` | Browser journeys in Arabic and English, phone and desktop, plus spoiler checks on the raw responses. Run `npm run build` first. Uses the installed Google Chrome and its own server on port 3100, where `tests/e2e/open-library.mjs` stands in for Open Library |
+| `npm run test:e2e` | Browser journeys in Arabic and English, phone and desktop, plus spoiler checks on the raw responses. Run `npm run build` first. Uses the installed Google Chrome, WebKit for what only Safari gets wrong (`npx playwright install webkit` once), and its own servers on ports 3100 and 3101, where `tests/e2e/open-library.mjs` stands in for Open Library |
 | `npm run db:reset` | **Deletes local data**, then reapplies migrations and the seed |
 | `npm run db:types` | Regenerates `src/lib/database.types.ts`. Run after every migration change |
 
@@ -54,7 +54,8 @@ The tests leave accounts and clubs behind in the local database; `npm run db:res
 - `src/server/actions/`: Server Actions. Each returns `{ ok: true, data }` or `{ ok: false, error, fields? }`; codes are in `src/lib/result.ts`.
 - `src/server/open-library.ts`: the only code that contacts Open Library. `src/app/api/covers/`: passes its images on to readers.
 - `src/lib/spoilers.ts`: the spoiler rules, as pure functions.
-- `src/app/nadi.css`: component styles ported from the prototypes. Colours and type come from `docs/design/tokens.css`.
+- `src/app/nadi.css`: component styles ported from the prototypes. Colours, torn edges and marker strokes are in `src/app/shapes.css`.
+- `src/lib/shapes.ts`: the drawn shapes. A book's poster comes from its id and a club's scrap from the club's, so neither ever changes.
 - `messages/`: interface copy in both languages.
 
 ## Environment variables

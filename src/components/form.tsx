@@ -9,14 +9,14 @@ import { useFailureHint } from './use-submit'
 
 type Shared = { label: ReactNode; help?: ReactNode; error?: string | false | null; optional?: boolean }
 
-function Frame({ id, label, help, error, optional, children }: Shared & { id: string; children: ReactNode }) {
+function Frame({ id, label, help, error, optional, loud, children }: Shared & { id: string; loud?: boolean; children: ReactNode }) {
   const t = useTranslations('common')
   return (
-    <div className="field">
-      <label htmlFor={id}>{label}{optional && <> <span className="soft note" style={{ fontWeight: 400 }}>{t('optional')}</span></>}</label>
+    <div className={loud ? 'field loud' : 'field'}>
+      <label htmlFor={id}>{label}{optional && <> <span className="note">{t('optional')}</span></>}</label>
       {children}
-      {help && <small id={`${id}-h`}>{help}</small>}
-      {error && <p className="err" id={`${id}-e`}><Icon name="alert" />{error}</p>}
+      {help && <p className="note" id={`${id}-h`}>{help}</p>}
+      {error && <p className="err" id={`${id}-e`}><Icon name="alert" /><span>{error}</span></p>}
     </div>
   )
 }
@@ -37,33 +37,38 @@ export function TextField({ label, help, error, optional, onValue, ...input }: I
   )
 }
 
-type AreaProps = Shared & Omit<ComponentProps<'textarea'>, 'onChange'> & { onValue: (value: string) => void }
-export function TextArea({ label, help, error, optional, onValue, ...area }: AreaProps) {
+type AreaProps = Shared & Omit<ComponentProps<'textarea'>, 'onChange'> & { loud?: boolean; onValue: (value: string) => void }
+export function TextArea({ label, help, error, optional, loud, onValue, ...area }: AreaProps) {
   const id = useId()
   return (
-    <Frame {...{ id, label, help, error, optional }}>
+    <Frame {...{ id, label, help, error, optional, loud }}>
       <textarea dir="auto" rows={3} placeholder=" " {...area} {...described(id, { label, help, error })} onChange={(e) => onValue(e.target.value)} />
     </Frame>
   )
 }
 
 /** Moves the reader's focus to what just appeared, so it is read out and the keyboard continues from there. */
-export function Arrived({ children }: { children: ReactNode }) {
+export function Arrived({ className, children }: { className?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => { ref.current?.focus() }, [])
-  return <div ref={ref} tabIndex={-1}>{children}</div>
+  return <div ref={ref} className={className} tabIndex={-1}>{children}</div>
 }
 
 export type Option = { value: string; label: string }
+/** A native select with NADI's own arrow. */
+export function Select({ children, ...select }: ComponentProps<'select'>) {
+  return <span className="select"><select {...select}>{children}</select><Icon name="open" /></span>
+}
+
 type SelectProps = Shared & Omit<ComponentProps<'select'>, 'onChange'> & { options: Option[]; onValue: (value: string) => void; placeholder?: string }
 export function SelectField({ label, help, error, optional, options, onValue, placeholder, ...select }: SelectProps) {
   const id = useId()
   return (
     <Frame {...{ id, label, help, error, optional }}>
-      <select {...select} {...described(id, { label, help, error })} onChange={(e) => onValue(e.target.value)}>
+      <Select {...select} {...described(id, { label, help, error })} onChange={(e) => onValue(e.target.value)}>
         {placeholder !== undefined && <option value="">{placeholder}</option>}
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
+      </Select>
     </Frame>
   )
 }
@@ -72,14 +77,12 @@ type ChoiceProps<T extends string> = { legend: string; options: { value: T; labe
 export function Radios<T extends string>({ legend, options, value, onValue, help }: ChoiceProps<T> & { help?: string }) {
   const name = useId()
   return (
-    <fieldset>
+    <fieldset className="choices">
       <legend>{legend}</legend>
-      {help && <p className="help">{help}</p>}
-      <div className="opts">
-        {options.map((o) => (
-          <label key={o.value} className="opt"><input type="radio" name={name} checked={o.value === value} onChange={() => onValue(o.value)} /><b>{o.label}</b></label>
-        ))}
-      </div>
+      {help && <p className="note">{help}</p>}
+      {options.map((o) => (
+        <label key={o.value}><input type="radio" name={name} checked={o.value === value} onChange={() => onValue(o.value)} /><span>{o.label}</span></label>
+      ))}
     </fieldset>
   )
 }
@@ -87,13 +90,11 @@ export function Radios<T extends string>({ legend, options, value, onValue, help
 export function Segmented<T extends string>({ legend, options, value, onValue }: ChoiceProps<T>) {
   const name = useId()
   return (
-    <fieldset>
+    <fieldset className="seg">
       <legend className="vh">{legend}</legend>
-      <div className="seg">
-        {options.map((o) => (
-          <label key={o.value}><input type="radio" name={name} checked={o.value === value} onChange={() => onValue(o.value)} />{o.label}</label>
-        ))}
-      </div>
+      {options.map((o) => (
+        <label key={o.value}><input type="radio" name={name} checked={o.value === value} onChange={() => onValue(o.value)} />{o.label}</label>
+      ))}
     </fieldset>
   )
 }
@@ -101,21 +102,21 @@ export function Segmented<T extends string>({ legend, options, value, onValue }:
 export function Check({ label, help, ...input }: { label: string; help?: string } & ComponentProps<'input'>) {
   const id = useId()
   return (
-    <label className="opt">
+    <label className="check">
       <input type="checkbox" {...input} aria-describedby={help && `${id}-h`} />
-      <b>{label}</b>
-      {help && <small className="help" id={`${id}-h`}>{help}</small>}
+      {/* With a name of its own, what is written beside the box would only repeat part of it. */}
+      <span aria-hidden={input['aria-label'] ? true : undefined}><b>{label}</b>{help && <small className="note" id={`${id}-h`}>{help}</small>}</span>
     </label>
   )
 }
 
-type ButtonProps = ComponentProps<'button'> & { look?: string; icon?: IconName; pending?: boolean; pendingLabel?: string }
+type ButtonProps = ComponentProps<'button'> & { look?: string; icon?: IconName; pending?: boolean; pendingLabel?: string; /** Not now, because of something else on the page. */ off?: boolean }
 /** Stays focusable while working: aria-disabled, not disabled, so keyboard users are not thrown out of place. */
-export function Button({ look = '', icon, pending, pendingLabel, children, onClick, ...button }: ButtonProps) {
+export function Button({ look = '', icon, pending, pendingLabel, off, children, onClick, ...button }: ButtonProps) {
   return (
-    <button type="button" className={`btn ${look}`} {...button} aria-disabled={pending || undefined}
-      onClick={(e) => { if (pending) e.preventDefault(); else onClick?.(e) }}>
-      {icon && <Icon name={icon} />}{pending ? pendingLabel ?? children : children}
+    <button type="button" className={`btn ${look}`} {...button} aria-disabled={pending || off || undefined}
+      onClick={(e) => { if (pending || off) e.preventDefault(); else onClick?.(e) }}>
+      {pending ? <i className="turn" aria-hidden="true" /> : icon && <Icon name={icon} />}<span>{pending ? pendingLabel ?? children : children}</span>
     </button>
   )
 }
@@ -125,10 +126,12 @@ export function LinkButton({ look = '', ...button }: ComponentProps<'button'> & 
 }
 
 export function FailureMsg({ failure, title }: { failure: ReturnType<typeof useSubmit>['failure']; title: string }) {
+  const t = useTranslations('errors')
   const hint = useFailureHint()(failure)
-  // Nothing went wrong on our side, and trying again would not help.
-  if (failure?.error === 'not_signed_in') return <Msg kind="bad" title={hint} />
-  return failure && <Msg kind="bad" title={title}>{hint && <p>{hint}</p>}</Msg>
+  if (!failure) return null
+  // We know what happened, so "something went wrong on our side" would be untrue. Someone who was signed out gains nothing by trying again either.
+  if (hint && (failure.error === 'not_signed_in' || title === t('generic'))) return <Msg kind="bad" title={hint} />
+  return <Msg kind="bad" title={title}>{hint && <p className="plain">{hint}</p>}</Msg>
 }
 
 export function Dialog({ open, onClose, title, children, actions }: { open: boolean; onClose: () => void; title: string; children?: ReactNode; actions?: ReactNode }) {
@@ -142,7 +145,7 @@ export function Dialog({ open, onClose, title, children, actions }: { open: bool
   return (
     <dialog ref={ref} aria-labelledby={id} onClose={onClose}>
       {open && (
-        <div className="stack">
+        <div>
           <h2 id={id}>{title}</h2>
           {children}
           <div className="row">{actions}<Button look="sec" onClick={onClose}>{t(actions ? 'cancel' : 'close')}</Button></div>
@@ -163,8 +166,8 @@ export function MoreMenu({ children }: { children: ReactNode }) {
   }, [])
   return (
     <details ref={ref} className="menu"
-      // Safari does not focus a clicked button and reports null here; closing then would swallow the click.
-      onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close() }}
+      // Safari does not focus a clicked button. It reports null here, or focuses what surrounds the menu; closing then would swallow the click.
+      onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && !e.relatedTarget.contains(e.currentTarget)) close() }}
       onKeyDown={(e) => { if (e.key === 'Escape') { close(); ref.current?.querySelector('summary')?.focus() } }}>
       <summary aria-label={t('moreActions')}><Icon name="dots" /></summary>
       <div onClick={close}>{children}</div>

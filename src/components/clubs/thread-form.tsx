@@ -6,6 +6,7 @@ import { Link, useRouter } from '@/i18n/navigation'
 import type { SectionView } from '@/lib/spoilers'
 import { createThread } from '@/server/actions/threads'
 import { Button, FailureMsg, Radios, SelectField, TextArea, TextField } from '../form'
+import { Title } from '../marker'
 import { useSectionName, Who } from '../ui'
 import { useClientId, useSubmit } from '../use-submit'
 
@@ -35,8 +36,8 @@ export function ThreadForm({ clubId, sections, currentId }: { clubId: string; se
     submit(() => createThread({ clientId, clubId, sectionId, title, body, visibility }), ({ threadId }) => router.push(`/clubs/${clubId}/threads/${threadId}`))
   }
   return (
-    <form className="stack g2" noValidate onSubmit={(e) => { e.preventDefault(); publish() }}>
-      <h1>{t('thread.newTitle')}</h1>
+    <form className="form-page" noValidate onSubmit={(e) => { e.preventDefault(); publish() }}>
+      <Title>{t('thread.newTitle')}</Title>
       <FailureMsg failure={failure} title={t(failure?.error === 'not_allowed' ? 'club.readOnly' : 'thread.publishError')} />
       <SelectField label={t('thread.sectionLabel')} value={sectionId} onValue={setSectionId} placeholder={t('section.choose')}
         options={sections.map((s) => ({ value: s.id, label: nameOf(s) }))} error={checked && !sectionId && t('validation.sectionRequired')} />

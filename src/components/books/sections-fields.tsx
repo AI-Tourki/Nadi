@@ -47,7 +47,9 @@ export function SectionsFields({ draft, checked, mayBeUnknown = false }: { draft
         ...(mayBeUnknown ? [{ value: 'unknown' as const, label: t('addBook.sectionsUnknown') }] : []),
       ]} />
       {values.division === 'chapters' && (
-        <TextField label={t('addBook.chapterCount')} inputMode="numeric" dir="ltr" value={values.chapters} onValue={set.chapters} maxLength={3} error={checked && error} />
+        <div className="narrow-field">
+          <TextField label={t('addBook.chapterCount')} inputMode="numeric" dir="ltr" value={values.chapters} onValue={set.chapters} maxLength={3} error={checked && error} />
+        </div>
       )}
       {values.division === 'named' && (
         <div>

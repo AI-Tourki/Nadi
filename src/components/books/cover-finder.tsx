@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { chooseCover, findCoverCandidates, undoCover } from '@/server/actions/covers'
 import type { CoverCandidate } from '@/server/open-library'
+import { Poster } from '../art'
 import { Waiting } from '../cover-image'
 import { Arrived, Button, FailureMsg } from '../form'
 import { Empty, Msg, Skeleton } from '../ui'
@@ -17,9 +18,9 @@ export function FindCover({ change }: { change: boolean }) {
   const t = useTranslations('cover')
   const open = useContext(OpenFinder)
   return (
-    <div className="stack g05">
-      <div className="row"><Button look="sec" icon="search" aria-describedby="cover-lookup" onClick={(e) => open(e.currentTarget)}>{t(change ? 'change' : 'find')}</Button></div>
-      <p className="note soft measure" id="cover-lookup">{t('lookupNote')}</p>
+    <div>
+      <Button look="sec small" icon="search" aria-describedby="cover-lookup" onClick={(e) => open(e.currentTarget)}>{t(change ? 'change' : 'find')}</Button>
+      <p className="note" id="cover-lookup">{t('lookupNote')}</p>
     </div>
   )
 }
@@ -70,9 +71,9 @@ export function CoverFinder({ bookId, title, chosen, children }: Props) {
     save.submit(() => undoCover({ bookId, language: locale }), () => finish(chosen.other ? 'restoredOther' : 'restored'))
   }
 
-  const back = <Button look="sec" pending={save.pending} onClick={close}>{t('backToBook')}</Button>
+  const back = <Button look="sec" off={save.pending} onClick={close}>{t('backToBook')}</Button>
   // Offered however the search ended: undoing a mistake must not depend on Open Library.
-  const undo = chosen.here && <Button look="sec" pending={save.pending} onClick={restore}>{t(chosen.other ? 'restoreOther' : 'restore')}</Button>
+  const undo = chosen.here && <Button look="sec" pending={save.pending && picked === null} off={save.pending} onClick={restore}>{t(chosen.other ? 'restoreOther' : 'restore')}</Button>
   function content() {
     if (search.pending) return <Searching onCancel={close} />
     const problem = save.failure && <Arrived><FailureMsg failure={save.failure} title={t(save.failure.error === 'cover_removed' ? 'removed' : 'saveFailed')} /></Arrived>
@@ -83,7 +84,7 @@ export function CoverFinder({ bookId, title, chosen, children }: Props) {
           {problem}
           <Arrived>
             <div role="status">
-              <Empty art="shelf-gap" title={t('emptyTitle')} body={t(chosen.here || chosen.other ? 'emptyBodyChosen' : 'emptyBody')}>
+              <Empty art="gap" title={t('emptyTitle')} body={t(chosen.here || chosen.other ? 'emptyBodyChosen' : 'emptyBody')}>
                 <Button onClick={close}>{t('backToBook')}</Button>{undo}
               </Empty>
             </div>
@@ -95,9 +96,9 @@ export function CoverFinder({ bookId, title, chosen, children }: Props) {
       <>
         {problem}
         <Arrived>
-          <div className="stack g05"><p role="status">{t('found', { count: found.length })}<span className="vh">. {t('picturesComing')}</span></p><p>{t('check')}</p></div>
+          <div><p role="status" className="lead">{t('found', { count: found.length })}<span className="vh">. {t('picturesComing')}</span></p><p>{t('check')}</p></div>
         </Arrived>
-        <ul className="rows">
+        <ul className="candidates">
           {found.map((c) => (
             <CandidateRow key={c.coverId} candidate={c} src={`/api/covers/${bookId}/${locale}?candidate=${c.coverId}`}
               busy={save.pending} saving={save.pending && picked === c.coverId} onUse={() => choose(c.coverId)} />
@@ -105,16 +106,16 @@ export function CoverFinder({ bookId, title, chosen, children }: Props) {
         </ul>
         <div className="row">
           {undo}
-          {chosen.here || chosen.other ? back : <Button look="sec" pending={save.pending} onClick={close}>{t('keep')}</Button>}
+          {chosen.here || chosen.other ? back : <Button look="sec" off={save.pending} onClick={close}>{t('keep')}</Button>}
         </div>
       </>
     )
   }
   return (
     <OpenFinder value={start}>
-      {open && <div className="stack g2 measure"><h1>{t('heading', { title })}</h1>{content()}</div>}
-      {done && !open && <Arrived><Msg title={t(done)} /></Arrived>}
-      <div className="stack g2" hidden={open}>{children}</div>
+      {open && <div className="form-page finding"><h1 className="quiet">{t('heading', { title })}</h1>{content()}</div>}
+      {done && !open && <Arrived className="said"><Msg title={t(done)} /></Arrived>}
+      <div hidden={open}>{children}</div>
     </OpenFinder>
   )
 }
@@ -123,12 +124,12 @@ function Searching({ onCancel }: { onCancel: () => void }) {
   const t = useTranslations()
   return (
     <>
-      <Arrived><p role="status">{t('cover.searching')}</p></Arrived>
-      <ul className="rows" aria-hidden="true">
-        {[0, 1, 2].map((i) => (
-          <li key={i} className="row cover-row">
-            <span className="w-s"><span className="cover"><Waiting /></span></span>
-            <div className="grow stack"><Skeleton widths={[60, 35, 45]} /></div>
+      <Arrived><p role="status" className="lead">{t('cover.searching')}</p></Arrived>
+      <ul className="candidates" aria-hidden="true">
+        {['k1', 'm5', 'x9'].map((id) => (
+          <li key={id}>
+            <span className="w"><span className="cover"><Waiting><Poster id={id} /></Waiting></span></span>
+            <div><Skeleton widths={[60, 35, 45]} /></div>
           </li>
         ))}
       </ul>
@@ -144,7 +145,7 @@ function SearchFailed({ failure, onRetry, children }: { failure: Failure; onRetr
   if (failure.error === 'rate_limited') {
     return (
       <>
-        <Arrived><Msg kind="wait" title={<b>{t('cover.tooManyTitle')}</b>}><p>{t('cover.tooManyBody')}</p></Msg></Arrived>
+        <Arrived><Msg kind="wait" title={t('cover.tooManyTitle')}><p className="plain">{t('cover.tooManyBody')}</p></Msg></Arrived>
         <div className="row">{children}</div>
       </>
     )
@@ -153,7 +154,7 @@ function SearchFailed({ failure, onRetry, children }: { failure: Failure; onRetr
     <>
       <Arrived>
         {failure.error === 'covers_unavailable'
-          ? <Msg kind="bad" title={<b>{t('cover.unavailableTitle')}</b>}><p>{t('cover.unavailableBody')}</p></Msg>
+          ? <Msg kind="bad" title={t('cover.unavailableTitle')}><p className="plain">{t('cover.unavailableBody')}</p></Msg>
           : <FailureMsg failure={failure} title={t('errors.generic')} />}
       </Arrived>
       <div className="row"><Button onClick={onRetry}>{t('common.retry')}</Button>{children}</div>

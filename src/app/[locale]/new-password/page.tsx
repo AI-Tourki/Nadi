@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
+import { EntryPage } from '@/components/auth/entry'
 import { EmailLinkForm, NewPasswordForm } from '@/components/auth/forms'
+import { Title } from '@/components/marker'
 import { one } from '@/lib/params'
 import { currentUserId } from '@/lib/supabase/server'
 
@@ -13,11 +15,9 @@ export default async function NewPasswordPage({ searchParams }: PageProps<'/[loc
   const [t, query, userId] = await Promise.all([getTranslations('auth'), searchParams, currentUserId()])
   const next = one(query.next)
   return (
-    <div className="wrap page">
-      <div className="narrow stack g2">
-        <h1>{t(userId ? 'newPasswordTitle' : 'linkExpiredTitle')}</h1>
-        {userId ? <NewPasswordForm next={next} /> : <><p>{t('linkExpiredBody')}</p><EmailLinkForm purpose="reset" next={next} /></>}
-      </div>
-    </div>
+    <EntryPage>
+      <div className="stack"><Title>{t(userId ? 'newPasswordTitle' : 'linkExpiredTitle')}</Title>{!userId && <p className="lead">{t('linkExpiredBody')}</p>}</div>
+      {userId ? <NewPasswordForm next={next} /> : <EmailLinkForm purpose="reset" next={next} />}
+    </EntryPage>
   )
 }

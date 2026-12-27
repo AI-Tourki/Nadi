@@ -6,7 +6,7 @@ import type { SectionView } from '@/lib/spoilers'
 import { manageMember, updateClub } from '@/server/actions/clubs'
 import { resolveReport, revealReportedPost } from '@/server/actions/threads'
 import type { getHostPage, getReportedPost } from '@/server/clubs'
-import { Button, Dialog, FailureMsg, LinkButton, SelectField, TextArea } from '../form'
+import { Button, Check, Dialog, FailureMsg, LinkButton, SelectField, TextArea } from '../form'
 import { Icon } from '../icon'
 import { Avatar, Msg, Name, PersonLink, Prose, useSectionName } from '../ui'
 import { useSubmit } from '../use-submit'
@@ -19,9 +19,7 @@ type ReportedPost = Awaited<ReturnType<typeof getReportedPost>>
 
 function PersonCell({ person }: { person: HostPerson }) {
   return (
-    <div className="row grow" style={{ flexWrap: 'nowrap', minInlineSize: '14rem' }}>
-      <Avatar name={person.name} url={person.avatarUrl} /><p className="grow"><PersonLink person={person} /></p>
-    </div>
+    <span className="person"><Avatar name={person.name} url={person.avatarUrl} /><PersonLink person={person} /></span>
   )
 }
 
@@ -32,7 +30,7 @@ export function RequestRow({ clubId, person }: { clubId: string; person: HostPer
   const decide = (action: 'approve' | 'decline') => submit(() => manageMember({ clubId, userId: person.id, action }),
     () => notify(action === 'approve' ? t('host.approved', { name: person.name }) : t('host.declined')))
   return (
-    <li className="row between">
+    <li>
       <PersonCell person={person} />
       <div className="row">
         <Button look="small" pending={pending} onClick={() => decide('approve')} aria-label={`${t('host.approve')}: ${person.name}`}>{t('host.approve')}</Button>
@@ -55,13 +53,10 @@ export function MemberRow({ clubId, person, selects }: { clubId: string; person:
       () => notify(t(canPost ? 'host.postingOn' : 'host.postingOff', { name: person.name })))
   }
   return (
-    <li className="row between">
+    <li>
       <PersonCell person={person} />
       <div className="row">
-        {selects && <label className="opt" style={{ padding: '.4rem 0' }}>
-          <input type="checkbox" checked={person.isSelected} disabled={pending} aria-label={t('host.canPostFor', { name: person.name })} onChange={(e) => allow(e.target.checked)} />
-          <b aria-hidden="true">{t('host.canPost')}</b>
-        </label>}
+        {selects && <Check label={t('host.canPost')} checked={person.isSelected} disabled={pending} aria-label={t('host.canPostFor', { name: person.name })} onChange={(e) => allow(e.target.checked)} />}
         <LinkButton look="bad" onClick={() => setRemoving(true)}>{t('host.removeMember')}</LinkButton>
       </div>
       {!removing && <FailureMsg failure={failure} title={t('errors.generic')} />}
@@ -88,11 +83,11 @@ export function ReportCard({ report, sections, post }: { report: HostPage['repor
   const reason = ({ spoiler: 'host.reportSpoiler', inappropriate: 'host.reportInappropriate', other: 'host.reportOther' } as const)[report.reason as 'spoiler' | 'inappropriate' | 'other']
   const at = section ? nameOf(section) : ''
   return (
-    <article className="panel sheet stack">
-      <div className="stack g05">
-        <p className="who"><Icon name="alert" />{t(reason)}</p>
-        <p className="note soft">{report.reporter && `${t('host.reportedBy', { name: report.reporter.name })} · `}{t('host.postedIn', { section: at })}</p>
-        {report.details && <Prose className="">{report.details}</Prose>}
+    <article className="card report">
+      <div>
+        <p className="who bad"><Icon name="alert" />{t(reason)}</p>
+        <p className="note">{report.reporter && `${t('host.reportedBy', { name: report.reporter.name })} · `}{t('host.postedIn', { section: at })}</p>
+        {report.details && <Prose>{report.details}</Prose>}
       </div>
       {!shown ? (
         <>
@@ -102,16 +97,18 @@ export function ReportCard({ report, sections, post }: { report: HostPage['repor
         </>
       ) : (
         <>
-          <div className="stack g05">
-            {shown.title && <h2><Name>{shown.title}</Name></h2>}
-            {shown.body !== null && <Prose>{shown.body}</Prose>}
-            {shown.author && <p className="note soft"><Name>{shown.author.name}</Name></p>}
+          <div>
+            <div className="bubble plain">
+              {shown.title && <h2><Name>{shown.title}</Name></h2>}
+              {shown.body !== null && <Prose>{shown.body}</Prose>}
+            </div>
+            {shown.author && <p className="by"><Avatar name={shown.author.name} url={shown.author.avatarUrl} /><Name>{shown.author.name}</Name></p>}
           </div>
           {!asking && <FailureMsg failure={failure} title={t('errors.generic')} />}
           <div className="row">
             {later.length > 0 && <Button onClick={() => setAsking('move')}>{t('host.move')}</Button>}
             <Button look="sec" pending={pending} onClick={() => submit(() => resolveReport({ reportId: report.id, resolution: 'kept' }), () => notify(t('host.kept')))}>{t('host.keep')}</Button>
-            <Button look="bad sec" onClick={() => setAsking('remove')}>{t('host.remove')}</Button>
+            <LinkButton look="bad" onClick={() => setAsking('remove')}>{t('host.remove')}</LinkButton>
           </div>
         </>
       )}
@@ -151,12 +148,12 @@ export function ClubRules({ club }: { club: HostPage['club'] }) {
     }), () => setSaved(true))
   }
   return (
-    <form className="stack g2" noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
+    <form className="form-page" noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
       {saved && <Msg title={t('host.settingsSaved')} />}
       <FailureMsg failure={failure} title={t('settings.saveError')} />
       <TextArea label={t('createClub.rules')} value={rules} onValue={setRules} maxLength={1000} error={checked && !rules.trim() && t('validation.rulesRequired')} />
       <PolicyFields value={policies} onValue={setPolicies} />
-      <Button type="submit" pending={pending} pendingLabel={t('common.saving')}>{t('common.save')}</Button>
+      <div><Button type="submit" pending={pending} pendingLabel={t('common.saving')}>{t('common.save')}</Button></div>
     </form>
   )
 }

@@ -5,14 +5,15 @@ import { Suspense } from 'react'
 import { MembershipBox } from '@/components/clubs/membership'
 import { LaterSections, PlaceForm, RecordVisit } from '@/components/clubs/place-form'
 import { ThreadRow } from '@/components/clubs/thread-row'
+import { Patch } from '@/components/art'
 import { Icon } from '@/components/icon'
 import { LoadError } from '@/components/load-error'
-import { Cover, Empty, Prose, Skeleton, useParticipation } from '@/components/ui'
+import { Avatar, Cover, Empty, Msg, Name, Prose, Skeleton, useParticipation, Who } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
 import { attempt } from '@/lib/attempt'
 import { idParam, one } from '@/lib/params'
 import { createClient, currentUserId } from '@/lib/supabase/server'
-import { bookText, langOf, pick } from '@/lib/text'
+import { bookText, pick } from '@/lib/text'
 import { getClubAccess, getClubPage } from '@/server/clubs'
 import { getReader } from '@/server/reader'
 
@@ -36,20 +37,18 @@ export default async function ClubPage({ params, searchParams }: PageProps<'/[lo
   const reveal = one(query.reveal)
   const pages = Math.min(Math.max(Number.parseInt(one(query.pages) ?? '1', 10) || 1, 1), 10)
   return (
-    <div className="wrap page">
-      <div className="stack g2 flush">
-        <ClubHead access={access} />
-        <div className="cols b">
-          <div className="stack g3 min0">
-            <Suspense key={`${reveal}${pages}`} fallback={<TalkLoading />}>
-              <Talk id={id} reveal={reveal} pages={pages} />
-            </Suspense>
-          </div>
-          <About access={access} />
+    <>
+      <ClubHead access={access} />
+      <div className="wrap cols">
+        <div className="main">
+          <Suspense key={`${reveal}${pages}`} fallback={<TalkLoading />}>
+            <Talk id={id} reveal={reveal} pages={pages} />
+          </Suspense>
         </div>
+        <About access={access} />
       </div>
       {(access.membership === 'approved' || access.membership === 'host') && <RecordVisit clubId={id} />}
-    </div>
+    </>
   )
 }
 
@@ -63,20 +62,18 @@ async function ClubHead({ access }: { access: Access }) {
   const { club, membership } = access
   const { title } = bookText(club.book, locale)
   return (
-    <header className="shared" style={{ marginInline: 'calc(50% - 50vw)', paddingBlock: '1.75rem' }}>
-      <div className="wrap cols b" style={{ gap: '1.5rem 3rem', alignItems: 'end' }}>
-        <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'start', gap: '1.25rem' }}>
-          <Link className="w-s" href={`/books/${club.book.id}`} aria-label={title}><Cover book={club.book} language={club.language} /></Link>
-          <div className="grow stack g05">
-            <h1 lang={langOf(club.name)} style={{ fontSize: 'clamp(2rem,1.5rem + 2vw,3rem)' }}>{club.name}</h1>
-            <p>{t('club.readsBook', { title })}</p>
-            <ul className="facts" style={{ color: 'inherit' }}>
-              {club.host && <li><Link href={`/people/${club.host.id}`} style={{ color: 'inherit' }}>{t('club.hostedBy', { host: club.host.name })}</Link></li>}
-              <li>{t(club.language === 'ar' ? 'language.discussionAr' : 'language.discussionEn')}</li>
-            </ul>
-          </div>
+    <header className="club-head">
+      <div className="wrap">
+        <Link href={`/books/${club.book.id}`} aria-label={title}><Patch clubId={club.id} large><Cover book={club.book} language={club.language} /></Patch></Link>
+        <div>
+          <h1 className={club.name.length > 28 ? 'long' : undefined}><Name>{club.name}</Name></h1>
+          <p className="lead">{t('club.readsBook', { title })}</p>
+          <p className="facts">
+            {club.host && <span><Avatar name={club.host.name} url={club.host.avatarUrl} /><Link href={`/people/${club.host.id}`}>{t('club.hostedBy', { host: club.host.name })}</Link></span>}
+            <span>{t(club.language === 'ar' ? 'language.discussionAr' : 'language.discussionEn')}</span>
+          </p>
         </div>
-        <div className="stack g05"><Membership access={access} membership={membership} /></div>
+        <div className="mine-status"><Membership access={access} membership={membership} /></div>
       </div>
     </header>
   )
@@ -95,10 +92,10 @@ async function About({ access }: { access: Access }) {
   const t = await getTranslations('club')
   const { club, membership } = access
   return (
-    <aside className="stack g2">
-      {club.description && <section className="stack g05"><h2>{t('about')}</h2><Prose>{club.description}</Prose></section>}
-      <section className="stack g05"><h2>{t('rules')}</h2><Prose>{club.rules}</Prose></section>
-      {membership !== 'guest' && membership !== 'none' && <section className="stack g05"><h2>{t('howItWorks')}</h2><HowItWorks access={access} /></section>}
+    <aside>
+      {club.description && <section><h2>{t('about')}</h2><Prose>{club.description}</Prose></section>}
+      <section><h2>{t('rules')}</h2><Prose>{club.rules}</Prose></section>
+      {membership !== 'guest' && membership !== 'none' && <section><h2>{t('howItWorks')}</h2><HowItWorks access={access} /></section>}
     </aside>
   )
 }
@@ -110,7 +107,7 @@ function HowItWorks({ access }: { access: Access }) {
 async function TalkLoading() {
   const t = await getTranslations()
   return (
-    <section className="stack" aria-busy="true">
+    <section className="talk" aria-busy="true">
       <h2>{t('club.discussions')}</h2>
       <p role="status">{t('common.loading')}</p>
       <Skeleton widths={[80, 45, 70, 35]} />
@@ -124,7 +121,7 @@ const PAGE = 50
 async function Talk({ id, reveal, pages }: { id: string; reveal?: string; pages: number }) {
   const [t, locale, db, reader] = await Promise.all([getTranslations(), getLocale(), createClient(), getReader()])
   const loaded = await attempt(getClubPage(db, id, reader, { revealSectionId: reveal, limit: PAGE * pages }))
-  if (!loaded) return <section className="stack"><h2>{t('club.discussions')}</h2><LoadError title={t('club.errorTitle')} /></section>
+  if (!loaded) return <section className="talk"><h2>{t('club.discussions')}</h2><LoadError title={t('club.errorTitle')} /></section>
   if (!loaded.data) notFound()
   const { sections, place, threads, membership, canStart, canReply, club } = loaded.data
 
@@ -140,38 +137,33 @@ async function Talk({ id, reveal, pages }: { id: string; reveal?: string; pages:
   const inPlace = threads.filter((thread) => thread.sectionId !== revealed?.id)
   const inRevealed = threads.filter((thread) => thread.sectionId === revealed?.id)
   const member = membership === 'approved' || membership === 'host'
-  const start = <Link className="btn" href={`/clubs/${id}/threads/new`}>{t('club.startThread')}</Link>
+  const start = <Link className="btn" href={`/clubs/${id}/threads/new`}><Icon name="pen" /><span>{t('club.startThread')}</span></Link>
 
   return (
     <>
       {membership !== 'removed' && <PlaceForm key={current?.id ?? 'none'} clubId={id} sections={sections} currentId={current?.id ?? null} />}
       {revealed && (
-        <section className="stack">
-          <div className="msg wait" role="status">
-            <Icon name="eye" />
-            <div className="grow row between">
-              <p>{t('spoiler.revealed', { section: nameOf(revealed) })}</p>
-              <Link className="link" href={`/clubs/${id}`}>{t('spoiler.hideAgain')}</Link>
-            </div>
-          </div>
-          {inRevealed.length ? <ul className="rows">{inRevealed.map(row)}</ul> : <p>{t('spoiler.revealedEmpty', { section: nameOf(revealed) })}</p>}
+        <section className="talk">
+          <Msg kind="eye" title={t('spoiler.revealed', { section: nameOf(revealed) })}><Link className="link" href={`/clubs/${id}`}>{t('spoiler.hideAgain')}</Link></Msg>
+          {inRevealed.length ? <ul className="posts">{inRevealed.map(row)}</ul> : <p>{t('spoiler.revealedEmpty', { section: nameOf(revealed) })}</p>}
         </section>
       )}
-      <section className="stack">
-        <div className="row between">
+      <section className="talk">
+        <div className="split">
           <h2>
             {t('club.discussions')}{' '}
-            <span className="soft" style={{ fontWeight: 400 }}>{current && current.position > 0 ? t('club.upTo', { section: nameOf(current) }) : t('club.upToStart')}</span>
+            <span className="upto">{current && current.position > 0 ? t('club.upTo', { section: nameOf(current) }) : t('club.upToStart')}</span>
           </h2>
           {canStart && inPlace.length > 0 && start}
         </div>
+        {member && <p><Who audience="members" /></p>}
         {member && !club.archived_at && !canStart && <p>{t(canReply ? 'club.canReplyOnly' : 'club.readOnly')}</p>}
-        {inPlace.length ? <ul className="rows">{inPlace.map(row)}</ul>
-          : canStart ? <Empty as="h3" art="club-empty" title={t('club.emptyTitle')} body={t('club.emptyBody')}>{start}</Empty>
+        {inPlace.length ? <ul className="posts">{inPlace.map(row)}</ul>
+          : canStart ? <Empty as="h3" art="one" title={t('club.emptyTitle')} body={t('club.emptyBody')}>{start}</Empty>
           : member ? <p>{t('club.emptyReadOnlyBody')}</p>
-          : <div className="stack g05"><h3>{t('club.emptyVisitorTitle')}</h3><p>{t('club.emptyVisitorBody')}</p></div>}
+          : <div className="stack"><h3>{t('club.emptyVisitorTitle')}</h3><p>{t('club.emptyVisitorBody')}</p></div>}
         {threads.length === PAGE * pages && pages < 10 && (
-          <Link className="btn sec" scroll={false} href={{ pathname: `/clubs/${id}`, query: { ...(reveal && { reveal }), pages: pages + 1 } }}>{t('common.loadMore')}</Link>
+          <p><Link className="btn sec" scroll={false} href={{ pathname: `/clubs/${id}`, query: { ...(reveal && { reveal }), pages: pages + 1 } }}>{t('common.loadMore')}</Link></p>
         )}
       </section>
       {/* Someone who has not answered yet is asked the question first, not offered spoilers. */}

@@ -7,7 +7,8 @@ import type { SectionView } from '@/lib/spoilers'
 import { firstWords } from '@/lib/text'
 import { shareEntry } from '@/server/actions/threads'
 import { Button, FailureMsg, SelectField, TextArea, TextField } from '../form'
-import { Prose, useSectionName, Who } from '../ui'
+import { Title } from '../marker'
+import { Hand, Here, useSectionName, Who } from '../ui'
 import { useClientId, useSubmit } from '../use-submit'
 import { AudienceField, type Audience } from './thread-form'
 
@@ -36,9 +37,9 @@ export function ShareForm({ bookId, entry, targets }: { bookId: string; entry: E
 
   if (threadId) {
     return (
-      <div className="panel shared stack measure" role="status">
-        <h1 style={{ fontSize: 'var(--text-title)' }}>{t('share.doneTitle', { club: club.name })}</h1>
-        <p>{t('share.doneBody', { section: section ? nameOf(section) : '' })}</p>
+      <div className="bubble big" role="status">
+        <h1>{t('share.doneTitle', { club: club.name })}</h1>
+        <p className="lead">{t('share.doneBody', { section: section ? nameOf(section) : '' })}</p>
         <div className="row">
           <Link className="btn" href={`/clubs/${club.id}/threads/${threadId}`}>{t('share.viewInClub')}</Link>
           <Link className="link" href={`/books/${bookId}`}>{t('reflection.backToBook')}</Link>
@@ -53,21 +54,19 @@ export function ShareForm({ bookId, entry, targets }: { bookId: string; entry: E
   }
   return (
     <>
-      <div className="stack measure"><h1>{t('share.title')}</h1><p>{t('share.intro')}</p></div>
-      <form className="cols half" style={{ gap: 0 }} noValidate onSubmit={(e) => { e.preventDefault(); publish() }}>
-        <section className="panel private stack">
-          <p><Who audience="you" /></p>
-          <h2>{t('share.originalLabel')}</h2>
-          <p className="note" style={{ fontWeight: 600 }}><bdi>{entry.at}</bdi></p>
-          <Prose>{entry.body}</Prose>
+      <div className="stack"><Title>{t('share.title')}</Title><p className="lead">{t('share.intro')}</p></div>
+      <div className="copying">
+        <section className="mine">
+          <div className="tag-row"><h2>{t('share.originalLabel')}</h2><Who audience="you" /></div>
+          <p><Here>{entry.at}</Here></p>
+          <Hand className="thought">{entry.body}</Hand>
         </section>
-        <section className="panel shared stack" style={{ '--gap': '1.25rem' } as React.CSSProperties}>
-          <p><Who audience={visibility} /></p>
-          <h2>{t('share.copyLabel')}</h2>
+        <form className="bubble form" noValidate onSubmit={(e) => { e.preventDefault(); publish() }}>
+          <div className="tag-row"><h2>{t('share.copyLabel')}</h2><Who audience={visibility} /></div>
           <FailureMsg failure={failure} title={t('share.error')} />
           <SelectField label={t('share.clubLabel')} value={clubId} options={targets.map((target) => ({ value: target.id, label: target.name }))}
             onValue={(id) => { setClubId(id); setSectionId(matchIn(targets.find((target) => target.id === id))) }} />
-          {!matched && <p className="note">{t('share.sectionUnsure', { section: entry.at })}</p>}
+          {!matched && <p className="note strong">{t('share.sectionUnsure', { section: entry.at })}</p>}
           <SelectField label={t('share.sectionLabel')} value={sectionId} onValue={setSectionId} placeholder={t('section.choose')}
             options={club.sections.map((s) => ({ value: s.id, label: nameOf(s) }))} help={matched && sectionId === matched && t('share.sectionMatched')}
             error={checked && !sectionId && t('validation.sectionRequired')} />
@@ -79,8 +78,8 @@ export function ShareForm({ bookId, entry, targets }: { bookId: string; entry: E
             <Button type="submit" pending={pending} pendingLabel={t('share.publishing')}>{t('share.publish', { club: club.name })}</Button>
             <Link className="btn sec" href={`/books/${bookId}`}>{t('common.cancel')}</Link>
           </div>
-        </section>
-      </form>
+        </form>
+      </div>
     </>
   )
 }

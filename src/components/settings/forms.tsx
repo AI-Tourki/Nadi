@@ -41,21 +41,19 @@ export function ProfileForm({ profile }: { profile: OwnProfile }) {
       <FailureMsg failure={failure} title={t('settings.saveError')} />
       <p>{t('settings.alwaysPublic')}</p>
       <PhotoField profile={profile} />
-      <form className="stack g2" noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
+      <form noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
         <TextField label={t('settings.displayName')} help={t('settings.displayNameHelp')} value={name} onValue={setName} maxLength={60} autoComplete="nickname"
           error={checked && !name.trim() && t('validation.required')} />
         <TextArea label={t('settings.bio')} optional value={bio} onValue={setBio} maxLength={BIO_MAX}
           help={bio.length > BIO_MAX - 100 ? t('settings.charactersLeft', { count: BIO_MAX - bio.length }) : t('settings.bioHelp')} />
-        <fieldset>
+        <fieldset className="choices">
           <legend>{t('settings.readingLanguages')}</legend>
-          <div className="opts">
-            {(['ar', 'en'] as const).map((l) => (
-              <Check key={l} label={t(l === 'ar' ? 'language.arName' : 'language.enName')} checked={languages.includes(l)}
-                onChange={(e) => setLanguages(e.target.checked ? [...languages, l] : languages.filter((x) => x !== l))} />
-            ))}
-          </div>
+          {(['ar', 'en'] as const).map((l) => (
+            <Check key={l} label={t(l === 'ar' ? 'language.arName' : 'language.enName')} checked={languages.includes(l)}
+              onChange={(e) => setLanguages(e.target.checked ? [...languages, l] : languages.filter((x) => x !== l))} />
+          ))}
         </fieldset>
-        <Button type="submit" pending={pending} pendingLabel={t('common.saving')}>{t('settings.save')}</Button>
+        <div><Button type="submit" pending={pending} pendingLabel={t('common.saving')}>{t('settings.save')}</Button></div>
       </form>
     </>
   )
@@ -77,18 +75,17 @@ function PhotoField({ profile }: { profile: OwnProfile }) {
   }
   const problem = failure?.error === 'photo_too_large' ? t('photoTooLarge', { size: SIZE_MB }) : failure?.error === 'photo_wrong_type' ? t('photoWrongType') : null
   return (
-    <div className="row" style={{ alignItems: 'start' }}>
+    <div className="photo">
       <Avatar name={profile.name} url={profile.avatarUrl} large />
-      <div className="grow stack g05">
+      <div className="stack">
         <p className="label">{t('photo')}</p>
-        <p className="help" id="photo-help">{t('photoHelp', { size: SIZE_MB })}</p>
+        <p className="note" id="photo-help">{t('photoHelp', { size: SIZE_MB })}</p>
         {saved && <Msg title={t('photoSaved')} />}
-        {problem ? <p className="err" role="alert"><Icon name="alert" />{problem}</p> : <FailureMsg failure={failure} title={tErrors('generic')} />}
+        {problem ? <p className="err" role="alert"><Icon name="alert" /><span>{problem}</span></p> : <FailureMsg failure={failure} title={tErrors('generic')} />}
         <div className="row">
-          <label className="btn sec small" style={{ position: 'relative' }} aria-disabled={pending || undefined}>
-            {t('photoChange')}
+          <label className="btn sec small file" aria-disabled={pending || undefined}>
+            <span>{t('photoChange')}</span>
             <input type="file" accept={AVATAR_TYPES.join(',')} aria-describedby="photo-help" disabled={pending}
-              style={{ position: 'absolute', inset: 0, opacity: 0, inlineSize: '100%' }}
               onChange={(e) => { choose(e.target.files?.[0]); e.target.value = '' }} />
           </label>
           {profile.avatarUrl && <LinkButton aria-disabled={pending} onClick={() => { setSaved(false); submit(() => removeAvatar()) }}>{t('photoRemove')}</LinkButton>}
@@ -106,16 +103,17 @@ export function VisibilityForm({ profile, userId }: { profile: OwnProfile; userI
   const [saved, setSaved] = useState(false)
   const set = (change: Partial<typeof flags>) => { setSaved(false); setFlags({ ...flags, ...change }) }
   return (
-    <form className="stack g2" onSubmit={(e) => { e.preventDefault(); submit(() => updateProfile({ ...toInput(profile), ...flags }), () => setSaved(true)) }}>
+    <form onSubmit={(e) => { e.preventDefault(); submit(() => updateProfile({ ...toInput(profile), ...flags }), () => setSaved(true)) }}>
       {saved && <Msg title={t('saved')} />}
       <FailureMsg failure={failure} title={t('saveError')} />
-      <div className="opts">
+      <fieldset className="choices">
+        <legend>{t('sectionVisibility')}</legend>
         <Check label={t('showShelves')} help={t('showShelvesHelp')} checked={flags.showShelves}
           onChange={(e) => set({ showShelves: e.target.checked, showProgress: e.target.checked && flags.showProgress })} />
         <Check label={t('showProgress')} help={t('showProgressHelp')} checked={flags.showProgress} disabled={!flags.showShelves} onChange={(e) => set({ showProgress: e.target.checked })} />
         <Check label={t('showClubs')} help={t('showClubsHelp')} checked={flags.showClubs} onChange={(e) => set({ showClubs: e.target.checked })} />
-      </div>
-      <p className="who" style={{ alignItems: 'start' }}><Icon name="lock" />{t('alwaysPrivate')}</p>
+      </fieldset>
+      <p className="who wide"><Icon name="lock" />{t('alwaysPrivate')}</p>
       <div className="row">
         <Button type="submit" pending={pending} pendingLabel={tCommon('saving')}>{t('save')}</Button>
         <Link className="link" href={`/people/${userId}`}>{t('viewProfile')}</Link>
@@ -153,14 +151,14 @@ export function ChangePasswordForm() {
     submit(() => changePassword({ currentPassword: current, password }), () => { setCurrent(''); setPassword(''); setChecked(false); setSaved(true) })
   }
   return (
-    <form className="stack" noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
+    <form noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
       <h2>{t('settings.changePassword')}</h2>
       {saved && <Msg title={t('auth.passwordChanged')} />}
       <FailureMsg failure={failure} title={t(failure?.error === 'wrong_credentials' ? 'auth.wrongCurrentPassword' : failure?.error === 'same_password' ? 'auth.samePassword' : 'settings.saveError')} />
       <TextField label={t('auth.currentPassword')} type="password" dir="ltr" autoComplete="current-password" value={current} onValue={setCurrent} error={checked && !current && t('validation.required')} />
       <TextField label={t('auth.newPassword')} help={t('auth.passwordHelp', { min: PASSWORD_MIN })} type="password" dir="ltr" autoComplete="new-password"
         value={password} onValue={setPassword} error={checked && short && t('validation.passwordShort')} />
-      <Button type="submit" pending={pending} pendingLabel={t('common.saving')}>{t('auth.newPasswordSave')}</Button>
+      <div><Button type="submit" pending={pending} pendingLabel={t('common.saving')}>{t('auth.newPasswordSave')}</Button></div>
     </form>
   )
 }

@@ -18,11 +18,9 @@ export default async function HomePage() {
   const t = await getTranslations('reader')
   const home = await attempt(getHome(db, userId))
   return (
-    <div className="wrap page">
+    <>
       <h1 className="vh">{t('title')}</h1>
-      <div className="stack g3">
-        {home ? <ReaderHome home={home.data} /> : <LoadError title={t('errorTitle')} body={t('errorBody')} />}
-      </div>
-    </div>
+      {home ? <ReaderHome home={home.data} /> : <div className="wrap pad"><LoadError title={t('errorTitle')} body={t('errorBody')} /></div>}
+    </>
   )
 }

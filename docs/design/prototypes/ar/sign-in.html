@@ -4,84 +4,84 @@
 <div id="root"></div>
 <template id="s-sign-in">
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">تخطٍّ إلى المحتوى</a>
-<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../../../../public/art/wordmark-ar.svg" alt=""></a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../art/wordmark-ar.svg" alt=""></a>
 <nav aria-label="التنقل الرئيسي"><a href="discover.html">استكشاف</a></nav>
 <div class="end"><a class="lang" data-lang href="../en/sign-in.html" lang="en" hreflang="en">English</a><a class="link " href="sign-in.html">تسجيل الدخول</a></div></div></header>
 <main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><div class="stack g05"><h1>أهلًا بعودتك</h1><p>بعد الدخول تُفتح صفحة ⁨مزرعة الحيوان⁩.</p></div><form class="stack" style="--gap:1.25rem" data-go="wrong-password"><div class="field"><label for="em">البريد الإلكتروني</label><input id="em" name="em" type="email" dir="ltr" value="" placeholder=" " autocomplete="email" inputmode="email"></div><div class="field"><div class="row between"><label for="pw">كلمة المرور</label></div><input id="pw" name="pw" type="password" dir="ltr" value="" placeholder=" " autocomplete="current-password"></div><button class="btn " type="submit" style="inline-size:100%">تسجيل الدخول</button><button class="link " type="button" data-go="reset">نسيت كلمة المرور؟</button></form><hr><p>لا حساب لديك؟ <button class="link " type="button" data-go="sign-up">إنشاء حساب</button></p></div></main>
 </template>
 <template id="s-wrong-password">
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">تخطٍّ إلى المحتوى</a>
-<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../../../../public/art/wordmark-ar.svg" alt=""></a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../art/wordmark-ar.svg" alt=""></a>
 <nav aria-label="التنقل الرئيسي"><a href="discover.html">استكشاف</a></nav>
 <div class="end"><a class="lang" data-lang href="../en/sign-in.html" lang="en" hreflang="en">English</a><a class="link " href="sign-in.html">تسجيل الدخول</a></div></div></header>
 <main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><div class="stack g05"><h1>أهلًا بعودتك</h1><p>بعد الدخول تُفتح صفحة ⁨مزرعة الحيوان⁩.</p></div><div class="msg bad" role="alert"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4.500M12 17.200v.1"/></svg><div class="grow stack g05"><p>البريد أو كلمة المرور غير صحيحة.</p></div></div><form class="stack" style="--gap:1.25rem" data-go="wrong-password"><div class="field"><label for="em">البريد الإلكتروني</label><input id="em" name="em" type="email" dir="ltr" value="reader@example.com" placeholder=" " autocomplete="email" inputmode="email"></div><div class="field"><div class="row between"><label for="pw">كلمة المرور</label></div><input id="pw" name="pw" type="password" dir="ltr" value="" placeholder=" " autocomplete="current-password"></div><button class="btn " type="submit" style="inline-size:100%">تسجيل الدخول</button><button class="link " type="button" data-go="reset">نسيت كلمة المرور؟</button></form><hr><p>لا حساب لديك؟ <button class="link " type="button" data-go="sign-up">إنشاء حساب</button></p></div></main>
 </template>
 <template id="s-not-confirmed">
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">تخطٍّ إلى المحتوى</a>
-<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../../../../public/art/wordmark-ar.svg" alt=""></a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../art/wordmark-ar.svg" alt=""></a>
 <nav aria-label="التنقل الرئيسي"><a href="discover.html">استكشاف</a></nav>
 <div class="end"><a class="lang" data-lang href="../en/sign-in.html" lang="en" hreflang="en">English</a><a class="link " href="sign-in.html">تسجيل الدخول</a></div></div></header>
 <main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><div class="stack g05"><h1>أهلًا بعودتك</h1><p>بعد الدخول تُفتح صفحة ⁨مزرعة الحيوان⁩.</p></div><div class="msg wait" role="status"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div class="grow stack g05"><p>لم يُؤكَّد هذا البريد بعد. رابط التأكيد في رسالتنا إليك.</p><button class="link " type="button" data-go="link-sent-again">إعادة إرسال الرابط</button></div></div><form class="stack" style="--gap:1.25rem" data-go="wrong-password"><div class="field"><label for="em">البريد الإلكتروني</label><input id="em" name="em" type="email" dir="ltr" value="reader@example.com" placeholder=" " autocomplete="email" inputmode="email"></div><div class="field"><div class="row between"><label for="pw">كلمة المرور</label></div><input id="pw" name="pw" type="password" dir="ltr" value="" placeholder=" " autocomplete="current-password"></div><button class="btn " type="submit" style="inline-size:100%">تسجيل الدخول</button><button class="link " type="button" data-go="reset">نسيت كلمة المرور؟</button></form><hr><p>لا حساب لديك؟ <button class="link " type="button" data-go="sign-up">إنشاء حساب</button></p></div></main>
 </template>
 <template id="s-sign-up">
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">تخطٍّ إلى المحتوى</a>
-<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../../../../public/art/wordmark-ar.svg" alt=""></a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../art/wordmark-ar.svg" alt=""></a>
 <nav aria-label="التنقل الرئيسي"><a href="discover.html">استكشاف</a></nav>
 <div class="end"><a class="lang" data-lang href="../en/sign-in.html" lang="en" hreflang="en">English</a><a class="link " href="sign-in.html">تسجيل الدخول</a></div></div></header>
 <main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><div class="stack g05"><h1>حساب جديد</h1><p>بعد الدخول تُفتح صفحة ⁨مزرعة الحيوان⁩.</p></div><form class="stack" style="--gap:1.25rem" data-go="check-email"><div class="field"><label for="dn">الاسم الظاهر</label><input id="dn" name="dn" type="text" dir="auto" value="" placeholder=" " autocomplete="nickname" aria-describedby="dn-h"><small id="dn-h">يظهر مع مشاركاتك في النوادي.</small></div><div class="field"><label for="em">البريد الإلكتروني</label><input id="em" name="em" type="email" dir="ltr" value="" placeholder=" " autocomplete="email" inputmode="email" aria-describedby="em-h"><small id="em-h">لا يظهر في صفحتك أبدًا.</small></div><div class="field"><div class="row between"><label for="pw">كلمة المرور</label></div><input id="pw" name="pw" type="password" dir="ltr" value="" placeholder=" " autocomplete="new-password" aria-describedby="pw-h"><small id="pw-h">8 أحرف على الأقل.</small></div><button class="btn " type="submit" style="inline-size:100%">إنشاء الحساب</button></form><hr><p>لديك حساب؟ <button class="link " type="button" data-go="sign-in">تسجيل الدخول</button></p></div></main>
 </template>
 <template id="s-check-email">
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">تخطٍّ إلى المحتوى</a>
-<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../../../../public/art/wordmark-ar.svg" alt=""></a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../art/wordmark-ar.svg" alt=""></a>
 <nav aria-label="التنقل الرئيسي"><a href="discover.html">استكشاف</a></nav>
 <div class="end"><a class="lang" data-lang href="../en/sign-in.html" lang="en" hreflang="en">English</a><a class="link " href="sign-in.html">تسجيل الدخول</a></div></div></header>
 <main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><h1>رسالة في بريدك</h1><p>أرسلنا رابط التأكيد إلى ⁨reader@example.com⁩. فتحه يكمل إنشاء الحساب.</p><button class="btn sec" type="button" data-go="link-sent-again">إعادة إرسال الرابط</button></div></main>
 </template>
 <template id="s-link-sent-again">
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">تخطٍّ إلى المحتوى</a>
-<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../../../../public/art/wordmark-ar.svg" alt=""></a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../art/wordmark-ar.svg" alt=""></a>
 <nav aria-label="التنقل الرئيسي"><a href="discover.html">استكشاف</a></nav>
 <div class="end"><a class="lang" data-lang href="../en/sign-in.html" lang="en" hreflang="en">English</a><a class="link " href="sign-in.html">تسجيل الدخول</a></div></div></header>
 <main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><div class="msg " role="status"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7"/></svg><div class="grow stack g05"><p>أُرسل الرابط من جديد.</p></div></div><h1>رسالة في بريدك</h1><p>أرسلنا رابط التأكيد إلى ⁨reader@example.com⁩. فتحه يكمل إنشاء الحساب.</p></div></main>
 </template>
 <template id="s-reset">
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">تخطٍّ إلى المحتوى</a>
-<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../../../../public/art/wordmark-ar.svg" alt=""></a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../art/wordmark-ar.svg" alt=""></a>
 <nav aria-label="التنقل الرئيسي"><a href="discover.html">استكشاف</a></nav>
 <div class="end"><a class="lang" data-lang href="../en/sign-in.html" lang="en" hreflang="en">English</a><a class="link " href="sign-in.html">تسجيل الدخول</a></div></div></header>
 <main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><h1>استعادة كلمة المرور</h1><p>نرسل رابطًا لاختيار كلمة مرور جديدة.</p><form class="stack" data-go="reset-sent"><div class="field"><label for="em">البريد الإلكتروني</label><input id="em" name="em" type="email" dir="ltr" value="" placeholder=" " autocomplete="email" inputmode="email"></div><button class="btn " type="submit">إرسال الرابط</button></form><button class="link " type="button" data-go="sign-in">تسجيل الدخول</button></div></main>
 </template>
 <template id="s-reset-sent">
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">تخطٍّ إلى المحتوى</a>
-<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../../../../public/art/wordmark-ar.svg" alt=""></a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../art/wordmark-ar.svg" alt=""></a>
 <nav aria-label="التنقل الرئيسي"><a href="discover.html">استكشاف</a></nav>
 <div class="end"><a class="lang" data-lang href="../en/sign-in.html" lang="en" hreflang="en">English</a><a class="link " href="sign-in.html">تسجيل الدخول</a></div></div></header>
 <main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><h1>رسالة في بريدك</h1><div class="msg " role="status"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7"/></svg><div class="grow stack g05"><p>إن كان لهذا البريد حساب، فالرابط في طريقه إليه.</p></div></div><button class="link " type="button" data-go="sign-in">تسجيل الدخول</button></div></main>
 </template>
 <template id="s-new-password">
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">تخطٍّ إلى المحتوى</a>
-<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../../../../public/art/wordmark-ar.svg" alt=""></a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../art/wordmark-ar.svg" alt=""></a>
 <nav aria-label="التنقل الرئيسي"><a href="discover.html">استكشاف</a></nav>
 <div class="end"><a class="lang" data-lang href="../en/sign-in.html" lang="en" hreflang="en">English</a><a class="link " href="sign-in.html">تسجيل الدخول</a></div></div></header>
 <main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><h1>كلمة مرور جديدة</h1><form class="stack" data-go="password-changed"><div class="field"><div class="row between"><label for="pw">كلمة المرور الجديدة</label></div><input id="pw" name="pw" type="password" dir="ltr" value="" placeholder=" " autocomplete="new-password" aria-describedby="pw-h"><small id="pw-h">8 أحرف على الأقل.</small></div><button class="btn " type="submit">حفظ كلمة المرور</button></form></div></main>
 </template>
 <template id="s-password-changed">
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">تخطٍّ إلى المحتوى</a>
-<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../../../../public/art/wordmark-ar.svg" alt=""></a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../art/wordmark-ar.svg" alt=""></a>
 <nav aria-label="التنقل الرئيسي"><a href="discover.html">استكشاف</a></nav>
 <div class="end"><a class="lang" data-lang href="../en/sign-in.html" lang="en" hreflang="en">English</a><a class="link " href="sign-in.html">تسجيل الدخول</a></div></div></header>
 <main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><div class="stack g05"><h1>أهلًا بعودتك</h1></div><div class="msg " role="status"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7"/></svg><div class="grow stack g05"><p>تغيّرت كلمة المرور.</p></div></div><form class="stack" style="--gap:1.25rem" data-go="wrong-password"><div class="field"><label for="em">البريد الإلكتروني</label><input id="em" name="em" type="email" dir="ltr" value="reader@example.com" placeholder=" " autocomplete="email" inputmode="email"></div><div class="field"><div class="row between"><label for="pw">كلمة المرور</label></div><input id="pw" name="pw" type="password" dir="ltr" value="" placeholder=" " autocomplete="current-password"></div><button class="btn " type="submit" style="inline-size:100%">تسجيل الدخول</button><button class="link " type="button" data-go="reset">نسيت كلمة المرور؟</button></form><hr><p>لا حساب لديك؟ <button class="link " type="button" data-go="sign-up">إنشاء حساب</button></p></div></main>
 </template>
 <template id="s-link-expired">
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">تخطٍّ إلى المحتوى</a>
-<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../../../../public/art/wordmark-ar.svg" alt=""></a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../art/wordmark-ar.svg" alt=""></a>
 <nav aria-label="التنقل الرئيسي"><a href="discover.html">استكشاف</a></nav>
 <div class="end"><a class="lang" data-lang href="../en/sign-in.html" lang="en" hreflang="en">English</a><a class="link " href="sign-in.html">تسجيل الدخول</a></div></div></header>
 <main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><h1>انتهت صلاحية الرابط</h1><p>لكل رابط مدة محدودة ويعمل مرة واحدة. يمكن طلب رابط جديد.</p><button class="btn " type="button" data-go="link-sent-again">إعادة إرسال الرابط</button></div></main>
 </template>
 <template id="s-signed-out">
 <a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">تخطٍّ إلى المحتوى</a>
-<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../../../../public/art/wordmark-ar.svg" alt=""></a>
+<header class="top"><div class="wrap"><a class="logo" href="home.html" aria-label="نادي، الصفحة الرئيسية"><img src="../art/wordmark-ar.svg" alt=""></a>
 <nav aria-label="التنقل الرئيسي"><a href="discover.html">استكشاف</a></nav>
 <div class="end"><a class="lang" data-lang href="../en/sign-in.html" lang="en" hreflang="en">English</a><a class="link " href="sign-in.html">تسجيل الدخول</a></div></div></header>
 <main id="main" tabindex="-1" class="wrap "><div class="narrow stack g2"><div class="stack g05"><h1>أهلًا بعودتك</h1></div><div class="msg " role="status"><svg class="i " viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.500 4.500L19 7"/></svg><div class="grow stack g05"><p>سُجّل خروجك.</p></div></div><form class="stack" style="--gap:1.25rem" data-go="wrong-password"><div class="field"><label for="em">البريد الإلكتروني</label><input id="em" name="em" type="email" dir="ltr" value="" placeholder=" " autocomplete="email" inputmode="email"></div><div class="field"><div class="row between"><label for="pw">كلمة المرور</label></div><input id="pw" name="pw" type="password" dir="ltr" value="" placeholder=" " autocomplete="current-password"></div><button class="btn " type="submit" style="inline-size:100%">تسجيل الدخول</button><button class="link " type="button" data-go="reset">نسيت كلمة المرور؟</button></form><hr><p>لا حساب لديك؟ <button class="link " type="button" data-go="sign-up">إنشاء حساب</button></p></div></main>

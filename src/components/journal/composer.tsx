@@ -53,23 +53,21 @@ export function Composer({ shelfEntryId, sections, sectionId, label, showAudienc
   // Looked up while rendering: a name that was hidden until now is shown once its section is reached.
   const savedSection = sections.find((s) => s.id === saved?.sectionId)
   return (
-    <form className="stack" noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
+    <form className="compose" noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
       {saved && (
         <Msg title={t('journal.saved', { section: savedSection ? nameOf(savedSection) : saved.label })}>
-          {saved.moved && <p>{savedSection ? t('journal.placeMoved', { section: nameOf(savedSection) }) : t('progress.updated', { section: saved.label })}</p>}
+          {saved.moved && <p className="plain">{savedSection ? t('journal.placeMoved', { section: nameOf(savedSection) }) : t('progress.updated', { section: saved.label })}</p>}
         </Msg>
       )}
       <FailureMsg failure={failure} title={t(failure?.error === 'invalid_section' ? 'journal.sectionsChanged' : 'journal.saveError')} />
-      <TextArea label={t('journal.textLabel')} placeholder={t('journal.textPlaceholder')} value={body} onValue={setBody} maxLength={10000}
+      <TextArea loud label={t('journal.textLabel')} placeholder={t('journal.textPlaceholder')} value={body} onValue={setBody} maxLength={10000}
         error={missing.body && !body.trim() && t('validation.textRequired')} />
-      <div className="row" style={{ alignItems: 'end' }}>
-        <div className="grow" style={{ minInlineSize: '8rem' }}>
-          <PlaceField label={t('journal.sectionLabel')} sections={sections} value={place} onValue={setPlace}
-            error={missing.place && !placeFrom(place) ? t('validation.sectionRequired') : null} />
-        </div>
+      <div className="at">
+        <PlaceField label={t('journal.sectionLabel')} sections={sections} value={place} onValue={setPlace}
+          error={missing.place && !placeFrom(place) ? t('validation.sectionRequired') : null} />
         <Button type="submit" pending={pending} pendingLabel={t('journal.saving')}>{t('journal.save')}</Button>
       </div>
-      {showAudience && <div><Who audience="you" /></div>}
+      {showAudience && <p><Who audience="you" /></p>}
     </form>
   )
 }

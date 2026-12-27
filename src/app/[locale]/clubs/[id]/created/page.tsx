@@ -14,8 +14,8 @@ export default async function ClubCreatedPage({ params }: PageProps<'/[locale]/c
   if (access?.membership !== 'host') redirect(`/${await getLocale()}/clubs/${id}`)
   const t = await getTranslations()
   return (
-    <div className="wrap page">
-      <Empty as="h1" art="club-empty" title={t('createClub.created', { club: access.club.name })} body={t('host.noMembersBody')}>
+    <div className="wrap pad">
+      <Empty as="h1" art="one" title={t('createClub.created', { club: access.club.name })} body={t('host.noMembersBody')}>
         <Link className="btn" href={`/clubs/${id}`}>{t('thread.seeClub')}</Link>
         <CopyClubLink clubId={id} />
       </Empty>

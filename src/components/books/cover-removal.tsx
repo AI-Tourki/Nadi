@@ -11,7 +11,7 @@ export function CoverRemoval({ contact }: { contact: string }) {
   const [open, setOpen] = useState(false)
   const [before, after] = t('removalBody', { contact }).split(contact)
   return (
-    <div className="row">
+    <div>
       <LinkButton onClick={() => setOpen(true)}>{t('removalLink')}</LinkButton>
       <Dialog open={open} onClose={() => setOpen(false)} title={t('removalTitle')}>
         <p>{before}<Address>{contact}</Address>{after}</p>
