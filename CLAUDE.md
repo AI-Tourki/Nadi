@@ -2,7 +2,7 @@
 
 Arabic and English reading journal with one-book clubs. Read `docs/BRIEF.md`, then `docs/ARCHITECTURE.md`, before changing anything.
 
-- All work happens on `feat/v1`. Never commit to `main`. `git push` is reserved for the owner.
+- Each change gets its own branch from an up-to-date `main`. Never commit to `main`. `git push` is reserved for the owner.
 - Commit only your own paths: `git commit -m "..." -- <paths>`. Never `git add -A`, stash, reset or switch branch: other
   sessions share this checkout.
 - Ownership during the build:
