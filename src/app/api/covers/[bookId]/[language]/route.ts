@@ -1,0 +1,52 @@
+import { createClient as createPlainClient } from '@supabase/supabase-js'
+import type { NextRequest } from 'next/server'
+import type { Database } from '@/lib/database.types'
+import { env } from '@/lib/env'
+import { AppError, check } from '@/lib/result'
+import { bookCoverSchema } from '@/lib/schemas'
+import { createClient } from '@/lib/supabase/server'
+import { findCoverCandidates } from '@/server/book-covers'
+import { fetchCover } from '@/server/open-library'
+
+type Slot = { bookId: string; language: 'ar' | 'en' }
+
+/**
+ * A book's cover, passed on from Open Library so readers' browsers never contact it. `?candidate=<number>` previews
+ * one that our search found for this book, for the reader who added it. No other number is ever fetched.
+ */
+export async function GET(request: NextRequest, { params }: RouteContext<'/api/covers/[bookId]/[language]'>) {
+  const slot = bookCoverSchema.safeParse(await params)
+  const query = request.nextUrl.searchParams
+  const candidate = query.get('candidate')
+  // Any other query would let one image be fetched again and again past the cache.
+  if (!slot.success || query.size > (candidate === null ? 0 : 1)) return reply(null, 'public, max-age=60, s-maxage=60')
+  try {
+    if (candidate !== null) {
+      const image = await isCandidate(slot.data, candidate) ? await fetchCover(Number(candidate)) : null
+      return reply(image, image ? 'private, max-age=3600' : 'private, no-store')
+    }
+    const coverId = await liveCover(slot.data)
+    const image = coverId && await fetchCover(coverId)
+    return reply(image || null, image ? 'public, max-age=86400, s-maxage=86400' : 'public, max-age=60, s-maxage=60')
+  } catch (error) {
+    if (!(error instanceof AppError)) console.error('Cover not served', error)
+    return reply(null, 'private, no-store')
+  }
+}
+
+/** Asked as a guest, so a shared cache never holds an answer that depended on a session or carries its cookies. */
+async function liveCover({ bookId, language }: Slot) {
+  const db = createPlainClient<Database>(env.supabaseUrl, env.supabaseKey, { auth: { persistSession: false, autoRefreshToken: false } })
+  return check(await db.from('book_covers').select('cover_id').eq('book_id', bookId).eq('language', language).maybeSingle())?.cover_id
+}
+
+async function isCandidate(slot: Slot, candidate: string) {
+  return (await findCoverCandidates(await createClient(), slot)).some((c) => String(c.coverId) === candidate)
+}
+
+function reply(image: Awaited<ReturnType<typeof fetchCover>>, cacheControl: string) {
+  return new Response(image?.bytes ?? null, {
+    status: image ? 200 : 404,
+    headers: { 'Cache-Control': cacheControl, 'X-Content-Type-Options': 'nosniff', ...(image && { 'Content-Type': image.type }) },
+  })
+}
