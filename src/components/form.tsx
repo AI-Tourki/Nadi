@@ -166,8 +166,8 @@ export function MoreMenu({ children }: { children: ReactNode }) {
   }, [])
   return (
     <details ref={ref} className="menu"
-      // Safari does not focus a clicked button and reports null here; closing then would swallow the click.
-      onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close() }}
+      // Safari does not focus a clicked button. It reports null here, or focuses what surrounds the menu; closing then would swallow the click.
+      onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && !e.relatedTarget.contains(e.currentTarget)) close() }}
       onKeyDown={(e) => { if (e.key === 'Escape') { close(); ref.current?.querySelector('summary')?.focus() } }}>
       <summary aria-label={t('moreActions')}><Icon name="dots" /></summary>
       <div onClick={close}>{children}</div>

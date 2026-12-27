@@ -28,3 +28,21 @@ test('a discussion keeps the date the server wrote, and words in the other langu
     expect(side, path).toBe(lang === 'ar' ? 'left' : 'right')
   }
 })
+
+test('the menu on a thought does what it offers', async ({ page, t, lang }) => {
+  const reader = await newUser('Safari Reader')
+  const shelf = await readingAt(reader, ANIMAL_FARM, 2)
+  await saveThought(reader.db, { clientId: randomUUID(), shelfEntryId: shelf.id, body: 'First words', place: { sectionId: await bookSection(ANIMAL_FARM, 2) } })
+  await signIn(page, t, lang, reader, `/${lang}/books/${ANIMAL_FARM}`)
+  const more = page.getByLabel(t('common.moreActions'))
+  await more.click()
+  await page.getByRole('button', { name: t('common.edit'), exact: true }).click()
+  await page.getByLabel(t('journal.editTitle')).fill('Second words')
+  await page.getByRole('button', { name: t('common.save'), exact: true }).click()
+  await expect(page.getByRole('listitem').getByText('Second words')).toBeVisible()
+  // Still closes when the reader goes elsewhere.
+  await more.click()
+  await expect(page.getByRole('link', { name: t('journal.share') })).toBeVisible()
+  await page.getByLabel(t('journal.textLabel')).click()
+  await expect(page.getByRole('link', { name: t('journal.share') })).toBeHidden()
+})
