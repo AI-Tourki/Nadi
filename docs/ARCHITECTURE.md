@@ -92,6 +92,25 @@ Shown in plain words before a typed confirmation:
 - Clubs they host with nobody else in them are deleted. Others are archived: readable by members, closed to new posts and joins.
 - Steps run so an interrupted deletion can be retried safely; the auth user goes last.
 
+## Book covers
+
+The owner decided on 2026-12-27 to show real covers without asking publishers first, and accepts that a rights holder may
+ask for one to be removed. Never describe a cover as licensed. The generated covers stay as the fallback for every book.
+
+Covers for books that readers add come from Open Library:
+
+- **Our server looks them up.** Readers' browsers never contact Open Library or archive.org, so no outside site learns who is
+  looking at which book. We send the title and author only, and only when a reader asks for a cover.
+- **A person confirms the match.** Searches return portraits and other-language editions, so nothing is attached automatically.
+  Only the reader who added the book may choose, once per language.
+- **We store the Open Library cover number, not the image.** Open Library asks sites to link to its images and says nothing about
+  keeping copies, so the image passes through our server with a one-day cache.
+- **Served by book, not by cover number:** `/api/covers/[bookId]/[language]`. A route taking any number would be an open proxy.
+- **Removal sticks.** Marking a cover removed hides it within a day and stops it being chosen again for that book.
+- **Good manners.** Use cover numbers, which are not rate limited, never ISBN image links. Send a User-Agent naming NADI, cache
+  search answers, stay under one search a second, and link back to Open Library on the book page.
+- **Limit.** Open Library is not meant for high-traffic commercial services. Review this if NADI grows or starts charging.
+
 ## Not in v1
 
 Host transfer, closing a club without deleting the host's account, direct messages, recommendations, payments, author dashboards, email notifications, resource libraries, AI features.
