@@ -122,6 +122,13 @@ Omit the line when a book has no ordered sections.
 ## Surface notes
 
 - **Spoilers.** Gated text is absent, not blurred. In the prototypes each state is a separate `<template>`. Say which section is hidden; never say how many discussions or give a title. "Reveal it this once" does not change the reader's saved place; "I've reached" does.
+- **Finding a cover** (`book-cover`). Only the reader who added the book sees "Find a cover". The sentence about Open Library sits under the button, before anything is sent,
+  and it must stay true: the server does the search, sending only title and author, and candidate pictures come through NADI, never straight from Open Library to the browser.
+  - Choosing is one press per candidate. The button's accessible description is that candidate's title, year and language, since every button reads the same.
+  - Nothing found is a normal end, not an error: no red, no retry, one button back to the book. "Too many" has no retry either, because it would fail again.
+  - A candidate whose picture fails cannot be chosen, so nobody saves a cover unseen. Reserve its 2:3 frame while it loads.
+  - Every page with an Open Library cover links to that edition there, and offers "Ask to remove this cover" to everyone, signed in or not.
+  - **Open question:** the removal address. `cover.removalBody` takes `{contact}`, and the prototype prints `[RIGHTS_CONTACT]`. Do not ship until the owner has chosen one.
 - **Host reports.** Hosts read too. If the reported post is beyond the host's own place, ask before showing it (`host.beyondPlace`).
 - **Club page.** Order on phones: club, join, place, discussions, later sections, rules. The participation sentence always sits under the join button.
 - **Sharing.** Original on wheat, copy on sage, side by side. A thread needs a title, so offer the thought's first words, editable. The publish button names the club.
