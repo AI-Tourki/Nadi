@@ -1,4 +1,5 @@
 import 'server-only'
+import sharp from 'sharp'
 import { AVATAR_MAX_BYTES, imageType } from '@/lib/image-type'
 import { AppError, check, unwrap } from '@/lib/result'
 import type { Db } from '@/lib/supabase/server'
@@ -8,11 +9,23 @@ const avatarPath = (userId: string) => `${userId}/avatar`
 export async function uploadAvatar(db: Db, userId: string, file: Blob) {
   if (file.size > AVATAR_MAX_BYTES) throw new AppError('photo_too_large')
   const bytes = new Uint8Array(await file.arrayBuffer())
-  const contentType = imageType(bytes)
-  if (!contentType) throw new AppError('photo_wrong_type')
-  const { error } = await db.storage.from('avatars').upload(avatarPath(userId), bytes, { contentType, upsert: true })
+  if (!imageType(bytes)) throw new AppError('photo_wrong_type')
+  const { error } = await db.storage.from('avatars').upload(avatarPath(userId), await cleanCopy(bytes), { contentType: 'image/webp', upsert: true })
   if (error) throw storageError(error)
   await setAvatarVersion(db, userId, new Date().toISOString())
+}
+
+/**
+ * Photos are public, and a phone writes the place and time into them. A fresh copy has none of that. It is turned upright first,
+ * because the note saying which way is up goes too, and is large enough for the biggest place NADI shows it.
+ */
+async function cleanCopy(bytes: Uint8Array) {
+  try {
+    return await sharp(bytes, { limitInputPixels: 50_000_000 }).autoOrient()
+      .resize(512, 512, { fit: 'inside', withoutEnlargement: true }).webp().toBuffer()
+  } catch {
+    throw new AppError('photo_wrong_type')
+  }
 }
 
 export async function removeAvatar(db: Db, userId: string) {

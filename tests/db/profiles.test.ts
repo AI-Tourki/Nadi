@@ -1,10 +1,12 @@
+import sharp from 'sharp'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { env } from '@/lib/env'
 import { removeAvatar, uploadAvatar } from '@/server/account'
 import { getPublicProfile } from '@/server/people'
 import { ANIMAL_FARM, connect, join, manage, newClub, newUser, readingAt, type TestUser } from './helpers'
 
-const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])
+const picture = (width: number, height: number) => sharp({ create: { width, height, channels: 3, background: '#1a1af0' } })
+const png = await picture(20, 20).png().toBuffer()
 const publicUrl = (id: string) => `${env.supabaseUrl}/storage/v1/object/public/avatars/${id}/avatar?t=${Math.random()}`
 
 describe('profiles', () => {
@@ -66,7 +68,7 @@ describe('profiles', () => {
     await uploadAvatar(person.db, person.id, new Blob([png]))
     const first = (await seen()).avatarUrl
     expect(first).toContain(person.id)
-    expect((await fetch(publicUrl(person.id))).headers.get('content-type')).toBe('image/png')
+    expect((await fetch(publicUrl(person.id))).headers.get('content-type')).toBe('image/webp')
     await uploadAvatar(person.db, person.id, new Blob([png]))
     expect((await seen()).avatarUrl).not.toBe(first)
     await removeAvatar(person.db, person.id)
@@ -74,8 +76,21 @@ describe('profiles', () => {
     expect((await fetch(publicUrl(person.id))).ok).toBe(false)
   })
 
+  it('should publish a photo upright, without the place it was taken or anything else hidden in it', async () => {
+    // As a phone stores it: lying on its side, with a note to turn it and the coordinates.
+    const taken = await picture(1200, 800).withExif({ IFD0: { Model: 'Phone' }, IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '29/1 22/1 0/1' } })
+      .withMetadata({ orientation: 6 }).jpeg().toBuffer()
+    expect((await sharp(taken).metadata()).exif?.toString('latin1')).toContain('Phone')
+    await uploadAvatar(person.db, person.id, new Blob([new Uint8Array(taken)]))
+    const published = Buffer.from(await (await fetch(publicUrl(person.id))).arrayBuffer())
+    const { exif, xmp, iptc, orientation, width, height } = await sharp(published).metadata()
+    expect({ exif, xmp, iptc, orientation }).toEqual({})
+    expect([width, height]).toEqual([341, 512])
+  })
+
   it('should refuse files that are not photos or are too large, also straight at storage', async () => {
     await expect(uploadAvatar(person.db, person.id, new Blob(['<svg/>'], { type: 'image/png' }))).rejects.toThrow('photo_wrong_type')
+    await expect(uploadAvatar(person.db, person.id, new Blob([png.subarray(0, 12)]))).rejects.toThrow('photo_wrong_type')
     const large = new Uint8Array(2 * 1024 * 1024 + 1)
     await expect(uploadAvatar(person.db, person.id, new Blob([large]))).rejects.toThrow('photo_too_large')
     const bucket = person.db.storage.from('avatars')

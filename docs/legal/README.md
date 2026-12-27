@@ -17,7 +17,7 @@ Written on 2026-12-27 from what the code does, for a hosted NADI on Supabase Pro
 
 ## To do before publishing
 
-- [ ] **Remove hidden details from photos.** Uploads are stored as they arrive, so a public photo can carry the place it was taken. Then rewrite "Photos".
+- [x] **Hidden details in photos.** NADI now saves a clean copy, so a public photo no longer carries the place it was taken.
 - [ ] **Sign-in log.** Supabase's `auth.audit_log_entries` keeps the email address of people who deleted their account (seen locally). Turn off
       its database copy on the hosted project, or clear it on a schedule, then fill in the period.
 - [ ] Build the two pages, link them in the footer and beside "Create account", and ask for the minimum age there.

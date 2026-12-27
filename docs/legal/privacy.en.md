@@ -52,7 +52,7 @@ When you share a thought, NADI publishes a separate copy. Later changes to your 
 
 ## Photos
 
-A profile photo is public. Photos taken on a phone can carry hidden details, including where they were taken, and NADI does not remove these yet. Use a photo without location details.
+A profile photo is public. Photos taken on a phone can carry hidden details, including where they were taken. NADI removes them before saving your photo, and keeps only that cleaned, smaller copy.
 
 ## Companies that help run NADI
 
