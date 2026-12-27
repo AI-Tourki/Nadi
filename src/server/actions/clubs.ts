@@ -65,9 +65,8 @@ export async function manageMember(input: z.input<typeof manageMemberSchema>): P
 
 /** "Where are you in the book?" Saved privately for readers, in a cookie for guests. */
 export async function setPlaceInClub(input: z.input<typeof clubPlaceSchema>): Promise<Result<void>> {
-  if (await currentUserId()) {
-    return runAsUser(clubPlaceSchema, input, (db, place, userId) => setClubPlace(db, userId, place))
-  }
+  const saved = await runAsUser(clubPlaceSchema, input, (db, place, userId) => setClubPlace(db, userId, place))
+  if (saved.ok || saved.error !== 'not_signed_in') return saved
   return runAsAnyone(clubPlaceSchema, input, async ({ clubId, sectionId }) => {
     const others = Object.entries(await readGuestPlaces()).filter(([club]) => club !== clubId)
     // The latest 30 clubs keep the cookie well under the 4 KB limit.

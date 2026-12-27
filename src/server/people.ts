@@ -19,8 +19,8 @@ export function toPerson(row: PersonRow): Person {
   }
 }
 
-/** Null when the account was deleted but its token has not expired yet: treat that person as a guest. */
-export const findOwnProfile = cache(async (db: Db, userId: string) => {
+/** Null when the account was deleted. To ask who is signed in, use `currentProfile`. */
+export async function findOwnProfile(db: Db, userId: string) {
   const row = check(await db.from('profiles')
     .select(`${PERSON}, bio, preferred_languages, show_shelves, show_progress, show_clubs`)
     .eq('id', userId).maybeSingle())
@@ -33,7 +33,7 @@ export const findOwnProfile = cache(async (db: Db, userId: string) => {
     showProgress: row.show_progress,
     showClubs: row.show_clubs,
   }
-})
+}
 
 export type OwnProfile = NonNullable<Awaited<ReturnType<typeof findOwnProfile>>>
 

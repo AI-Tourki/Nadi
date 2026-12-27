@@ -6,13 +6,12 @@ import { attempt } from '@/lib/attempt'
 import { createClient, currentUserId } from '@/lib/supabase/server'
 import { searchBooks } from '@/server/books'
 import { searchClubs } from '@/server/clubs'
-import { findOwnProfile } from '@/server/people'
 import { getHome } from '@/server/shelf'
 
 export default async function HomePage() {
   const db = await createClient()
   const userId = await currentUserId()
-  if (!userId || !(await findOwnProfile(db, userId))) {
+  if (!userId) {
     const [books, clubs] = await Promise.all([attempt(searchBooks(db, '')), attempt(searchClubs(db, {}))])
     return <GuestHome books={books?.data.slice(0, 6) ?? []} clubs={clubs?.data.slice(0, 4) ?? []} />
   }

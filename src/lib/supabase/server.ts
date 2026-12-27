@@ -5,6 +5,7 @@ import { cookies } from 'next/headers'
 import { cache } from 'react'
 import type { Database } from '@/lib/database.types'
 import { env } from '@/lib/env'
+import { findOwnProfile } from '@/server/people'
 
 export type Db = SupabaseClient<Database>
 
@@ -25,8 +26,16 @@ export const createClient = cache(async (): Promise<Db> => {
   })
 })
 
-/** The verified user id, or null. getClaims checks the token's signature; getSession would not. */
-export const currentUserId = cache(async (): Promise<string | null> => {
-  const { data } = await (await createClient()).auth.getClaims()
-  return data?.claims.sub ?? null
+/**
+ * The signed-in reader, or null for a guest. Signed in means a verified token and an account that still exists: a
+ * deleted account's token lives on until it expires. Throws when the lookup fails, so a hiccup signs nobody out.
+ */
+export const currentProfile = cache(async () => {
+  const db = await createClient()
+  const { data } = await db.auth.getClaims() // Checks the token's signature; getSession would not.
+  return data ? findOwnProfile(db, data.claims.sub) : null
 })
+
+export async function currentUserId(): Promise<string | null> {
+  return (await currentProfile())?.id ?? null
+}
