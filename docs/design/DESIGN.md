@@ -147,6 +147,8 @@ Omit the line when a book has no ordered sections.
     next, and the button and message say so. A cover taken down for its rights holder is never offered again (`cover.removed`).
 - **Host reports.** Hosts read too. If the reported post is beyond the host's own place, ask before showing it (`host.beyondPlace`).
 - **Club page.** Order on phones: club, join, place, discussions, later sections, rules. The participation sentence always sits under the join button.
+- **Creating a club.** The book may be chosen first or last. Searching, choosing and changing it keep everything typed; only the sections follow the new book.
+  Nothing is saved in the browser, since rules and descriptions should not stay on a shared computer.
 - **Sharing.** Original on wheat, copy on sage, side by side. A thread needs a title, so offer the thought's first words, editable. The publish button names the club.
 - **Finished book.** Both texts get the same size and space. The original has no edit control here. The elapsed time appears only once both exist. With no earlier thought, the page asks an open question and never invents one.
 - **Profile.** Hidden things are not announced to visitors. Only the owner sees "Your shelf is hidden from others".

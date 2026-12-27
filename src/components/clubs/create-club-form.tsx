@@ -21,7 +21,7 @@ export function CreateClubForm({ book, sections, defaultLanguage, search, found 
   const describe = useParticipation()
   const nameOf = useSectionName()
   const { submit, pending, failure } = useSubmit()
-  const [clientId] = useClientId()
+  const [clientId, renewClientId] = useClientId()
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [language, setLanguage] = useState<string>(defaultLanguage)
@@ -29,10 +29,22 @@ export function CreateClubForm({ book, sections, defaultLanguage, search, found 
   const [policies, setPolicies] = useState<PolicyDraft>({ joinPolicy: 'approval', startPolicy: 'members', replyPolicy: 'members' })
   // A book without a reading order leaves only one way to protect readers: the host's own stops.
   const [own, setOwn] = useState(sections.length === 0)
-  const [stops, setStops] = useState<Stop[]>(() => (sections.length
+  const stopsOfBook = (): Stop[] => (sections.length
     ? sections.map((s) => ({ key: s.id, label: nameOf(s), from: s }))
-    : [{ key: 'first', label: t('section.opening'), from: null }, { key: 'last', label: t('section.end'), from: null }]))
+    : [{ key: 'first', label: t('section.opening'), from: null }, { key: 'last', label: t('section.end'), from: null }])
+  const [stops, setStops] = useState(stopsOfBook)
   const [revealing, setRevealing] = useState(false)
+  // Everything typed stays when the book changes, except what describes the book itself. Without a book, while the host is
+  // looking for one, the last book's stops wait in case they come back to it.
+  const chosen = book && [book.id, ...sections.map((s) => s.id)].join()
+  const [stopsFor, setStopsFor] = useState(chosen)
+  if (chosen && chosen !== stopsFor) {
+    setStopsFor(chosen)
+    setOwn(sections.length === 0)
+    setStops(stopsOfBook())
+    setRevealing(false)
+    renewClientId() // A club for another book is another club, even if the answer to the first attempt was lost.
+  }
   const [checked, setChecked] = useState(false)
 
   const named = stops.filter((s) => s.label.trim())
