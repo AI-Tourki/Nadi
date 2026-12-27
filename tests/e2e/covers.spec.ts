@@ -13,7 +13,8 @@ async function addBook(user: TestUser, word: 'Pictured' | 'Unknown' | 'Unanswere
   }))
   return { id, title }
 }
-const chosenCover = (page: Page, book: string) => page.locator(`img[src^="/api/covers/${book}/"]`)
+/** The first: on the book page that is its own cover, and the club cards beside it show the book again. */
+const chosenCover = (page: Page, book: string) => page.locator(`img[src^="/api/covers/${book}/"]`).first()
 
 test.beforeEach(async ({ context }) => {
   context.on('request', (request) => {
@@ -35,7 +36,7 @@ test('a reader finds a cover for a book they added, and everyone sees it', async
   await expect(page.getByRole('heading', { level: 1, name: t('cover.heading', { title }) })).toBeVisible()
   await expect(page.getByText(t('cover.found', { count: 3 }))).toBeVisible()
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1) // the book page is out of the way
-  const rows = page.locator('.cover-row')
+  const rows = page.locator('.candidates > li')
   await expect(rows.nth(1)).toContainText(t('cover.yearUnknown'))
   await expect(rows.nth(1)).toContainText(t('cover.editionUnknown'))
 
@@ -60,14 +61,14 @@ test('a reader finds a cover for a book they added, and everyone sees it', async
   await expect(page.getByRole('button', { name: t('cover.change') })).toBeVisible()
   await expect(page.getByLabel(t('journal.textLabel'))).toHaveValue('half a thought')
   await expect(page.getByRole('link', { name: t('cover.source') })).toHaveAttribute('href', /^https:\/\/openlibrary\.org\/books\/OL\d+1M$/)
-  await expect(chosenCover(page, id).first()).toBeVisible()
+  await expect(chosenCover(page, id)).toBeVisible()
   // Searching twice, three previews and choosing: one question to Open Library.
   expect(asOwner(`select count(*) as searches from private.rate_events where action = 'cover_search' and user_id = '${reader.id}'`).toString()).toContain('"searches": 1')
 
   await reader.db.from('profiles').update({ show_shelves: true }).eq('id', reader.id)
   const seen = async (p: Page, path: string) => {
     await p.goto(`/${lang}${path}`)
-    const cover = chosenCover(p, id).first()
+    const cover = chosenCover(p, id)
     await cover.scrollIntoViewIfNeeded()
     await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth), { message: path }).toBeGreaterThan(0)
     return cover
@@ -132,9 +133,9 @@ test('a wrong cover can be changed or taken back, but a takedown cannot be undon
   const reader = await newUser('Wrong Tap')
   const { id } = await addBook(reader, 'Pictured')
   const change = page.getByRole('button', { name: t('cover.change') })
-  const use = page.locator('.cover-row').getByRole('button', { name: t('cover.use') })
+  const use = page.locator('.candidates > li').getByRole('button', { name: t('cover.use') })
   const restore = page.getByRole('button', { name: t('cover.restore') })
-  const drawn = page.locator('.book-head .w-s > .cover:not(.real)')
+  const drawn = page.locator('.book-head .w > .cover:not(.real)')
   await signIn(page, t, lang, reader, `/${lang}/books/${id}`)
   await page.getByRole('button', { name: t('cover.find') }).click()
   await expect(page.getByRole('button', { name: t('cover.keep') })).toBeVisible()
@@ -209,7 +210,7 @@ test('a slow or failed cover never holds up the page or moves it', async ({ page
   await page.goto(`/${lang}/books/${id}`, { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible()
   await expect(page.getByRole('link', { name: t('book.guestAction') })).toBeVisible()
-  const frame = page.locator('.book-head .w-s > .cover')
+  const frame = page.locator('.book-head .w > .cover')
   const waiting = await frame.boundingBox()
   fail()
   await expect(frame.locator('span').first()).toContainText(title) // the label of the drawn cover

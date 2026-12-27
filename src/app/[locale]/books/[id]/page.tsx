@@ -9,7 +9,7 @@ import { Composer } from '@/components/journal/composer'
 import { JournalEntries } from '@/components/journal/entries'
 import { LoadError } from '@/components/load-error'
 import { SignInLink } from '@/components/nav'
-import { ClubRow, Cover, Empty, Name, Who } from '@/components/ui'
+import { ClubCard, Cover, Empty, Name, Who } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
 import { attempt } from '@/lib/attempt'
 import { hasKeptCover, realCover } from '@/lib/covers'
@@ -43,37 +43,38 @@ export default async function BookPage({ params }: PageProps<'/[locale]/books/[i
   const open = userId ? await sectionsOpen(db, id) : null
   const chosen = { here: book.covers.some((c) => c.language === locale), other: book.covers.some((c) => c.language !== locale) }
   const total = sections.filter((s) => s.position > 0).length
+  const removal = cover && env.rightsContact && <CoverRemoval contact={env.rightsContact} />
 
   return (
-    <div className="wrap page stack g2">
+    <div className="wrap pad">
       <CoverFinder bookId={id} title={title} chosen={chosen}>
         <header className="book-head">
-          <span className="w-s"><Cover book={book} described /></span>
-          <div className="stack g05">
-            <h1 lang={langOf(title)}>{title}</h1>
-            {otherTitle && <p className="read soft"><Name>{otherTitle}</Name></p>}
+          <span className="w"><Cover book={book} described /></span>
+          <div className="stack">
+            <h1><bdi lang={langOf(title)}>{title}</bdi></h1>
+            {otherTitle && <p className="lead"><Name>{otherTitle}</Name></p>}
             {author && <p>{t('common.by', { author })}</p>}
-            <p className="note soft">{total ? t('book.sectionCount', { count: total }) : t('book.sectionsUnset')}</p>
-            {cover?.credit && <p className="note soft">{t('common.coverCredit', { credit: cover.credit })}</p>}
-            {cover?.openLibrary && <p className="note"><a className="underline" href={cover.openLibrary}>{t('cover.source')}</a></p>}
-          </div>
-          <div className="status stack g05">
+            <p className="facts">
+              <span>{total ? t('book.sectionCount', { count: total }) : t('book.sectionsUnset')}</span>
+              {cover?.credit && <span>{t('common.coverCredit', { credit: cover.credit })}</span>}
+              {cover?.openLibrary && <span><a href={cover.openLibrary}>{t('cover.source')}</a></span>}
+            </p>
             {userId && (shelf
               ? <ShelfStatusControl key={shelf.status} shelfEntryId={shelf.id} bookId={id} title={title} status={shelf.status as ShelfStatus} thoughtCount={journal.length} />
               : <AddToShelf bookId={id} />)}
-            {open !== null && (
-              <div className="stack">
-                <SectionsEditor bookId={id} any={total > 0} open={open} />
-                {!hasKeptCover(book) && <FindCover change={chosen.here} />}
-              </div>
-            )}
-            {cover && env.rightsContact && <CoverRemoval contact={env.rightsContact} />}
           </div>
+          {(open !== null || removal) && (
+            <div className="keeper">
+              {open !== null && <SectionsEditor bookId={id} any={total > 0} open={open} />}
+              {open !== null && !hasKeptCover(book) && <FindCover change={chosen.here} />}
+              {removal}
+            </div>
+          )}
         </header>
-        <div className="cols a" style={{ alignItems: 'start' }}>
+        <div className="cols even">
           {shelf ? <Journal bookId={id} sections={sections} shelf={shelf} journal={journal} /> : (
-            <section className="stack">
-              <Empty art="journal-empty" title={t('book.guestTitle')} body={t('book.guestBody')}>
+            <section>
+              <Empty art="pencil" title={t('book.guestTitle')} body={t('book.guestBody')}>
                 {!userId && <SignInLink className="btn">{t('book.guestAction')}</SignInLink>}
               </Empty>
             </section>
@@ -90,21 +91,21 @@ async function Journal({ bookId, sections, shelf, journal }: { bookId: string; s
   const finished = shelf.status === 'finished'
   const reflected = journal.some((e) => e.kind === 'reflection')
   return (
-    <section className="panel private stack" style={{ '--gap': '1.25rem' } as React.CSSProperties}>
-      <div className="row between"><h2>{t('journal.title')}</h2><Who audience="you" /></div>
+    <section className="mine journal">
+      <div className="tag-row"><h2>{t('journal.title')}</h2><Who audience="you" /></div>
       {finished ? (
-        <>
+        <div className="blank">
           {!reflected && journal.length > 0 && <p>{t('book.reflectionReady')}</p>}
           <Link className="btn" href={`/books/${bookId}/reflection`}>
             {t(reflected ? 'book.openReflection' : journal.length ? 'reader.finishedAction' : 'reflection.firstLabel')}
           </Link>
-        </>
+        </div>
       ) : (
         <>
           <ReadingPlace shelfEntryId={shelf.id} bookId={bookId} sections={sections} sectionId={shelf.current_section_id} label={shelf.current_label} />
           {!sections.some((s) => s.position > 0) && <p>{t('book.noSections')}</p>}
-          {!journal.length && <div className="stack g05"><h3>{t('journal.emptyTitle')}</h3><p>{t('journal.emptyBody')}</p></div>}
           <Composer shelfEntryId={shelf.id} sections={sections} sectionId={shelf.current_section_id} label={shelf.current_label} />
+          {!journal.length && <div className="blank"><h3>{t('journal.emptyTitle')}</h3><p>{t('journal.emptyBody')}</p></div>}
         </>
       )}
       <JournalEntries entries={journal} bookId={bookId} />
@@ -118,12 +119,12 @@ async function BookClubs({ bookId }: { bookId: string }) {
   const clubs = await attempt(searchClubs(db, { bookId }))
   const create = { pathname: '/clubs/new', query: { book: bookId } }
   return (
-    <section className="panel shared stack">
-      <div className="row between"><h2>{t('book.clubsTitle')}</h2><Who audience="public" /></div>
+    <section className="ours">
+      <div className="tag-row"><h2>{t('book.clubsTitle')}</h2><Who audience="public" /></div>
       {!clubs ? <LoadError title={t('discover.errorTitle')} /> : clubs.data.length ? (
         <>
           <p>{t('book.clubsNote')}</p>
-          <ul className="rows">{clubs.data.map((club) => <ClubRow key={club.id} club={club} withBook={false} />)}</ul>
+          <ul className="clubs">{clubs.data.map((club) => <ClubCard key={club.id} club={club} withBook={false} />)}</ul>
           <Link className="link" href={create}>{t('nav.createClub')}</Link>
         </>
       ) : (

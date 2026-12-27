@@ -8,7 +8,7 @@ import { useLocale } from 'next-intl'
 import { deleteEntry, editThought } from '@/server/actions/journal'
 import type { listJournal } from '@/server/journal'
 import { Button, Dialog, FailureMsg, LinkButton, MoreMenu, TextArea } from '../form'
-import { Msg, Prose } from '../ui'
+import { Hand, Here, Msg } from '../ui'
 import { useSubmit } from '../use-submit'
 
 type Entry = Awaited<ReturnType<typeof listJournal>>[number]
@@ -20,7 +20,7 @@ export function JournalEntries({ entries, bookId }: { entries: Entry[]; bookId: 
     <>
       {deleted && <Msg title={t('deleted')} />}
       {entries.length > 0 && (
-        <ul className="rows">
+        <ul className="entries">
           {entries.map((entry) => <EntryRow key={entry.id} entry={entry} bookId={bookId} onDeleted={() => setDeleted(true)} />)}
         </ul>
       )}
@@ -38,9 +38,9 @@ function EntryRow({ entry, bookId, onDeleted }: { entry: Entry; bookId: string; 
 
   if (mode === 'edit') return <li><EditEntry entry={entry} onDone={() => setMode('read')} /></li>
   return (
-    <li className="entry" id={`entry-${entry.id}`}>
-      <div className="row between" style={{ flexWrap: 'nowrap' }}>
-        <span className="at"><bdi>{at}</bdi></span>
+    <li id={`entry-${entry.id}`}>
+      <div className="tag-row">
+        <Here>{at}</Here>
         <MoreMenu>
           {isReflection
             ? <Link className="link" href={`/books/${bookId}/reflection`}>{t('common.edit')}</Link>
@@ -49,7 +49,7 @@ function EntryRow({ entry, bookId, onDeleted }: { entry: Entry; bookId: string; 
           <LinkButton look="bad" onClick={() => setMode('delete')}>{t('common.delete')}</LinkButton>
         </MoreMenu>
       </div>
-      <Prose>{entry.body}</Prose>
+      <Hand>{entry.body}</Hand>
       {entry.copies.map((copy) => (
         <p key={copy.thread_id} className="note">
           {t('journal.shared', { club: copy.thread.club.name })}.{' '}
@@ -76,7 +76,7 @@ function EditEntry({ entry, onDone }: { entry: Entry; onDone: () => void }) {
     if (body.trim()) submit(() => editThought({ entryId: entry.id, body }), onDone)
   }
   return (
-    <form className="stack" noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
+    <form className="compose" noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
       <FailureMsg failure={failure} title={t('journal.saveError')} />
       <TextArea label={t('journal.editTitle')} rows={4} value={body} onValue={setBody} maxLength={10000} autoFocus
         error={missing && !body.trim() && t('validation.textRequired')} />

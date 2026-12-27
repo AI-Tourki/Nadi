@@ -35,22 +35,22 @@ export function SectionsEditor({ bookId, any, open }: { bookId: string; any: boo
     )
   }
   return (
-    <div className="stack g05">
-      {saved && <Arrived><Msg title={t('saved')} /></Arrived>}
+    <>
+      {saved && <Arrived className="wide"><Msg title={t('saved')} /></Arrived>}
       {/* If they became fixed meanwhile, the refreshed page says so below. */}
       {load.failure?.error !== 'sections_in_use' && <FailureMsg failure={load.failure} title={t('loadFailed')} />}
       {!any ? (
-        <>
-          <div className="row"><Button ref={opener} look="sec" aria-describedby="chapters-note" onClick={start}>{t('add')}</Button></div>
-          <p className="note soft measure" id="chapters-note">{t('addNote')}</p>
-        </>
+        <div>
+          <Button ref={opener} look="sec small" aria-describedby="chapters-note" onClick={start}>{t('add')}</Button>
+          <p className="note" id="chapters-note">{t('addNote')}</p>
+        </div>
       ) : open ? (
-        <>
-          <div className="row"><LinkButton ref={opener} aria-disabled={load.pending} aria-describedby="chapters-note" onClick={start}>{t('edit')}</LinkButton></div>
-          <p className="note soft measure" id="chapters-note">{t('editNote')}</p>
-        </>
-      ) : <p className="note soft measure">{t('fixed')}</p>}
-    </div>
+        <div>
+          <LinkButton ref={opener} aria-disabled={load.pending} aria-describedby="chapters-note" onClick={start}>{t('edit')}</LinkButton>
+          <p className="note" id="chapters-note">{t('editNote')}</p>
+        </div>
+      ) : <p className="note">{t('fixed')}</p>}
+    </>
   )
 }
 
@@ -64,7 +64,7 @@ function SectionsForm({ bookId, saved, onSaved, onCancel }: { bookId: string; sa
     if (!draft.error) submit(() => setBookSections({ bookId, sections: draft.sections() }), onSaved)
   }
   return (
-    <form className="panel sheet stack" noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
+    <form className="card" noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
       <Arrived><h2>{t(saved.length ? 'chapters.edit' : 'chapters.add')}</h2></Arrived>
       <p>{t('chapters.everyone')}</p>
       <FailureMsg failure={failure} title={t(failure?.error === 'sections_in_use' ? 'chapters.fixed' : 'chapters.error')} />
