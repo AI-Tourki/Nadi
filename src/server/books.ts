@@ -1,4 +1,5 @@
 import 'server-only'
+import { cache } from 'react'
 import { check, unwrap } from '@/lib/result'
 import { sectionView } from '@/lib/spoilers'
 import type { Db } from '@/lib/supabase/server'
@@ -13,6 +14,10 @@ export async function searchBooks(db: Db, query: string, offset = 0) {
 export async function similarBooks(db: Db, titles: { titleAr: string; titleEn: string }) {
   return unwrap(await db.rpc('similar_books', { p_title_ar: titles.titleAr, p_title_en: titles.titleEn }))
 }
+
+/** Title and author only. Safe for page metadata. */
+export const getBookFacts = cache(async (db: Db, bookId: string) =>
+  check(await db.from('books').select(BOOK_CARD).eq('id', bookId).maybeSingle()))
 
 /** A book page: public facts, plus the caller's own shelf entry and journal. Null when there is no such book. */
 export async function getBook(db: Db, bookId: string, userId: string | null) {

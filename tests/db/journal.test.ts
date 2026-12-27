@@ -2,8 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { getBook, searchBooks } from '@/server/books'
 import { deleteEntry, getReflection, listJournal, saveReflection, saveThought, updateThought } from '@/server/journal'
-import { addToShelf, getHome, removeFromShelf, setPlace, setStatus } from '@/server/shelf'
-import { ANIMAL_FARM, bookSection, connect, join, newClub, newUser, PRAYER_OF_ANXIETY, readingAt, signIn, type TestUser } from './helpers'
+import { getClubPage } from '@/server/clubs'
+import { setClubPlace } from '@/server/places'
+import { addToShelf, getHome, getPlace, removeFromShelf, setPlace, setStatus } from '@/server/shelf'
+import { ANIMAL_FARM, bookSection, clubSection, connect, join, newClub, newThread, newUser, PRAYER_OF_ANXIETY, readingAt, signIn, type TestUser } from './helpers'
 
 const EARLY = 'I trust the pigs so far. I wonder if I’ll change my mind.'
 
@@ -38,7 +40,7 @@ describe('the private journal', () => {
       expect((await person.db.from('journal_entries').select('*')).data).toEqual([])
       expect((await person.db.from('journal_entries').select('*').eq('id', noteId)).data).toEqual([])
       expect((await person.db.from('shelf_entries').select('*').eq('id', shelfId)).data).toEqual([])
-      expect(await getReflection(person.db, shelfId)).toBeNull()
+      expect(await getReflection(person.db, ANIMAL_FARM)).toBeNull()
       expect((await getBook(person.db, ANIMAL_FARM, person.id))?.journal).toEqual([])
       expect((await getBook(person.db, ANIMAL_FARM, reader.id))?.journal).toEqual([])
     }
@@ -104,6 +106,77 @@ describe('writing thoughts', () => {
   })
 })
 
+describe('where a saved thought leaves the reader', () => {
+  const setUp = async (name: string) => {
+    const reader = await newUser(name)
+    const shelf = await addToShelf(reader.db, { bookId: ANIMAL_FARM, status: 'reading' })
+    const write = async (position: number, clientId = randomUUID()) => saveThought(reader.db, {
+      clientId, shelfEntryId: shelf.id, body: `at ${position}`, place: { sectionId: await bookSection(ANIMAL_FARM, position) },
+    })
+    const writeAt = (label: string) => saveThought(reader.db, { clientId: randomUUID(), shelfEntryId: shelf.id, body: 'x', place: { label } })
+    const place = () => getPlace(reader.db, shelf.id)
+    const at = async (position: number) => ({ current_section_id: await bookSection(ANIMAL_FARM, position), current_label: null })
+    return { reader, shelf, write, writeAt, place, at }
+  }
+
+  it('should set the place when there was none, and move it forward but never back', async () => {
+    const { write, place, at } = await setUp('Mover')
+    await write(2)
+    expect(await place()).toEqual(await at(2))
+    await write(5)
+    expect(await place()).toEqual(await at(5))
+    await write(3)
+    expect(await place()).toEqual(await at(5))
+  })
+
+  it('should not move the place again when a lost save is retried after the reader corrected it', async () => {
+    const { reader, shelf, write, place, at } = await setUp('Corrector')
+    const clientId = randomUUID()
+    await write(6, clientId)
+    await setPlace(reader.db, { shelfEntryId: shelf.id, place: { sectionId: await bookSection(ANIMAL_FARM, 2) } })
+    await write(6, clientId)
+    expect(await place()).toEqual(await at(2))
+  })
+
+  it('should leave a finished book and a book still waiting to be read alone', async () => {
+    const { reader, shelf, write, place, at } = await setUp('Finished')
+    await write(2)
+    await setStatus(reader.db, { shelfEntryId: shelf.id, status: 'finished' })
+    await write(9)
+    expect(await place()).toEqual(await at(2))
+    await setStatus(reader.db, { shelfEntryId: shelf.id, status: 'want' })
+    await write(10)
+    expect(await place()).toEqual(await at(2))
+  })
+
+  it('should let the reader\'s own words fill an empty place, but never replace a section or give way to one', async () => {
+    const worded = await setUp('Worded')
+    await worded.writeAt('Opening section')
+    expect(await worded.place()).toEqual({ current_section_id: null, current_label: 'Opening section' })
+    await worded.write(4)
+    expect(await worded.place()).toEqual({ current_section_id: null, current_label: 'Opening section' })
+    const sectioned = await setUp('Sectioned')
+    await sectioned.write(2)
+    await sectioned.writeAt('Somewhere later')
+    expect(await sectioned.place()).toEqual(await sectioned.at(2))
+  })
+
+  it('should open a matching club up to there, and never close one the reader had already opened further', async () => {
+    const { reader, write } = await setUp('Club Reader')
+    const host = await newUser('Host')
+    const [club, ahead] = await Promise.all([newClub(host), newClub(host)])
+    await Promise.all([join(reader, club), join(reader, ahead)])
+    const threads = async (id: string) => (await getClubPage(reader.db, id, reader.reader))?.threads.length
+    await Promise.all([newThread(host, club, 2), newThread(host, club, 3), newThread(host, ahead, 7)])
+    await setClubPlace(reader.db, reader.id, { clubId: ahead, sectionId: await clubSection(ahead, 7) })
+    expect([await threads(club), await threads(ahead)]).toEqual([0, 1])
+    await write(2)
+    expect([await threads(club), await threads(ahead)]).toEqual([1, 1])
+    await write(3)
+    expect([await threads(club), await threads(ahead)]).toEqual([2, 1])
+  })
+})
+
 describe('finishing a book', () => {
   it('should bring back the earliest thought and keep one separate reflection', async () => {
     const reader = await newUser('Finisher')
@@ -119,28 +192,29 @@ describe('finishing a book', () => {
 
     await setStatus(reader.db, { shelfEntryId: shelf.id, status: 'finished' })
     expect((await getHome(reader.db, reader.id)).awaitingReflection.map((s) => s.id)).toEqual([shelf.id])
-    const page = await getReflection(reader.db, shelf.id)
+    const page = await getReflection(reader.db, ANIMAL_FARM)
     expect(page).toMatchObject({ original: { id: first.id, section_label_en: 'Chapter 2' }, reflection: null })
-    expect((await getReflection(reader.db, shelf.id, second.id))?.original?.id).toBe(second.id)
+    expect((await getReflection(reader.db, ANIMAL_FARM, second.id))?.original?.id).toBe(second.id)
 
     // Two tabs, then a reopened book: still one reflection, and the original untouched.
     await Promise.all([reflect('I was wrong.'), reflect('I was wrong.')])
     await setStatus(reader.db, { shelfEntryId: shelf.id, status: 'reading' })
     await setStatus(reader.db, { shelfEntryId: shelf.id, status: 'finished' })
     await reflect('I was so wrong.')
-    const after = await getReflection(reader.db, shelf.id)
+    const after = await getReflection(reader.db, ANIMAL_FARM)
     expect(after).toMatchObject({ original: { body: EARLY }, reflection: { body: 'I was so wrong.', reflects_on_id: first.id } })
     expect((await listJournal(reader.db, shelf.id)).filter((e) => e.kind === 'reflection')).toHaveLength(1)
 
     await deleteEntry(reader.db, first.id)
-    expect(await getReflection(reader.db, shelf.id)).toMatchObject({ original: null, reflection: { body: 'I was so wrong.' } })
+    expect(await getReflection(reader.db, ANIMAL_FARM)).toMatchObject({ original: null, reflection: { body: 'I was so wrong.', original_deleted: true } })
   })
 
   it('should offer a first reflection when nothing was written along the way', async () => {
     const reader = await newUser('Quiet')
     const shelf = await addToShelf(reader.db, { bookId: ANIMAL_FARM, status: 'finished' })
-    expect(await getReflection(reader.db, shelf.id)).toMatchObject({ original: null, reflection: null, thoughts: [] })
+    expect(await getReflection(reader.db, ANIMAL_FARM)).toMatchObject({ original: null, reflection: null, thoughts: [] })
     await saveReflection(reader.db, { clientId: randomUUID(), shelfEntryId: shelf.id, body: 'What stayed with me.', reflectsOnId: null })
-    expect((await getReflection(reader.db, shelf.id))?.reflection?.body).toBe('What stayed with me.')
+    // Never claims that an original was deleted when there was none.
+    expect((await getReflection(reader.db, ANIMAL_FARM))?.reflection).toMatchObject({ body: 'What stayed with me.', original_deleted: false })
   })
 })

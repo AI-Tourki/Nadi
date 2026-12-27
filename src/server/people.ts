@@ -1,4 +1,5 @@
 import 'server-only'
+import { cache } from 'react'
 import { env } from '@/lib/env'
 import { check, unwrap } from '@/lib/result'
 import type { Db } from '@/lib/supabase/server'
@@ -18,10 +19,12 @@ export function toPerson(row: PersonRow): Person {
   }
 }
 
-export async function getOwnProfile(db: Db, userId: string) {
-  const row = unwrap(await db.from('profiles')
+/** Null when the account was deleted but its token has not expired yet: treat that person as a guest. */
+export const findOwnProfile = cache(async (db: Db, userId: string) => {
+  const row = check(await db.from('profiles')
     .select(`${PERSON}, bio, preferred_languages, show_shelves, show_progress, show_clubs`)
     .eq('id', userId).maybeSingle())
+  if (!row) return null
   return {
     ...toPerson(row),
     bio: row.bio,
@@ -30,11 +33,16 @@ export async function getOwnProfile(db: Db, userId: string) {
     showProgress: row.show_progress,
     showClubs: row.show_clubs,
   }
-}
+})
+
+export type OwnProfile = NonNullable<Awaited<ReturnType<typeof findOwnProfile>>>
+
+export const findPerson = cache(async (db: Db, id: string) =>
+  check(await db.from('profiles').select(`${PERSON}, bio, preferred_languages`).eq('id', id).maybeSingle()))
 
 /** A profile exactly as any visitor sees it, including its owner. Null when there is no such person. */
 export async function getPublicProfile(db: Db, profileId: string) {
-  const row = check(await db.from('profiles').select(`${PERSON}, bio, preferred_languages`).eq('id', profileId).maybeSingle())
+  const row = await findPerson(db, profileId)
   if (!row) return null
 
   const [hosted, joinedIds, shelf] = await Promise.all([

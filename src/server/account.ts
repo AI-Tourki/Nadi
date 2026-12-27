@@ -1,9 +1,8 @@
 import 'server-only'
-import { imageType } from '@/lib/image-type'
+import { AVATAR_MAX_BYTES, imageType } from '@/lib/image-type'
 import { AppError, check, unwrap } from '@/lib/result'
 import type { Db } from '@/lib/supabase/server'
 
-const AVATAR_MAX_BYTES = 2 * 1024 * 1024
 const avatarPath = (userId: string) => `${userId}/avatar`
 
 export async function uploadAvatar(db: Db, userId: string, file: Blob) {

@@ -1,9 +1,9 @@
 import 'server-only'
-import { AppError, check, toAppError, unwrap } from '@/lib/result'
+import { check, toAppError, unwrap } from '@/lib/result'
 import type { Db } from '@/lib/supabase/server'
 import { BOOK_CARD } from './people'
 
-const ENTRY = 'id, kind, body, book_section_id, section_position, section_label_ar, section_label_en, reflects_on_id, created_at, updated_at' as const
+const ENTRY = 'id, kind, body, book_section_id, section_position, section_label_ar, section_label_en, reflects_on_id, original_deleted, created_at, updated_at' as const
 
 /** Newest first, each with the clubs it was copied to. Only ever the caller's own: row level security sees to it. */
 export async function listJournal(db: Db, shelfEntryId: string) {
@@ -47,12 +47,12 @@ export async function deleteEntry(db: Db, entryId: string) {
 }
 
 /** The finished-book page: every thought oldest first, the one to look back at, and the reflection if written. */
-export async function getReflection(db: Db, shelfEntryId: string, chosenId?: string) {
+export async function getReflection(db: Db, bookId: string, chosenId?: string) {
   const shelf = check(await db.from('shelf_entries')
-    .select(`id, status, finished_at, book:books(${BOOK_CARD})`).eq('id', shelfEntryId).maybeSingle())
+    .select(`id, status, finished_at, book:books(${BOOK_CARD}, book_sections(position))`).eq('book_id', bookId).maybeSingle())
   if (!shelf) return null
   const entries = unwrap(await db.from('journal_entries').select(ENTRY)
-    .eq('shelf_entry_id', shelfEntryId).order('created_at').order('id'))
+    .eq('shelf_entry_id', shelf.id).order('created_at').order('id'))
   const thoughts = entries.filter((e) => e.kind === 'thought')
   const reflection = entries.find((e) => e.kind === 'reflection') ?? null
   const linked = reflection ? thoughts.find((t) => t.id === reflection.reflects_on_id) ?? null : null
@@ -83,9 +83,8 @@ export async function saveReflection(db: Db, input: { clientId: string; shelfEnt
   return inserted.data
 }
 
-export async function getEntryToShare(db: Db, entryId: string) {
-  const entry = check(await db.from('journal_entries')
+/** One of the caller's own entries with its book, for the share page. */
+export async function findEntry(db: Db, entryId: string) {
+  return check(await db.from('journal_entries')
     .select(`${ENTRY}, shelf:shelf_entries(book:books(${BOOK_CARD}))`).eq('id', entryId).maybeSingle())
-  if (!entry) throw new AppError('not_found')
-  return entry
 }

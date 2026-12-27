@@ -29,8 +29,12 @@ export async function removeFromShelf(shelfEntryId: string): Promise<Result<void
   return runAsUser(id, shelfEntryId, shelf.removeFromShelf)
 }
 
-export async function saveThought(input: z.input<typeof newThoughtSchema>): Promise<Result<Entry>> {
-  return runAsUser(newThoughtSchema, input, journal.saveThought)
+/** Also returns the reader's place afterwards, because writing further on moves it. */
+export async function saveThought(input: z.input<typeof newThoughtSchema>): Promise<Result<Awaited<ReturnType<typeof shelf.getPlace>>>> {
+  return runAsUser(newThoughtSchema, input, async (db, thought) => {
+    await journal.saveThought(db, thought)
+    return shelf.getPlace(db, thought.shelfEntryId)
+  })
 }
 
 export async function editThought(input: z.input<typeof editThoughtSchema>): Promise<Result<Entry>> {

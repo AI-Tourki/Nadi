@@ -129,6 +129,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"club_visits": {
+                  Row: {
+                    "club_id": string,"user_id": string,"visited_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "club_id": string,"user_id": string,"visited_at"?: string
+                  }
+                  Update: {
+                    "club_id"?: string,"user_id"?: string,"visited_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "club_visits_club_id_fkey"
+      columns: ["club_id"]
+isOneToOne: false
+      referencedRelation: "clubs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "club_visits_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"clubs": {
                   Row: {
                     "archived_at": string | null,"book_id": string,"client_id": string,"created_at": string,"description": string,"host_id": string | null,"id": string,"join_policy": string,"language": string,"name": string,"reply_policy": string,"rules": string,"start_policy": string
@@ -157,14 +183,14 @@ isOneToOne: false
                   ]
                 },"journal_entries": {
                   Row: {
-                    "body": string,"book_section_id": string | null,"client_id": string,"created_at": string,"id": string,"kind": string,"reflects_on_id": string | null,"section_label_ar": string | null,"section_label_en": string | null,"section_position": number | null,"shelf_entry_id": string,"updated_at": string,"user_id": string
+                    "body": string,"book_section_id": string | null,"client_id": string,"created_at": string,"id": string,"kind": string,"original_deleted": boolean,"reflects_on_id": string | null,"section_label_ar": string | null,"section_label_en": string | null,"section_position": number | null,"shelf_entry_id": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"book_section_id"?: string | null,"client_id": string,"created_at"?: string,"id"?: string,"kind"?: string,"reflects_on_id"?: string | null,"section_label_ar"?: string | null,"section_label_en"?: string | null,"section_position"?: number | null,"shelf_entry_id": string,"updated_at"?: string,"user_id"?: string
+                    "body": string,"book_section_id"?: string | null,"client_id": string,"created_at"?: string,"id"?: string,"kind"?: string,"original_deleted"?: boolean,"reflects_on_id"?: string | null,"section_label_ar"?: string | null,"section_label_en"?: string | null,"section_position"?: number | null,"shelf_entry_id": string,"updated_at"?: string,"user_id"?: string
                   }
                   Update: {
-                    "body"?: string,"book_section_id"?: string | null,"client_id"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"reflects_on_id"?: string | null,"section_label_ar"?: string | null,"section_label_en"?: string | null,"section_position"?: number | null,"shelf_entry_id"?: string,"updated_at"?: string,"user_id"?: string
+                    "body"?: string,"book_section_id"?: string | null,"client_id"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"original_deleted"?: boolean,"reflects_on_id"?: string | null,"section_label_ar"?: string | null,"section_label_en"?: string | null,"section_position"?: number | null,"shelf_entry_id"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -469,6 +495,9 @@ isOneToOne: false
 { Args: { "p_profile": string }; Returns: {
               "book_id": string,"section_count": number,"section_position": number,"status": string
             }[]
+                           },
+"record_club_visit":
+{ Args: { "p_club": string }; Returns: undefined
                            },
 "remove_from_shelf":
 { Args: { "p_shelf_entry": string }; Returns: undefined

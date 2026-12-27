@@ -10,6 +10,7 @@ Next.js App Router, TypeScript, Tailwind CSS 4, next-intl, Supabase (Postgres, A
 ## Run it locally
 
 You need Node 22 or newer and a running Docker engine. The Supabase CLI is installed with the project.
+Keep the checkout inside your home folder: Docker on a Mac usually cannot see other places, and the email templates would silently be missing.
 
 ```bash
 npm ci
@@ -34,11 +35,14 @@ DOCKER_HOST=unix://$HOME/.colima/nadi/docker.sock npm run db:start
 |---|---|
 | `npm run dev`, `build`, `start` | Develop, build for production, serve the build |
 | `npm run typecheck`, `lint` | Types (strict) and ESLint |
-| `npm test` | Every test. Needs the local Supabase and `.env.local` |
+| `npm test` | Unit and database tests. Needs the local Supabase and `.env.local` |
 | `npm run test:unit` | Pure logic only. Needs nothing running |
 | `npm run test:db` | Privacy and journey tests with real signed-in accounts. Refuses any address that is not local |
+| `npm run test:e2e` | Browser journeys in Arabic and English, phone and desktop, plus spoiler checks on the raw responses. Run `npm run build` first. Uses the installed Google Chrome and its own server on port 3100 |
 | `npm run db:reset` | **Deletes local data**, then reapplies migrations and the seed |
 | `npm run db:types` | Regenerates `src/lib/database.types.ts`. Run after every migration change |
+
+To add a migration, run `npx supabase migration new <name> < /dev/null`. Without the redirect, CLI 3 waits for SQL on standard input.
 
 The tests leave accounts and clubs behind in the local database; `npm run db:reset` clears them.
 
@@ -49,6 +53,7 @@ The tests leave accounts and clubs behind in the local database; `npm run db:res
 - `src/server/`: queries. Each takes the caller's own client, so row level security always applies. Spoiler gating happens here.
 - `src/server/actions/`: Server Actions. Each returns `{ ok: true, data }` or `{ ok: false, error, fields? }`; codes are in `src/lib/result.ts`.
 - `src/lib/spoilers.ts`: the spoiler rules, as pure functions.
+- `src/app/nadi.css`: component styles ported from the prototypes. Colours and type come from `docs/design/tokens.css`.
 - `messages/`: interface copy in both languages.
 
 ## Environment variables
@@ -58,7 +63,7 @@ Names and placeholders are in [.env.example](.env.example).
 | Variable | Notes |
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Safe in the browser |
-| `NEXT_PUBLIC_SITE_URL` | Public address without a trailing slash. Built into the bundle, so rebuild after changing it |
+| `SITE_URL` | Public address without a trailing slash, used in emailed links. Server only |
 | `SUPABASE_SECRET_KEY` | Server only. Bypasses row level security. Used only to delete an account's auth user |
 
 ## Hosting on Supabase and Vercel
