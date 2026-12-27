@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/database.types'
@@ -22,6 +23,9 @@ export const deleteAuthUser = async (id: string) => {
   const { error } = await admin.auth.admin.deleteUser(id)
   if (error) throw error
 }
+
+/** SQL as the database administrator, which is how the owner removes a cover. Always the local database. */
+export const asOwner = (sql: string) => execFileSync('npx', ['supabase', 'db', 'query', sql], { stdio: ['ignore', 'pipe', 'pipe'] })
 
 export type TestUser = { id: string; email: string; password: string; db: Db; reader: { userId: string; guestPlaces: Record<string, string> } }
 

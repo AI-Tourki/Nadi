@@ -139,7 +139,9 @@
   .cover.real{background:var(--color-sheet)}
   .cover.real>img{object-fit:contain}
   .cover.real::after{content:none}
-  .book-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.25rem;align-items:start}.book-head .status{grid-column:1/-1}
+  .cover.missing{display:grid;place-items:center;border:1px solid var(--color-edge);box-shadow:none}
+  .cover-row{flex-wrap:nowrap;align-items:start;gap:1.25rem}
+  .book-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.25rem;align-items:start}.book-head .status{grid-column:1/-1}.book-head .status:empty{display:none}
   .w-thumb{inline-size:3.25rem}.w-s{inline-size:5.5rem}.w-m{inline-size:8.5rem}.w-l{inline-size:11rem}
   .books{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:1.75rem 1rem}
   .books a{display:grid;gap:.75rem;align-content:start;color:inherit;text-decoration:none}

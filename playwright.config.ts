@@ -30,5 +30,5 @@ export default defineConfig({
     { name: 'en-desktop', use: { ...desktop, locale: 'en' } },
   ],
   // Its own port, so it never meets a dev server. Build first: `npm run build`.
-  webServer: { command: 'npx next start -H 127.0.0.1 -p 3100', url: `${E2E}/ar`, env: { SITE_URL: E2E }, reuseExistingServer: false, timeout: 30_000 },
+  webServer: { command: 'npx next start -H 127.0.0.1 -p 3100', url: `${E2E}/ar`, env: { SITE_URL: E2E, RIGHTS_CONTACT: 'rights@example.org', NODE_OPTIONS: '--import ./tests/e2e/open-library.mjs' }, reuseExistingServer: false, timeout: 30_000 },
 })

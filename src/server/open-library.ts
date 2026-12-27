@@ -9,9 +9,9 @@ const TIMEOUT = 8_000
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024
 const MAX_REDIRECTS = 5
 const FIELDS = [
-  'key', // Unused here, but without it Open Library leaves every work's editions empty.
+  'key', // Without it, Open Library also leaves every work's editions empty.
   'title', 'author_name', 'first_publish_year', 'cover_i',
-  'editions', 'editions.title', 'editions.language', 'editions.cover_i', 'editions.publish_year',
+  'editions', 'editions.key', 'editions.title', 'editions.language', 'editions.cover_i', 'editions.publish_year',
 ].join(',')
 
 function options(): RequestInit {
@@ -24,14 +24,17 @@ function options(): RequestInit {
 }
 
 const cover = z.number().int().nullish()
+const key = z.string().regex(/^\/(books|works)\/OL\d+[MW]$/)
 const responseSchema = z.object({
   docs: z.array(z.object({
+    key,
     title: z.string(),
     author_name: z.array(z.string()).nullish(),
     first_publish_year: z.number().int().nullish(),
     cover_i: cover,
     editions: z.object({
       docs: z.array(z.object({
+        key,
         title: z.string().nullish(),
         language: z.array(z.string()).nullish(),
         cover_i: cover,
@@ -41,14 +44,17 @@ const responseSchema = z.object({
   })),
 })
 
-export type CoverCandidate = {
-  coverId: number
-  title: string
-  author: string | null
-  year: number | null
+export const candidateSchema = z.object({
+  coverId: z.number().int().positive(),
+  /** The edition's or work's page on Open Library, such as "books/OL34854536M". */
+  source: z.string(),
+  title: z.string(),
+  author: z.string().nullable(),
+  year: z.number().nullable(),
   /** Three-letter codes such as "ara". Empty when Open Library does not say which edition the cover is from. */
-  languages: string[]
-}
+  languages: z.array(z.string()),
+})
+export type CoverCandidate = z.infer<typeof candidateSchema>
 
 /** For each work, the cover of the edition that fits best, then the work's own when it differs. */
 export function toCandidates(response: unknown): CoverCandidate[] {
@@ -56,8 +62,8 @@ export function toCandidates(response: unknown): CoverCandidate[] {
     const edition = work.editions?.docs[0]
     const author = work.author_name?.slice(0, 3).join(', ') || null
     return [
-      { coverId: edition?.cover_i, title: edition?.title ?? work.title, author, year: edition?.publish_year?.[0] ?? null, languages: edition?.language ?? [] },
-      { coverId: work.cover_i, title: work.title, author, year: work.first_publish_year ?? null, languages: [] },
+      { coverId: edition?.cover_i, source: (edition?.key ?? work.key).slice(1), title: edition?.title ?? work.title, author, year: edition?.publish_year?.[0] ?? null, languages: edition?.language ?? [] },
+      { coverId: work.cover_i, source: work.key.slice(1), title: work.title, author, year: work.first_publish_year ?? null, languages: [] },
     ]
   })
   const byCover = new Map<number, CoverCandidate>()

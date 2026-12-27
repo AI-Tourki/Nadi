@@ -24,8 +24,8 @@ function watch(page: Page) {
   const problems: string[] = []
   page.on('pageerror', (error) => problems.push(error.message))
   page.on('console', (message) => {
-    // Requests a test aborts on purpose are reported here too.
-    if (message.type() === 'error' && !message.text().includes('net::ERR_FAILED')) problems.push(message.text())
+    // Requests a test aborts on purpose are reported here too, and so are covers that Open Library does not have.
+    if (message.type() === 'error' && !message.text().includes('net::ERR_FAILED') && !message.location().url.includes('/api/covers/')) problems.push(message.text())
   })
   return problems
 }

@@ -2,6 +2,8 @@
 export const env = {
   supabaseUrl: required('NEXT_PUBLIC_SUPABASE_URL', process.env.NEXT_PUBLIC_SUPABASE_URL),
   supabaseKey: required('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY),
+  /** Where rights holders write about a cover. Until the owner picks one, readers are not offered the request. */
+  rightsContact: process.env.RIGHTS_CONTACT?.trim() || null,
   siteUrl: required('SITE_URL', process.env.SITE_URL).replace(/\/$/, ''),
 }
 

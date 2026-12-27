@@ -128,7 +128,8 @@ Omit the line when a book has no ordered sections.
   - Nothing found is a normal end, not an error: no red, no retry, one button back to the book. "Too many" has no retry either, because it would fail again.
   - A candidate whose picture fails cannot be chosen, so nobody saves a cover unseen. Reserve its 2:3 frame while it loads.
   - Every page with an Open Library cover links to that edition there, and offers "Ask to remove this cover" to everyone, signed in or not.
-  - **Open question:** the removal address. `cover.removalBody` takes `{contact}`, and the prototype prints `[RIGHTS_CONTACT]`. Do not ship until the owner has chosen one.
+  - **Open question:** the removal address. The app reads it from `RIGHTS_CONTACT` and hides the request until the owner has chosen one. The prototype prints `[RIGHTS_CONTACT]`.
+  - **Not built in v1:** "Change cover" and "Go back to NADI's cover" (prototype states `changing a cover` and `restored`). A cover is chosen once per language.
 - **Host reports.** Hosts read too. If the reported post is beyond the host's own place, ask before showing it (`host.beyondPlace`).
 - **Club page.** Order on phones: club, join, place, discussions, later sections, rules. The participation sentence always sits under the join button.
 - **Sharing.** Original on wheat, copy on sage, side by side. A thread needs a title, so offer the thought's first words, editable. The publish button names the club.

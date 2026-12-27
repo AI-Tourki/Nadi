@@ -15,20 +15,21 @@ afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.useRealTimers() 
 describe('reading search answers', () => {
   const work = {
     title: 'The Hobbit', author_name: ['J.R.R. Tolkien'], first_publish_year: 1937, cover_i: 14627509, key: '/works/OL27482W',
-    editions: { numFound: 436, docs: [{ title: 'الهوبيت', cover_i: 9261044, language: ['ara'], publish_year: [2012] }] },
+    editions: { numFound: 436, docs: [{ key: '/books/OL9M', title: 'الهوبيت', cover_i: 9261044, language: ['ara'], publish_year: [2012] }] },
   }
   it('should offer the edition first, then the work, without claiming the work cover\'s language', () => {
     expect(toCandidates({ docs: [work] })).toEqual([
-      { coverId: 9261044, title: 'الهوبيت', author: 'J.R.R. Tolkien', year: 2012, languages: ['ara'] },
-      { coverId: 14627509, title: 'The Hobbit', author: 'J.R.R. Tolkien', year: 1937, languages: [] },
+      { coverId: 9261044, source: 'books/OL9M', title: 'الهوبيت', author: 'J.R.R. Tolkien', year: 2012, languages: ['ara'] },
+      { coverId: 14627509, source: 'works/OL27482W', title: 'The Hobbit', author: 'J.R.R. Tolkien', year: 1937, languages: [] },
     ])
   })
   it('should skip missing, withdrawn and repeated covers', () => {
-    const bare = { title: 'Bare' }
-    const withdrawn = { title: 'Gone', cover_i: -1, editions: { docs: [] } }
+    const bare = { key: '/works/OL1W', title: 'Bare' }
+    const withdrawn = { key: '/works/OL2W', title: 'Gone', cover_i: -1, editions: { docs: [] } }
     expect(toCandidates({ docs: [bare, withdrawn, work, work] })).toHaveLength(2)
   })
-  it.each([{}, null, { docs: 'x' }, { docs: [{ title: 1 }] }, { docs: [{ title: 'x', cover_i: '../../etc' }] }])('should refuse the shape %j', (answer) => {
+  it.each([{}, null, { docs: 'x' }, { docs: [{ key: '/works/OL1W', title: 1 }] }, { docs: [{ key: '/works/OL1W', title: 'x', cover_i: '../../etc' }] },
+    { docs: [{ key: '//evil.example/OL1W', title: 'x' }] }])('should refuse the shape %j', (answer) => {
     expect(() => toCandidates(answer)).toThrow()
   })
 })

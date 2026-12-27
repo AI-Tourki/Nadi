@@ -10,9 +10,14 @@ export function pick(locale: Locale, ar: string | null, en: string | null): stri
   return (locale === 'ar' ? ar ?? en : en ?? ar) ?? ''
 }
 
-export type BookFacts = { id: string; title_ar: string | null; title_en: string | null; author_ar: string | null; author_en: string | null }
+/** An Open Library cover that the reader who added the book chose. */
+export type ChosenCover = { language: string; cover_id: number; source: string | null }
+export type BookFacts = {
+  id: string; title_ar: string | null; title_en: string | null; author_ar: string | null; author_en: string | null
+  covers: ChosenCover[]
+}
 
-export function bookText(book: BookFacts, locale: Locale) {
+export function bookText(book: Omit<BookFacts, 'covers'>, locale: Locale) {
   const title = pick(locale, book.title_ar, book.title_en)
   const other = locale === 'ar' ? book.title_en : book.title_ar
   return { title, otherTitle: other && other !== title ? other : null, author: pick(locale, book.author_ar, book.author_en) }
