@@ -30,6 +30,8 @@
     "membersOnly": "Members only",
     "sample": "Sample",
     "coverAlt": "Cover of \u2068{title}\u2069",
+    "coverAltOther": "Cover of \u2068{title}\u2069 (Arabic edition)",
+    "coverCredit": "Cover: \u2068{credit}\u2069",
     "avatarAlt": "Photo of \u2068{name}\u2069",
     "moreActions": "More options"
   },

@@ -30,6 +30,8 @@
     "membersOnly": "للأعضاء فقط",
     "sample": "نموذج",
     "coverAlt": "غلاف \u2068{title}\u2069",
+    "coverAltOther": "غلاف \u2068{title}\u2069 (الطبعة الإنجليزية)",
+    "coverCredit": "الغلاف: \u2068{credit}\u2069",
     "avatarAlt": "صورة \u2068{name}\u2069",
     "moreActions": "خيارات أخرى"
   },

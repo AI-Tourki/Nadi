@@ -1,6 +1,8 @@
 import { useLocale, useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { Link } from '@/i18n/navigation'
+import type { Locale } from '@/i18n/routing'
+import { realCover } from '@/lib/covers'
 import type { SectionView } from '@/lib/spoilers'
 import { bookText, coverNumber, langOf, pick, type BookFacts } from '@/lib/text'
 import type { Person } from '@/server/people'
@@ -57,9 +59,17 @@ export function Skeleton({ widths }: { widths: number[] }) {
   return widths.map((w, i) => <span key={i} className="skel" style={{ inlineSize: `${w}%` }} />)
 }
 
-export function Cover({ book, small = false, described = false }: { book: BookFacts; small?: boolean; described?: boolean }) {
+type CoverProps = { book: BookFacts; small?: boolean; described?: boolean; language?: string }
+/** The published cover when we have one, else a cloth one. A club passes its language, so every member sees the same cover. */
+export function Cover({ book, small = false, described = false, language }: CoverProps) {
   const t = useTranslations('common')
-  const { title, author } = bookText(book, useLocale())
+  const locale: Locale = useLocale()
+  const { title, author } = bookText(book, locale)
+  const real = realCover(book, language === 'ar' || language === 'en' ? language : locale)
+  if (real) {
+    const alt = described ? t(real.language === locale ? 'coverAlt' : 'coverAltOther', { title }) : ''
+    return <span className="cover real"><img src={real.src} alt={alt} /></span>
+  }
   return (
     <span className={small ? 'cover xs' : 'cover'} {...(described ? { role: 'img', 'aria-label': t('coverAlt', { title }) } : { 'aria-hidden': true })}>
       <img src={`/art/covers/cover-${coverNumber(book.id)}.svg`} alt="" />
@@ -103,7 +113,7 @@ export function ClubRow({ club, as: Heading = 'h3', withBook = true }: { club: C
   const { title } = bookText(club.book, useLocale())
   return (
     <li className="club-row">
-      {withBook ? <span className="w-thumb"><Cover book={club.book} small /></span> : <Avatar name={club.name} />}
+      {withBook ? <span className="w-thumb"><Cover book={club.book} small language={club.language} /></span> : <Avatar name={club.name} />}
       <div className="stack g05">
         <Heading><Link href={`/clubs/${club.id}`}><Name>{club.name}</Name></Link></Heading>
         {withBook && <p>{t('club.readsBook', { title })}</p>}
