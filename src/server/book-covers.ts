@@ -15,10 +15,6 @@ async function removedCovers(db: Db, bookId: string) {
   return check<number[] | null>(await db.rpc('removed_covers', { p_book: bookId }))
 }
 
-export async function addedBook(db: Db, bookId: string): Promise<boolean> {
-  return (await removedCovers(db, bookId)) !== null
-}
-
 /** Waits for NADI's turn, which also counts towards the reader's own limit. */
 async function search(db: Db, bookId: string, query: CoverQuery) {
   await setTimeout(unwrap(await db.rpc('start_cover_search', { p_book: bookId })))

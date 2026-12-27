@@ -26,7 +26,7 @@ export default async function NewClubPage({ searchParams }: PageProps<'/[locale]
   return (
     <div className="wrap page stack g2">
       <div className="stack g05"><h1>{t('createClub.title')}</h1><p>{t('createClub.intro')}</p></div>
-      <CreateClubForm key={loaded?.book.id ?? 'none'} book={loaded?.book ?? null} sections={loaded?.sections.filter((s) => s.position > 0) ?? []}
+      <CreateClubForm book={loaded?.book ?? null} sections={loaded?.sections.filter((s) => s.position > 0) ?? []}
         defaultLanguage={locale} search={search ?? ''} found={!loaded && search ? await searchBooks(db, search) : []} />
     </div>
   )

@@ -474,11 +474,11 @@ isOneToOne: false
               "club_id": string,"name": string,"other_members": number,"outcome": string
             }[]
                            },
-"add_book_sections":
-{ Args: { "p_book": string,"p_sections": Json }; Returns: undefined
-                           },
 "add_club_section":
 { Args: { "p_after": string,"p_club": string,"p_label_ar": string,"p_label_en": string,"p_reveals_plot"?: boolean }; Returns: string
+                           },
+"book_sections_open":
+{ Args: { "p_book": string }; Returns: boolean
                            },
 "club_member_counts":
 { Args: { "p_clubs": (string)[] }; Returns: {
@@ -558,6 +558,9 @@ isOneToOne: false
                            },
 "set_book_cover":
 { Args: { "p_book": string,"p_cover_id": number,"p_language": string,"p_source": string }; Returns: undefined
+                           },
+"set_book_sections":
+{ Args: { "p_book": string,"p_sections": Json }; Returns: undefined
                            },
 "share_entry":
 { Args: { "p_body": string,"p_client_id": string,"p_club": string,"p_entry": string,"p_section": string,"p_title": string,"p_visibility"?: string }; Returns: string

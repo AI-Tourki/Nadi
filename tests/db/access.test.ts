@@ -44,7 +44,7 @@ describe('direct requests by someone unconnected', () => {
   })
 
   it.each([
-    'create_book', 'add_book_sections', 'similar_books', 'create_club', 'add_club_section', 'join_club', 'leave_club', 'manage_member',
+    'create_book', 'set_book_sections', 'book_sections_open', 'similar_books', 'create_club', 'add_club_section', 'join_club', 'leave_club', 'manage_member',
     'create_thread', 'share_entry', 'create_reply', 'pin_thread', 'remove_own_post', 'report_post', 'resolve_report', 'remove_from_shelf',
     'account_deletion_preview', 'prepare_account_deletion', 'record_club_visit',
     'removed_covers', 'start_cover_search', 'set_book_cover', 'undo_book_cover', 'saved_cover_search', 'save_cover_search',
@@ -52,7 +52,7 @@ describe('direct requests by someone unconnected', () => {
     const id = randomUUID()
     const args: Record<string, object> = {
       create_book: { p_client_id: id, p_title_ar: 'x', p_title_en: 'x', p_author_ar: 'x', p_author_en: 'x' },
-      add_book_sections: { p_book: id, p_sections: [] }, similar_books: { p_title_ar: 'x', p_title_en: 'x' },
+      set_book_sections: { p_book: id, p_sections: [] }, book_sections_open: { p_book: id }, similar_books: { p_title_ar: 'x', p_title_en: 'x' },
       create_club: { p_client_id: id, p_book: id, p_name: 'x', p_language: 'ar', p_description: '', p_rules: 'x', p_join_policy: 'open', p_start_policy: 'members', p_reply_policy: 'members' },
       add_club_section: { p_club: id, p_after: id, p_label_ar: 'x', p_label_en: 'x' },
       join_club: { p_club: id }, leave_club: { p_club: id }, manage_member: { p_club: id, p_user: id, p_action: 'approve' },

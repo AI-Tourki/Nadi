@@ -102,7 +102,7 @@ export const book = (k, page) => {
     'not-on-shelf': wrap('reader', head(B.farm, btn(t('status.add'), { go: 'journal-empty' }), n10), `<section class="stack">${empty('journal-empty', t('book.guestTitle'), t('book.guestBody'))}</section>`, clubs(two)),
     guest: wrap('guest', head(B.farm, '', n10), `<section>${empty('journal-empty', t('book.guestTitle'), t('book.guestBody'), btn(t('book.guestAction'), { href: 'sign-in.html' }))}</section>`, clubs(two)),
     finished: wrap('reader', head(B.farm, status(2), n10), `<section class="panel private stack"><div class="row between"><h2>${t('journal.title')}</h2>${who('you')}</div><p>${t('book.reflectionReady')}</p>${btn(t('reader.finishedAction'), { href: 'reflection.html' })}${entries}</section>${dels}`, clubs(two)),
-    'named-sections': wrap('reader', head(B.qalaq, status(1), t('book.namedSections')), journal(`<p>${t('book.noSections')}</p>${composer(k, { custom: true, quiet: true })}`, { line: false }), clubs([C.long])),
+    'named-sections': wrap('reader', head(B.qalaq, status(1), t('book.sectionsUnset')), journal(`<p>${t('book.noSections')}</p>${composer(k, { custom: true, quiet: true })}`, { line: false }), clubs([C.long])),
     'not-found': page('guest', 'discover', empty('shelf-gap', t('book.notFoundTitle'), t('book.notFoundBody'), btn(t('home.searchLabel'), { href: 'discover.html', ic: 'search' }), 'h1')),
   }
 }

@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { CoverFinder, FindCover } from '@/components/books/cover-finder'
 import { CoverRemoval } from '@/components/books/cover-removal'
+import { SectionsEditor } from '@/components/books/sections-editor'
 import { AddToShelf, ReadingPlace, ShelfStatusControl } from '@/components/books/shelf-controls'
 import { Composer } from '@/components/journal/composer'
 import { JournalEntries } from '@/components/journal/entries'
@@ -16,8 +17,7 @@ import { env } from '@/lib/env'
 import { idParam } from '@/lib/params'
 import { createClient, currentUserId } from '@/lib/supabase/server'
 import { bookText, langOf } from '@/lib/text'
-import { addedBook } from '@/server/book-covers'
-import { getBook, getBookFacts } from '@/server/books'
+import { getBook, getBookFacts, sectionsOpen } from '@/server/books'
 import { searchClubs } from '@/server/clubs'
 import type { ShelfStatus } from '@/server/shelf'
 
@@ -39,7 +39,8 @@ export default async function BookPage({ params }: PageProps<'/[locale]/books/[i
   const { book, sections, shelf, journal } = loaded
   const { title, otherTitle, author } = bookText(book, locale)
   const cover = realCover(book, locale)
-  const mayFindCover = userId !== null && !hasKeptCover(book) && await addedBook(db, id)
+  // Null for everyone but the reader who added the book.
+  const open = userId ? await sectionsOpen(db, id) : null
   const chosen = { here: book.covers.some((c) => c.language === locale), other: book.covers.some((c) => c.language !== locale) }
   const total = sections.filter((s) => s.position > 0).length
 
@@ -52,7 +53,7 @@ export default async function BookPage({ params }: PageProps<'/[locale]/books/[i
             <h1 lang={langOf(title)}>{title}</h1>
             {otherTitle && <p className="read soft"><Name>{otherTitle}</Name></p>}
             {author && <p>{t('common.by', { author })}</p>}
-            <p className="note soft">{total ? t('book.sectionCount', { count: total }) : t('book.namedSections')}</p>
+            <p className="note soft">{total ? t('book.sectionCount', { count: total }) : t('book.sectionsUnset')}</p>
             {cover?.credit && <p className="note soft">{t('common.coverCredit', { credit: cover.credit })}</p>}
             {cover?.openLibrary && <p className="note"><a className="underline" href={cover.openLibrary}>{t('cover.source')}</a></p>}
           </div>
@@ -60,7 +61,12 @@ export default async function BookPage({ params }: PageProps<'/[locale]/books/[i
             {userId && (shelf
               ? <ShelfStatusControl key={shelf.status} shelfEntryId={shelf.id} bookId={id} title={title} status={shelf.status as ShelfStatus} thoughtCount={journal.length} />
               : <AddToShelf bookId={id} />)}
-            {mayFindCover && <FindCover change={chosen.here} />}
+            {open !== null && (
+              <div className="stack">
+                <SectionsEditor bookId={id} any={total > 0} open={open} />
+                {!hasKeptCover(book) && <FindCover change={chosen.here} />}
+              </div>
+            )}
             {cover && env.rightsContact && <CoverRemoval contact={env.rightsContact} />}
           </div>
         </header>

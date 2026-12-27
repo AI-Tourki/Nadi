@@ -27,6 +27,8 @@ export async function runAsUser<S extends z.ZodType, T>(
     refresh()
     return { ok: true, data }
   } catch (error) {
+    // The page is behind on the book's sections. The reader needs them as they are to go on, and keeps what they typed.
+    if (error instanceof AppError && ['invalid_section', 'sections_in_use'].includes(error.code)) refresh()
     return failed(error)
   }
 }

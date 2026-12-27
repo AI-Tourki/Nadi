@@ -27,6 +27,13 @@ export function Composer({ shelfEntryId, sections, sectionId, label, showAudienc
     setShelfPlace({ sectionId, label })
     setPlace(draftFrom(sections, sectionId, label))
   }
+  // The book's sections were added or corrected. Their ids are new, so a choice among the old ones is void; own words stay.
+  const ids = sections.map((s) => s.id).join()
+  const [knownIds, setKnownIds] = useState(ids)
+  if (knownIds !== ids) {
+    setKnownIds(ids)
+    if (!place.custom?.trim()) setPlace(draftFrom(sections, sectionId, label))
+  }
 
   function save() {
     const chosen = placeFrom(place)
@@ -52,7 +59,7 @@ export function Composer({ shelfEntryId, sections, sectionId, label, showAudienc
           {saved.moved && <p>{savedSection ? t('journal.placeMoved', { section: nameOf(savedSection) }) : t('progress.updated', { section: saved.label })}</p>}
         </Msg>
       )}
-      <FailureMsg failure={failure} title={t('journal.saveError')} />
+      <FailureMsg failure={failure} title={t(failure?.error === 'invalid_section' ? 'journal.sectionsChanged' : 'journal.saveError')} />
       <TextArea label={t('journal.textLabel')} placeholder={t('journal.textPlaceholder')} value={body} onValue={setBody} maxLength={10000}
         error={missing.body && !body.trim() && t('validation.textRequired')} />
       <div className="row" style={{ alignItems: 'end' }}>

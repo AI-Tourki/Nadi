@@ -58,6 +58,17 @@
     "arName": "Arabic",
     "enName": "English"
   },
+  "chapters": {
+    "add": "Add chapters",
+    "edit": "Edit chapters",
+    "addNote": "You added this book, so you can say how it’s divided. Everyone will see it.",
+    "editNote": "You can change these until someone uses them for their place, a thought or a club.",
+    "everyone": "Everyone who opens this book on NADI will see these, and new clubs start from them.",
+    "saved": "The chapters are saved. Everyone now sees them on this book.",
+    "error": "The chapters weren’t saved. What you typed is still here.",
+    "loadFailed": "The chapters didn’t open. Trying again may be enough.",
+    "fixed": "You added this book’s chapters. They can’t change now, because someone’s place, thought or club depends on them."
+  },
   "section": {
     "mayReveal": "These names may give something away. Hide each one until a reader gets there.",
     "beforeStart": "Before you start",
@@ -91,6 +102,7 @@
     "updated": "Your place is now \u2068{section}\u2069.",
     "order": "{current} of {total} in reading order",
     "finishBook": "I finished the book",
+    "sectionsChanged": "This book’s sections have just changed. Choose a section again.",
     "private": "Nobody sees your place unless you choose to show it on your profile."
   },
   "home": {
@@ -189,6 +201,7 @@
     "saving": "Saving…",
     "saved": "Thought saved at \u2068{section}\u2069. Only you can see it.",
     "saveError": "Your thought wasn’t saved. The text is still here.",
+    "sectionsChanged": "This book’s sections have just changed, so your thought wasn’t saved. The text is still here. Choose a section again.",
     "unsaved": "Not saved yet",
     "count": "{count, plural, =0 {No thoughts} one {# thought} other {# thoughts}}",
     "emptyTitle": "The first page is blank",
@@ -211,7 +224,7 @@
     "guestBody": "Save a thought at any chapter. It stays private, and comes back to you when you finish.",
     "guestAction": "Sign in to add it to your shelf",
     "sectionCount": "{count, plural, =0 {No chapters listed} one {# chapter} other {# chapters}}",
-    "namedSections": "Named sections",
+    "sectionsUnset": "Chapters not set yet",
     "noSections": "This book has no sections listed yet. You can name a place yourself, such as “Opening section”.",
     "customPlace": "Name your place",
     "clubsTitle": "Clubs for this book",

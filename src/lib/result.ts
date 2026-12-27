@@ -1,6 +1,6 @@
 export const errorCodes = [
   'not_signed_in', 'not_allowed', 'not_found', 'invalid_input', 'rate_limited', 'unexpected',
-  'invalid_section', 'sections_exist', 'different_book', 'book_not_finished',
+  'invalid_section', 'sections_in_use', 'different_book', 'book_not_finished',
   'membership_removed', 'club_archived', 'post_removed',
   'wrong_credentials', 'email_not_confirmed', 'weak_password', 'same_password',
   'cover_removed', 'covers_unavailable',

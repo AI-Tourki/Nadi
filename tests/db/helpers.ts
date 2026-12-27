@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { createClient } from '@supabase/supabase-js'
 import type { Database } from '@/lib/database.types'
@@ -26,6 +26,22 @@ export const deleteAuthUser = async (id: string) => {
 
 /** SQL as the database administrator, which is how the owner removes a cover. Always the local database. */
 export const asOwner = (sql: string) => execFileSync('npx', ['supabase', 'db', 'query', sql], { stdio: ['ignore', 'pipe', 'pipe'] })
+
+/** Runs SQL and keeps its transaction open for two seconds, so a test can act while its locks are held. */
+export function asOwnerSlowly(sql: string) {
+  const name = `slow-${randomUUID().slice(0, 8)}`
+  const done = new Promise<void>((resolve, reject) => {
+    execFile('npx', ['supabase', 'db', 'query', `do $do$ begin ${sql}; perform set_config('application_name', '${name}', false); perform pg_sleep(2); end $do$`],
+      (error) => { if (error) reject(error); else resolve() }).stdin?.end()
+  })
+  const begun = (async () => {
+    for (let i = 0; i < 20; i++) {
+      if (asOwner(`select count(*) as running from pg_stat_activity where application_name = '${name}'`).toString().includes('"running": 1')) return
+    }
+    throw new Error('The slow transaction never started.')
+  })()
+  return { begun, done }
+}
 
 export type TestUser = { id: string; email: string; password: string; db: Db; reader: { userId: string; guestPlaces: Record<string, string> } }
 

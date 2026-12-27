@@ -83,7 +83,7 @@ describe('writing thoughts', () => {
   it('should refuse a section of a different book', async () => {
     const place = { sectionId: await bookSection(ANIMAL_FARM, 2) }
     await expect(saveThought(reader.db, { clientId: randomUUID(), shelfEntryId: shelfId, body: 'x', place })).rejects.toThrow('invalid_section')
-    await expect(setPlace(reader.db, { shelfEntryId: shelfId, place })).rejects.toThrow('not_found')
+    await expect(setPlace(reader.db, { shelfEntryId: shelfId, place })).rejects.toThrow('invalid_section')
   })
 
   it('should move an entry only when the reader changes its place', async () => {

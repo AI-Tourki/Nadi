@@ -135,6 +135,9 @@ Omit the line when a book has no ordered sections.
 ## Surface notes
 
 - **Spoilers.** Gated text is absent, not blurred. In the prototypes each state is a separate `<template>`. Say which section is hidden; never say how many discussions or give a title. "Reveal it this once" does not change the reader's saved place; "I've reached" does.
+- **Chapters added later.** A book without them says "Chapters not set yet". Only the reader who added it sees "Add chapters", with the same fields as adding a book, minus "I'm not sure yet",
+  and is told that everyone will see them. "Edit chapters" stays until someone uses them; then a plain note says why they are fixed, with no disabled button. Others see no control and
+  can still name their place themselves. If the chapters change while someone is writing, their text stays and they choose the section again. No prototype shows this.
 - **Finding a cover** (`book-cover`). Only the reader who added the book sees "Find a cover". The sentence about Open Library sits under the button, before anything is sent,
   and it must stay true: the server does the search, sending only title and author, and candidate pictures come through NADI, never straight from Open Library to the browser.
   - Choosing is one press per candidate. The button's accessible description is that candidate's title, year and language, since every button reads the same.
@@ -147,6 +150,8 @@ Omit the line when a book has no ordered sections.
     next, and the button and message say so. A cover taken down for its rights holder is never offered again (`cover.removed`).
 - **Host reports.** Hosts read too. If the reported post is beyond the host's own place, ask before showing it (`host.beyondPlace`).
 - **Club page.** Order on phones: club, join, place, discussions, later sections, rules. The participation sentence always sits under the join button.
+- **Creating a club.** The book may be chosen first or last. Searching, choosing and changing it keep everything typed; only the sections follow the new book.
+  Nothing is saved in the browser, since rules and descriptions should not stay on a shared computer.
 - **Sharing.** Original on wheat, copy on sage, side by side. A thread needs a title, so offer the thought's first words, editable. The publish button names the club.
 - **Finished book.** Both texts get the same size and space. The original has no edit control here. The elapsed time appears only once both exist. With no earlier thought, the page asks an open question and never invents one.
 - **Profile.** Hidden things are not announced to visitors. Only the owner sees "Your shelf is hidden from others".

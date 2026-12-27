@@ -67,6 +67,8 @@ export function ReadingPlace({ shelfEntryId, bookId, sections, sectionId, label 
   const [draft, setDraft] = useState(() => draftFrom(sections, sectionId, label))
   const [missing, setMissing] = useState(false)
   const [updated, setUpdated] = useState<string | null>(null)
+  // The book's sections were replaced meanwhile: a choice among the old ones is void.
+  if (draft.sectionId && draft.sectionId !== sectionId && !sections.some((s) => s.id === draft.sectionId)) setDraft(draftFrom(sections, sectionId, label))
   const current = sections.find((s) => s.id === sectionId)
   const here = current ? nameOf(current) : label
 
@@ -95,7 +97,7 @@ export function ReadingPlace({ shelfEntryId, bookId, sections, sectionId, label 
           {t('progress.finishBook')}
         </Button>
       </>}>
-        <FailureMsg failure={failure} title={t('errors.generic')} />
+        <FailureMsg failure={failure} title={t(failure?.error === 'invalid_section' ? 'progress.sectionsChanged' : 'errors.generic')} />
         <PlaceField label={t('section.choose')} sections={sections} value={draft} onValue={setDraft}
           error={missing && !placeFrom(draft) ? t('validation.sectionRequired') : null} />
         <p className="note soft">{t('progress.private')}</p>
