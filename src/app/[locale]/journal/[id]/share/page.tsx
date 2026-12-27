@@ -23,8 +23,8 @@ export default async function SharePage({ params }: PageProps<'/[locale]/journal
   const targets = await getShareTargets(db, userId, bookId)
   if (!targets.length) {
     return (
-      <div className="wrap page">
-        <Empty as="h1" art="club-empty" title={t('share.noClubTitle')} body={t('share.noClubBody')}>
+      <div className="wrap pad">
+        <Empty as="h1" art="one" title={t('share.noClubTitle')} body={t('share.noClubBody')}>
           <Link className="btn" href={`/books/${bookId}`}>{t('share.findClub')}</Link>
           <Link className="btn sec" href={{ pathname: '/clubs/new', query: { book: bookId } }}>{t('nav.createClub')}</Link>
         </Empty>
@@ -32,7 +32,7 @@ export default async function SharePage({ params }: PageProps<'/[locale]/journal
     )
   }
   return (
-    <div className="wrap page stack g2">
+    <div className="wrap pad">
       <ShareForm bookId={bookId} entry={{
         id, body: entry.body, bookSectionId: entry.book_section_id,
         at: entry.kind === 'reflection' ? t('journal.reflectionTag') : pick(locale, entry.section_label_ar, entry.section_label_en),

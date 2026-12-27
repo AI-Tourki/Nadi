@@ -4,27 +4,30 @@ import type { SectionView } from '@/lib/spoilers'
 import { firstWords } from '@/lib/text'
 import type { ThreadSummary } from '@/server/clubs'
 import { Icon } from '../icon'
-import { Name, useSectionName, Who } from '../ui'
+import { Avatar, Here, Name, useSectionName, Who } from '../ui'
 
+/** One discussion as a speech bubble, with its author under the tail. The whole bubble is the link. A pinned one is filled and larger. */
 export function ThreadRow({ clubId, thread, section, revealed = false }: { clubId: string; thread: ThreadSummary; section: SectionView; revealed?: boolean }) {
   const t = useTranslations()
   const nameOf = useSectionName()
   const title = thread.title ?? (thread.excerpt && firstWords(thread.excerpt))
   return (
-    <li className="stack g05">
-      <div className="row note">
-        <b style={{ color: 'var(--color-fig)', fontWeight: 600 }}><bdi>{nameOf(section)}</bdi></b>
-        {thread.pinned && <span className="who"><Icon name="pin" />{t('club.pinned')}</span>}
-        {thread.visibility === 'public' && !thread.removedBy && <Who audience="public" />}
-      </div>
-      <h3>
-        <Link className="t-link" href={`/clubs/${clubId}/threads/${thread.id}${revealed ? '?reveal=1' : ''}`}>
-          {title ? <Name>{title}</Name> : <span className="soft">{t(thread.removedBy === 'host' ? 'thread.removedByHost' : 'thread.removedByAuthor')}</span>}
-        </Link>
-      </h3>
-      <p className="note soft">
-        {thread.author && <><Name>{thread.author.name}</Name> <span aria-hidden="true">·</span> </>}
-        {thread.replyCount === null ? t('thread.visitorTitle') : t('club.replyCount', { count: thread.replyCount })}
+    <li className={thread.pinned ? 'lead-post' : undefined}>
+      <article className={thread.pinned ? 'bubble' : 'bubble plain'}>
+        <p className="facts">
+          <Here>{nameOf(section)}</Here>
+          {thread.pinned && <span><Icon name="pin" />{t('club.pinned')}</span>}
+          {thread.visibility === 'public' && !thread.removedBy && <Who audience="public" />}
+        </p>
+        <h3>
+          <Link href={`/clubs/${clubId}/threads/${thread.id}${revealed ? '?reveal=1' : ''}`}>
+            {title ? <Name>{title}</Name> : t(thread.removedBy === 'host' ? 'thread.removedByHost' : 'thread.removedByAuthor')}
+          </Link>
+        </h3>
+      </article>
+      <p className="by">
+        {thread.author && <><Avatar name={thread.author.name} url={thread.author.avatarUrl} /><Name>{thread.author.name}</Name></>}
+        <span className="note">{thread.replyCount === null ? t('thread.visitorTitle') : t('club.replyCount', { count: thread.replyCount })}</span>
       </p>
     </li>
   )

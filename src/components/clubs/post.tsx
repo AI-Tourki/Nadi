@@ -7,7 +7,7 @@ import { setPlaceInClub } from '@/server/actions/clubs'
 import { createReply, editReply, editThread, pinThread, removeOwnPost, reportPost } from '@/server/actions/threads'
 import type { Person } from '@/server/people'
 import { Button, Dialog, FailureMsg, LinkButton, MoreMenu, Radios, TextArea, TextField } from '../form'
-import { Avatar, Msg, PersonLink, Prose } from '../ui'
+import { Avatar, Msg, Name, PersonLink, Prose } from '../ui'
 import { useClientId, useSubmit } from '../use-submit'
 import { AudienceField, type Audience } from './thread-form'
 
@@ -17,18 +17,9 @@ type Post = {
 }
 type Rights = { own: boolean; mayEdit: boolean; mayReport: boolean; mayPin: boolean; pinned: boolean; isCopy: boolean }
 
-export function Byline({ author, createdAt, edited }: { author: Person | null; createdAt: string; edited: boolean }) {
+function Written({ at, edited }: { at: string; edited: boolean }) {
   const t = useTranslations('common')
-  const format = useFormatter()
-  return (
-    <div className="row" style={{ flexWrap: 'nowrap' }}>
-      {author && <Avatar name={author.name} url={author.avatarUrl} />}
-      <div className="grow">
-        {author && <><PersonLink person={author} /><br /></>}
-        <span className="note soft">{format.dateTime(new Date(createdAt), { dateStyle: 'long' })}{edited && ` · ${t('edited')}`}</span>
-      </div>
-    </div>
-  )
+  return <time className="note" dateTime={at}>{useFormatter().dateTime(new Date(at), { dateStyle: 'long' })}{edited && ` · ${t('edited')}`}</time>
 }
 
 /** The words of a discussion or a reply, with what this person may do about them. */
@@ -62,17 +53,11 @@ export function PostBody({ post, rights, heading, children }: { post: Post; righ
       {rights.own && <LinkButton look="bad" onClick={() => open('delete')}>{t(rights.isCopy ? 'share.removeCopy' : 'common.delete')}</LinkButton>}
     </MoreMenu>
   )
-  const byline = <Byline author={post.author} createdAt={post.createdAt} edited={post.edited} />
-  return (
+  const written = <Written at={post.createdAt} edited={post.edited} />
+  const avatar = post.author && <Avatar name={post.author.name} url={post.author.avatarUrl} />
+  const news = <>{notice && <Msg title={notice} />}{mode === 'read' && <FailureMsg failure={failure} title={t('errors.generic')} />}</>
+  const dialogs = (
     <>
-      {isReply
-        ? <div className="row between" style={{ flexWrap: 'nowrap', alignItems: 'start' }}>{byline}{menu}</div>
-        : <><div className="row between" style={{ flexWrap: 'nowrap' }}>{heading}{menu}</div>{post.title && <h1 dir="auto"><bdi>{post.title}</bdi></h1>}{byline}</>}
-      {notice && <Msg title={notice} />}
-      {mode === 'read' && <FailureMsg failure={failure} title={t('errors.generic')} />}
-      {mode === 'edit' ? <EditPost post={post} onDone={close} />
-        : isReply ? <Prose>{post.body}</Prose> : <Prose className="read text-[1.625rem]">{post.body}</Prose>}
-      {children}
       <Dialog open={mode === 'delete'} onClose={close}
         title={rights.isCopy ? t('share.removeTitle', { club: post.clubName }) : t(isReply ? 'thread.deleteReplyTitle' : 'thread.deleteThreadTitle')}
         actions={<Button look="bad" pending={pending} onClick={remove}>{t(rights.isCopy ? 'share.removeCopy' : 'common.delete')}</Button>}>
@@ -80,6 +65,37 @@ export function PostBody({ post, rights, heading, children }: { post: Post; righ
         <p>{t(rights.isCopy ? 'share.removeBody' : isReply ? 'thread.deleteReplyBody' : 'thread.deleteThreadBody')}</p>
       </Dialog>
       <ReportDialog open={mode === 'report'} onClose={close} threadId={post.threadId} replyId={post.replyId} onSent={() => { close(); setNotice(t('report.sent')) }} />
+    </>
+  )
+  if (isReply) {
+    return (
+      <>
+        {avatar ?? <span />}
+        <div className="said">
+          <p className="by">{post.author && <b><PersonLink person={post.author} /></b>}{written}</p>
+          {news}
+          {mode === 'edit' ? <EditPost post={post} onDone={close} /> : <Prose>{post.body}</Prose>}
+          {dialogs}
+        </div>
+        {menu}
+      </>
+    )
+  }
+  return (
+    <>
+      {news}
+      {mode === 'edit' ? <EditPost post={post} onDone={close} /> : (
+        <article className="post">
+          <div className="bubble">
+            <div className="tag-row">{heading}{menu}</div>
+            {post.title && <h1><Name>{post.title}</Name></h1>}
+            <Prose className="lead">{post.body}</Prose>
+          </div>
+          <p className="by">{avatar}{post.author && <PersonLink person={post.author} />}{written}</p>
+          {children}
+        </article>
+      )}
+      {dialogs}
     </>
   )
 }
@@ -98,7 +114,7 @@ function EditPost({ post, onDone }: { post: Post; onDone: () => void }) {
     submit(() => (replyId ? editReply({ replyId, body }) : editThread({ threadId, title, body, visibility })), onDone)
   }
   return (
-    <form className="stack" noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
+    <form className={post.replyId ? 'reply' : 'card'} noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
       <FailureMsg failure={failure} title={t(post.replyId ? 'thread.replyError' : 'thread.publishError')} />
       {!post.replyId && <TextField label={t('thread.titleLabel')} optional value={title} onValue={setTitle} maxLength={120} />}
       <TextArea label={t(post.replyId ? 'thread.replyLabel' : 'thread.bodyLabel')} rows={4} value={body} onValue={setBody} maxLength={post.replyId ? 5000 : 10000}
@@ -143,11 +159,11 @@ export function ReplyForm({ threadId, sectionName }: { threadId: string; section
     if (body.trim()) submit(() => createReply({ clientId, threadId, body }), () => { setBody(''); renewClientId(); setSent(true) })
   }
   return (
-    <form className="stack" noValidate onSubmit={(e) => { e.preventDefault(); reply() }}>
+    <form className="reply" noValidate onSubmit={(e) => { e.preventDefault(); reply() }}>
       {sent && <Msg title={t('thread.replied')} />}
       <FailureMsg failure={failure} title={t(failure?.error === 'not_allowed' ? 'club.readOnly' : 'thread.replyError')} />
       <TextArea label={t('thread.replyLabel')} value={body} onValue={setBody} maxLength={5000} error={missing && !body.trim() && t('validation.textRequired')} />
-      <p className="note soft">{t('thread.replySpoilerNote', { section: sectionName })}</p>
+      <p className="note">{t('thread.replySpoilerNote', { section: sectionName })}</p>
       <Button type="submit" pending={pending} pendingLabel={t('thread.publishing')}>{t('thread.reply')}</Button>
     </form>
   )
@@ -159,7 +175,7 @@ export function ReachedButton({ clubId, sectionId, label }: { clubId: string; se
   const { submit, pending, failure } = useSubmit()
   return (
     <>
-      <Button pending={pending} onClick={() => submit(() => setPlaceInClub({ clubId, sectionId }))}>{label}</Button>
+      <Button look="paper" pending={pending} onClick={() => submit(() => setPlaceInClub({ clubId, sectionId }))}>{label}</Button>
       <FailureMsg failure={failure} title={t('generic')} />
     </>
   )

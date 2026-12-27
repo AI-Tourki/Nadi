@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { PostBody, ReachedButton, ReplyForm } from '@/components/clubs/post'
 import { Icon } from '@/components/icon'
-import { BackLink, Empty, Who } from '@/components/ui'
+import { BackLink, Empty, Here, Msg, Who } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
 import { idParam, one } from '@/lib/params'
 import { createClient, currentUserId } from '@/lib/supabase/server'
@@ -32,7 +32,7 @@ export default async function ThreadPage({ params, searchParams }: Props) {
 
   if (page.state === 'unavailable') {
     return (
-      <div className="wrap page">
+      <div className="wrap pad">
         <Empty as="h1" art="door" title={t('thread.membersOnlyTitle')} body={t('thread.membersOnlyBody')}>
           <Link className="btn" href={`/clubs/${id}`}>{t('thread.seeClub')}</Link>
         </Empty>
@@ -47,13 +47,14 @@ export default async function ThreadPage({ params, searchParams }: Props) {
     const current = page.sections.find((s) => s.position === page.place)
     return (
       <Column club={club}>
-        <section className="panel shared stack">
-          <h1 style={{ fontSize: 'var(--text-title)' }}>{current ? t('spoiler.revealTitle', { section }) : t('spoiler.revealTitleUnknown')}</h1>
-          <p>{current ? t('spoiler.revealBody', { current: nameOf(current) }) : t('spoiler.revealBodyUnknown')}</p>
-          <div className="stack g05" style={{ justifyItems: 'start' }}>
+        <section className="closed gate">
+          <span className="shut" aria-hidden="true"><Icon name="shut" /></span>
+          <h1>{current ? t('spoiler.revealTitle', { section }) : t('spoiler.revealTitleUnknown')}</h1>
+          <p className="lead">{current ? t('spoiler.revealBody', { current: nameOf(current) }) : t('spoiler.revealBodyUnknown')}</p>
+          <div className="row">
             {current && page.section && <ReachedButton clubId={id} sectionId={page.section.id} label={t('spoiler.reached', { section })} />}
-            <Link className="btn sec" href={`${here}?reveal=1`} prefetch={false}>{t('spoiler.revealOnce')}</Link>
-            <Link className="link" href={`/clubs/${id}`}>{t('spoiler.goBack')}</Link>
+            <Link className="btn line" href={`${here}?reveal=1`} prefetch={false}>{t('spoiler.revealOnce')}</Link>
+            <Link className="link light" href={`/clubs/${id}`}>{t('spoiler.goBack')}</Link>
           </div>
         </section>
       </Column>
@@ -67,17 +68,13 @@ export default async function ThreadPage({ params, searchParams }: Props) {
   return (
     <Column club={club}>
       {page.revealed && (
-        <div className="msg wait" role="status">
-          <Icon name="eye" />
-          <div className="grow row between"><p>{t('spoiler.revealed', { section })}</p><Link className="link" href={here}>{t('spoiler.hideAgain')}</Link></div>
-        </div>
+        <Msg kind="eye" title={t('spoiler.revealed', { section })}><Link className="link" href={here}>{t('spoiler.hideAgain')}</Link></Msg>
       )}
-      <article className="stack">
-        {thread.body === null ? (
-          <>
-            <b className="note" style={{ color: 'var(--color-fig)' }}><bdi>{section}</bdi></b>
-            <h1 className="soft" style={{ fontSize: 'var(--text-title)' }}>{t(thread.removed_by === 'host' ? 'thread.removedByHost' : 'thread.removedByAuthor')}</h1>
-          </>
+      {thread.body === null ? (
+          <article className="post stack">
+            <p><Here>{section}</Here></p>
+            <h1 className="quiet">{t(thread.removed_by === 'host' ? 'thread.removedByHost' : 'thread.removedByAuthor')}</h1>
+          </article>
         ) : (
           <PostBody key={thread.edited_at} post={{
             ...shared, replyId: null, title: thread.title, body: thread.body, author: thread.author,
@@ -86,26 +83,25 @@ export default async function ThreadPage({ params, searchParams }: Props) {
             own: own(thread.author?.id), mayEdit: own(thread.author?.id) && page.canStart, isCopy: page.fromJournalEntryId !== null,
             mayReport: open && reader.userId !== null && !own(thread.author?.id), mayPin: open && membership === 'host', pinned: thread.pinned_at !== null,
           }} heading={
-            <div className="row note"><b style={{ color: 'var(--color-fig)' }}><bdi>{section}</bdi></b><Who audience={thread.visibility === 'public' ? 'public' : 'members'} /></div>
+            <p className="facts"><Here>{section}</Here><Who audience={thread.visibility === 'public' ? 'public' : 'members'} /></p>
           }>
-            {page.fromJournalEntryId && <p className="note who"><Icon name="lock" />{t('thread.fromJournal')}</p>}
+            {page.fromJournalEntryId && <p className="who wide"><Icon name="lock" />{t('thread.fromJournal')}</p>}
           </PostBody>
         )}
-      </article>
       {!replies ? (
-        <section className="panel shared stack">
+        <section className="ours">
           <h2>{t('thread.visitorTitle')}</h2>
           <p>{t('thread.visitorBody')}</p>
           <Link className="btn" href={`/clubs/${id}`}>{t('thread.seeClub')}</Link>
         </section>
       ) : (
-        <section className="stack">
+        <section>
           <h2>{replies.length ? t('club.replyCount', { count: replies.filter((r) => r.body !== null).length }) : t('thread.noReplies')}</h2>
           {replies.length > 0 ? (
-            <ul className="rows">
+            <ul className="replies">
               {replies.map((reply) => (
-                <li key={`${reply.id}${reply.edited_at}`} className="stack">
-                  {reply.body === null ? <p className="soft">{t(reply.removed_by === 'host' ? 'thread.removedByHost' : 'thread.removedByAuthor')}</p> : (
+                <li key={`${reply.id}${reply.edited_at}`} className={reply.body === null ? 'gone' : undefined}>
+                  {reply.body === null ? <p className="note">{t(reply.removed_by === 'host' ? 'thread.removedByHost' : 'thread.removedByAuthor')}</p> : (
                     <PostBody post={{
                       ...shared, replyId: reply.id, title: null, body: reply.body, author: reply.author,
                       createdAt: reply.created_at, edited: reply.edited_at !== null, visibility: 'members',
@@ -117,7 +113,7 @@ export default async function ThreadPage({ params, searchParams }: Props) {
                 </li>
               ))}
             </ul>
-          ) : page.canReply && <p>{t('thread.noRepliesBody')}</p>}
+          ) : page.canReply && <p className="lead">{t('thread.noRepliesBody')}</p>}
           {page.canReply && thread.body !== null ? <ReplyForm threadId={threadId} sectionName={section} />
             : !open ? <p>{t('club.archivedBody')}</p> : !page.canReply && <p>{t('club.readOnly')}</p>}
         </section>
@@ -128,8 +124,6 @@ export default async function ThreadPage({ params, searchParams }: Props) {
 
 function Column({ club, children }: { club: { id: string; name: string }; children: React.ReactNode }) {
   return (
-    <div className="wrap page">
-      <div className="measure stack g2" style={{ marginInline: 'auto' }}><BackLink href={`/clubs/${club.id}`}>{club.name}</BackLink>{children}</div>
-    </div>
+    <div className="wrap thread"><BackLink href={`/clubs/${club.id}`}>{club.name}</BackLink>{children}</div>
   )
 }
