@@ -1,12 +1,14 @@
 # NADI, new look: direction
 
-Step 1 of the bold style: guest home, club, finished-book reflection. Open `prototypes/index.html`. No server or network is needed.
-The live app still uses `docs/design/tokens.css`. Nothing here changes it. If the owner approves, this file replaces `docs/design/DESIGN.md` for looks; its rules on spoilers, copy and right-to-left stay.
+Every screen of the bold style: 17 screens, 207 states, Arabic and English. Open `prototypes/index.html`. No server or network is needed.
+The live app still uses `docs/design/tokens.css`. Nothing here changes it. When it is built, this file replaces `docs/design/DESIGN.md` for looks; its rules on spoilers, copy and right-to-left stay.
+The order to build in is in `HANDOVER.md`.
 
 ## The idea
 
 **The book is the table.** The main picture is an open book on four legs, with mismatched empty seats around it. It says "club" with no photographs of people and it is
-still true on a day with no members. An empty club shows the same table with one chair.
+still true on a day with no members. An empty club shows the same table with one chair. The same world supplies the rest: a shelf with a gap (nothing found), a book that is a door (signing in, members only, account deleted),
+a pencil (no journal yet) and a chair knocked over (the page stopped working).
 
 **Private is written by hand. Shared is printed.** That one rule carries the whole system.
 
@@ -45,7 +47,7 @@ Computed WCAG 2 ratios, rounded down. Text needs 4.5; control borders and focus 
 | error | 6.33 | 6.57 | 5.25 | 5.92 | 4.16, do not use | 6.04 | 5.39 | 5.50 |
 | **lime** | **1.17** | **1.21** | **1.02** | **1.09** | **1.29** | **1.11** | | **1.02** |
 
-White is 8.57 on blue, 12.07 on deep blue, 6.67 on error, 19.33 on ink. Lime is 6.92 on blue and 15.62 on ink, so it is the focus ring on both.
+White is 8.95 on the busy button (`soft`), 8.57 on blue, 12.07 on deep blue, 6.67 on error, 19.33 on ink. Lime is 6.92 on blue and 15.62 on ink, so it is the focus ring on both.
 Ink on the cover inks: tomato 6.05, lilac 8.36, mint 12.76, sand 13.94.
 
 Lime is invisible to many people on cream, so it always has a partner: the current tab is also heavier and has `aria-current`, the reading line has an ink edge and round ends, and chips carry ink words.
@@ -62,10 +64,12 @@ No letter-spacing, no capitals by style, no italics. Body line height is 1.7 Ara
 
 ## The marker
 
-- It is one pen. It marks the words that matter in one headline per section, the reading line, and "you are here". It is not used to decorate.
+- It is one pen. It marks the end of a page title in our own words, the book on the reflection page, the reading line, and "you are here". It is not used to decorate.
 - **Any length:** a stroke is three pieces. The ends keep their shape and only the middle stretches (`strokes` in `src/shapes.mjs`). It wraps with its words.
 - **Never through a letter:** the distance below the line follows the letters. `depth()` sorts a phrase into six kinds, from words that sit on the line (`كتاب`) to final ج ع ي and kasra marks.
-- Under two characters there is no stroke. In a very large headline, put the marked words last so the stroke has clear space under it.
+- When the last word of a title has four letters or fewer, the word before it is marked too, so the stroke is never a stub. Under two characters there is no stroke.
+- Names people typed are not marked, except the finished book. Desk pages (below) have no stroke at all.
+- In a very large headline, put the marked words last so the stroke has clear space under it.
 - The second form, the swipe, passes behind the letters. Ink on lime is 15.62, so it never hurts reading. Only the wordmark uses it.
 - Three spark lines appear in the main picture and when a reflection has been saved. Nowhere else.
 
@@ -81,19 +85,46 @@ No letter-spacing, no capitals by style, no italics. Body line height is 1.7 Ara
 
 ## Components
 
-- **Buttons** 52px, radius 16, blue. On blue and ink surfaces they are paper. Secondary has a blue outline. Links are underlined and 44px tall.
-- **Fields** 52px or more, 2px violet border, label always above. The search field on the home page is 60px.
+- **Buttons** 52px, radius 16, blue. On blue and ink surfaces they are paper. Secondary has a blue outline, destructive is red, "review deletion" is a red outline. Links are underlined and 44px tall.
+  While working: grey-violet, a small turning ring, the "-ing" label, `aria-disabled`.
+- **Fields** 52px or more, 2px violet border, label above, help below, error below that with an icon and a red border.
+- **Choices** (radio buttons and checkboxes) are rows between thin rules, not boxes. The chosen one is heavier as well as filled.
+- **Three-way switch** (shelf status, interface language): one outlined bar, the chosen part solid blue.
+- **Tabs**: the current one is lime and heavier. On a wide screen they stand at the side. Counts are white on ink.
+- **Messages** sit beside what they concern: ink outline for done and waiting, red tint for failed. Tick, clock, eye or warning sign says which.
 - **Bubbles**: the pinned question is filled and very large; the others are outlined. The whole bubble is one link.
+- **Public panel**: pale lime, rounded, no tail. The book page's clubs and the "what people read before joining" preview.
+- **Calm lists** (activity, members, requests, your clubs): thin rules, no cards. New items have a blue dot and heavier words.
 - **Reading line**: the part read is inked. On the reflection page the ink runs from the first thought to the end of the book.
-- **Beyond your place** is the only ink-black block, so the boundary is unmistakable. It gives no title and no count.
+- **Beyond your place** is the only ink-black block, on the club page and in front of a discussion. It gives no title and no count.
 - **Avatars** without a photo are a heavy first letter on a cover ink.
+- **Empty pages**: cut-out, large heading, one sentence, the next step the person may take. Never red.
 - **Focus**: 3px violet with a 3px gap, lime on blue and ink.
+
+### A cover on its way
+
+NADI's own poster for that book stands in the frame from the first paint. It blinks gently every 1.6s with a small ring turning on it, starting after 0.2s, and the published picture then takes its place. The frame never changes size.
+
+- Never grey and never empty. While searching, before any title is known, the posters have shapes and no words.
+- A book with no published cover has nothing to wait for, so its poster is still from the start.
+- In the finder, each candidate waits behind a poster with its own title. It cannot be chosen until its picture has appeared.
+- With reduced motion, a still clock on a paler poster replaces the blinking and the ring.
+
+### Loud pages and desk pages
+
+The style is loud where people arrive, read and talk, and quiet where they work. Host tools and settings are **desk pages**: a smaller title, no marker stroke, no cut-outs, no torn paper, calm lists, one column of 44rem beside the tabs.
+Tried the loud way, every row competed with every other and the one action that mattered was hard to find. Three things stay, because they carry meaning: the lime tab, the bubble around a reported post, and the red frame around account deletion.
+Forms (add a book, create a club, new discussion) sit between the two: a marked title, then calm rows.
 
 ## The reflection page
 
 The two thoughts are two halves of one torn sheet. Before the reader answers, the halves lie apart and the second leans. When the answer is saved they slide together and a strip of lime tape
 closes the tear, with the time between them written on it. It is the boldest idea in the product, but around the words there is only plain paper. Both halves always use the same text size, so neither thought outranks the other.
 Only the paper leans; words and fields stay level.
+
+## Sharing a thought
+
+The original lies on the reader's side, in handwriting on torn paper. The copy is a form inside a speech bubble, in print. The paper overlaps the bubble's edge, so one leads into the other. The label in the bubble changes from people to globe with the audience.
 
 ## Motion
 
@@ -111,19 +142,23 @@ One moment per screen: the marker draws itself under the headline (0.55s), or th
 | One weight of page throughout | Full-width violet, blue and black areas | A rhythm on long phone pages |
 | Every card alike | A scrap per club | Clubs for the same book can be told apart |
 
-## Headline options
+## Homepage words
 
-None of the Arabic addresses the reader as male or female.
+Decided by the owner on 2026-12-27. The Arabic is used exactly as written. Its spelling is deliberate Gulf Arabic (نقراها, تقراه): do not correct it.
 
-1. **ناسك على بُعد فصل** / One chapter away from your people. *Recommended and shown.* Warm and spoken, and "a chapter away" is how NADI really works: people meet at a chapter.
-2. **كتابك يعرف ناسه** / Your book knows its people. Closest in sound to «لقّ كتابك وناسك». It hints at matching, which NADI does not do.
-3. **رأيك الأول يستاهل رجعة** / Your first opinion deserves a second look. Sells the journal and works for a reader alone. More Gulf in tone.
+| | Arabic | English |
+|---|---|---|
+| Headline | الكتب تحلى لما نقراها **مع بعض** | Books are better when we read them **together** |
+| Lead | منصّة لأندية القراءة. اختر كتابك وانضم لنادٍ تقراه وتناقشه مع أعضائه. | A home for book clubs. Choose your book, then join a club that’s reading it and talk it over with its members. |
+| Main button | استكشف الأندية | Explore clubs |
 
-Option 1 speaks of clubs first. On launch day there may be none, so the sentence under it names the private journal first.
+The marker sits under the bold words. They end the headline, so the stroke has clear space.
+The button opens Discover on clubs. Search stays under it with a quieter button. The private journal, which the lead no longer mentions, has its own section: "One thought, twice" now opens by saying that it works without a club.
+Before the first club opens, the page says so, and the button leads to an invitation to start one.
 
 ## Seen in the references, not designed
 
-Worth taking to the owner:
+Not approved, so not in these screens. Worth taking to the owner:
 
 - **Genre filters**: worth it once there are roughly 50 books; before that they lead to empty lists.
 - **A reading plan by chapter, without dates**: gives a club a shared pace, and suits people who read weeks apart.
@@ -140,14 +175,18 @@ Not recommended:
 
 ## Checked
 
-- 17 states in 2 languages at 320, 375, 768 and 1280px, 136 combinations: no sideways scroll, clipped headings or targets under 44px, and no axe violations. Axe cannot read contrast through torn paper; the table above covers it.
-- The marker against 999 Arabic and 1,375 English words and phrases, mostly from `messages/`, at two weights: no stroke touches a letter. The first run found 26 that did, which is how the distances were set.
-- 864 keyboard stops: each has a visible focus ring, and none sits under the bottom bar.
-- Arabic guest home on a phone: about 420 KB with every font and picture, before any app code.
+In Chrome, on the final build:
 
-Not checked: Safari, Firefox, a real phone, a screen reader, and a second Arabic reader for the headlines.
+- 207 states in 2 languages at 320, 375, 768, 900, 1152 and 1280px, 2,484 combinations: no sideways scroll, clipped or overlapping text, broken pictures, or targets under 44px (links inside a sentence excepted), and no axe violations.
+  Axe cannot read contrast through torn paper; the table above covers it.
+- 11,420 keyboard stops: each has a visible focus ring, and none sits under the bottom bar. 332 dialog openings: each fits, takes focus and closes with Escape. Every link and button leads to a screen or state that exists.
+- The marker against 999 Arabic and 1,375 English words and phrases, mostly from `messages/`, at two weights: no stroke touches a letter.
+- Every state looked at by eye: Arabic at 375px, English at 1280px. The other pairings only where a screen was new or had changed.
+
+Not checked: Safari, Firefox, a real phone, a screen reader, and a second Arabic reader for the one new Arabic line that is ours (`home.journal`).
 
 ## Changing the prototypes
 
 Edit `prototypes/src/`, then run `node docs/design/v2/prototypes/src/build.mjs`. HTML and `assets/v2.css` are generated. Words come from `messages/`; the new ones are in `src/copy.mjs`.
+Pages are in `pages.mjs` (homes, Discover, add a book), `pages-book.mjs`, `pages-club.mjs` and `pages-account.mjs`; shared pieces in `kit.mjs`; shapes in `shapes.mjs`.
 The build borrows its message reader from `docs/design/prototypes/src/kit.mjs`, and published covers load from `public/art/covers/`. If the folder is moved, the generated covers show instead.

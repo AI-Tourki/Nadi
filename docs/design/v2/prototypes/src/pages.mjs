@@ -1,70 +1,85 @@
-import { copy, replies } from './copy.mjs'
-const ART = '../assets/art'
-const pic = (n, w, h) => `<img src="${ART}/${n}.webp" width="${w}" height="${h}" alt="">`
+// Guest home, reader home, Discover, adding a book.
+const pic = (n, w, h) => `<img src="../assets/art/${n}.webp" width="${w}" height="${h}" alt="">`
 
 /** Two halves of one sheet. Apart while the second is unwritten, taped together once it is. */
-const sheet = (k, first, second, o = {}) => `<div class="sheet ${o.cls ?? ''}">${o.tape ? `<p class="tape"><span>${o.tape}</span></p>` : ''}<div class="half one">${first}</div><div class="half two">${second}</div></div>`
+export const sheet = (first, second, o = {}) => `<div class="sheet ${o.cls ?? ''}">${o.tape ? `<p class="tape"><span>${o.tape}</span></p>` : ''}<div class="half one">${first}</div><div class="half two">${second}</div></div>`
 
-export const home = k => {
-  const { t, B, C, u, esc, btn, link, icon, cover, patch, mark, scrap, sparks, who, hand, L } = k, s = copy(k.ar)
-  const collage = `<div class="collage" aria-hidden="true"><span class="p lime">${scrap(12, 300, 340, C.lime)}</span><span class="p blue">${scrap(31, 420, 400, C.blue)}</span><span class="p grid">${scrap(58, 240, 200, 'url(#squares)', { grain: false })}<span class="hand" lang="${L}">${s.note}</span></span><span class="art">${pic('many', 1040, 814)}</span>${sparks('lime-ink')}</div>`
-  const hero = `<section class="hero"><div class="wrap"><div class="say"><h1 class="giant">${mark(s.headline)}</h1><p class="lead">${t('home.intro')}</p>
-<form class="find" role="search" data-go="with-clubs"><label for="q">${t('home.searchLabel')}</label><div><input id="q" type="search" dir="auto" placeholder="${t('home.searchPlaceholder')}">${btn(t('home.searchButton'), { submit: true, ic: 'search' })}</div></form></div>${collage}</div></section>`
-  const books = list => `<section class="wrap block"><div class="split"><h2>${t('home.booksTitle')}</h2>${link(t('home.allBooks'), { href: '#', go2: true })}</div><ul class="books">${list.map(b => `<li><a href="#">${cover(b)}<h3>${u(b.t)}</h3><span>${t('common.by', { author: b.a })}</span></a></li>`).join('')}</ul></section>`
-  const clubCard = c => `<li class="club">${patch(c)}<div><h3><a href="club.html">${u(c.n)}</a></h3><p>${t('club.readsBook', { title: c.b.t })}</p><p class="note">${t('club.hostedBy', { host: c.h })}</p><p class="facts"><span>${icon(c.open ? 'people' : 'user')}${t(c.open ? 'participation.shortOpen' : 'participation.shortApproval')}</span><span>${k.clubLang(c)}</span>${k.sample}</p></div></li>`
-  const clubs = `<section class="wrap block"><div class="split"><h2>${t('home.clubsTitle')}</h2>${link(t('home.allClubs'), { href: '#', go2: true })}</div><ul class="clubs">${[k.C2.slow, k.C2.circle, k.C2.road, k.C2.long].map(clubCard).join('')}</ul></section>`
-  const none = `<section class="band blue"><div class="wrap"><div><h2 class="big">${t('home.noClubsTitle')}</h2><p class="lead">${t('home.noClubsBody')}</p>${btn(t('nav.createClub'), { href: '#', cls: 'paper' })}</div><span class="seat" aria-hidden="true">${scrap(77, 340, 300, C.lime)}${pic('one', 900, 800)}</span></div></section>`
-  const twice = `<section class="room how"><div class="wrap"><h2 class="big">${mark(t('home.howTitle'), k.ar ? 'مرتين' : 'twice')}</h2>${sheet(k, `<div class="tag-row">${who('you')}</div>${hand(s.first, 'thought')}<p class="note">${t('home.howStart')}</p>`, `<p class="ask">${t('reflection.question')}</p><p class="note">${t('home.howEnd')}</p>`, { cls: 'joined' })}<p class="note">${t('home.howExampleNote')}</p></div></section>`
-  const page = (...b) => k.page('home', 'guest', '', b.join(''))
-  return { 'launch-day': page(hero, books([B.farm, B.rings, B.qalaq]), twice, none), 'with-clubs': page(hero, clubs, books([B.farm, B.kalila, B.rings, B.time, B.qalaq]), twice) }
+/** Writing a private thought. The box is squared paper and the words are in handwriting from the first letter. */
+export const composer = (k, o = {}) => {
+  const { t, longText, choose, text, btn, who, chapters, msg } = k
+  return `<form class="compose" data-go="${o.go ?? 'saved'}">${o.status ?? ''}${longText('thought', t('journal.textLabel'), { ph: t('journal.textPlaceholder'), value: o.value, rows: 3, err: o.err, cls: 'loud' })}
+<div class="at">${o.own ? text('spot', t('book.customPlace'), { value: t('section.opening') }) : choose('at', t('journal.sectionLabel'), [...chapters(10), t('book.customPlace')], 2)}${o.busy ? btn(t('journal.saving'), { busy: true }) : btn(t('journal.save'), { submit: true })}</div>${o.quiet ? '' : `<p>${who('you')}</p>`}</form>`
 }
 
-export const club = k => {
-  const { t, C, u, esc, btn, link, icon, patch, scrap, mk, mark, who, avatar, msg, way, select, area, dialog, close, prose, date } = k, s = copy(k.ar), S = k.C2
-  const ch = n => n ? t('section.chapter', { number: n }) : t('section.beforeStart'), chapters = k.chapters(10)
-  const head = c => `<header class="club-head"><div class="wrap">${patch(c, 'lg')}<div><h1>${u(c.n)}</h1><p class="lead">${t('club.readsBook', { title: c.b.t })} ${k.sample}</p><p class="facts"><span>${avatar(c.h)}${t('club.hostedBy', { host: c.h })}</span><span>${k.clubLang(c)}</span></p></div><div class="mine-status"><span class="chip">${icon('check')}${t('club.memberStatus')}</span>${link(t('club.leave'), { open: 'leave' })}</div></div></header>`
-  const where = n => `<form class="mine" data-go="member"><div class="tag-row"><label for="where">${t('club.whereTitle')}</label>${who('you')}</div>${way(10, 0, n)}<div class="row">${select('where', chapters, n)}${btn(t('club.whereShow'), { submit: true, cls: 'sec' })}</div><p class="note">${t('club.whereHelp')}</p></form>`
-  const by = (x, n, extra = '') => `<p class="by">${avatar(x[2])}<span>${u(x[2])}</span><span class="note">${extra}</span></p>`
-  const lead = (x, n, r) => `<li class="lead-post"><article class="bubble"><p class="facts"><span class="here">${ch(n)}</span><span>${icon('pin')}${t('club.pinned')}</span></p><h3><a href="#discussion">${u(x[0])}</a></h3><p dir="auto">${esc(x[1])}</p></article>${by(x, n, t('club.replyCount', { count: r }))}</li>`
-  const post = (x, n, r) => `<li><article class="bubble plain"><p class="facts"><span class="here">${ch(n)}</span></p><h3><a href="#discussion">${u(x[0])}</a></h3></article>${by(x, n, t('club.replyCount', { count: r }))}</li>`
-  const later = from => `<section class="closed"><h2>${icon('shut')}${t('spoiler.later')}</h2><p>${t('spoiler.laterHelp')}</p><div class="row"><label class="vh" for="lat">${t('section.choose')}</label>${select('lat', chapters.slice(from + 1), 0)}${btn(t('spoiler.reveal', { section: ch(from + 1) }), { go: 'revealed', cls: 'paper' })}</div></section>`
-  const talk = (n, items, o = {}) => `<section class="talk"><div class="split"><h2>${t('club.discussions')} <span class="upto">${t('club.upTo', { section: ch(n) })}</span></h2>${o.start === false ? '' : btn(t('club.startThread'), { href: '#', ic: 'pen' })}</div><p class="tag-row">${who('members')}</p>${o.note ? `<p>${o.note}</p>` : ''}${items ? `<ul class="posts">${items}</ul>` : o.empty}</section>`
-  const rules = c => `<aside><section><h2>${t('club.rules')}</h2>${prose(c.l === 'ar' ? copy(true).rules : copy(false).rules, '')}</section><section><h2>${t('club.howItWorks')}</h2><p>${k.rules(c)}</p></section></aside>`
-  const leave = c => dialog('leave', t('club.leaveTitle', { club: c.n }), `<p>${t('club.leaveBody')}</p>`, btn(t('club.leave'), { cls: 'bad', attrs: ' data-close' }) + close())
-  const wrap = (c, main) => k.page('club', 'reader', 'discover', `${head(c)}<div class="wrap cols"><div class="main">${main}</div>${rules(c)}</div>${leave(c)}`)
-  const three = lead(s.zero, 0, 4) + post(s.two, 2, 2) + post(s.one, 1, 1), O = S.circle
-  const reply = ([n, x, d]) => `<li>${avatar(n)}<div><p class="by"><b>${u(n)}</b><time class="note" datetime="${d}">${date(d)}</time></p><p lang="${k.lang(x)}" dir="auto">${esc(x)}</p></div><details class="menu"><summary aria-label="${t('common.moreActions')}">${icon('dots')}</summary><div>${link(t('report.action'), { open: 'report' })}</div></details></li>`
-  const thread = (o = {}) => k.page('club', 'reader', 'discover', `<div class="wrap thread"><p>${btn(u(O.n), { go: 'member', cls: 'back', ic: 'back' })}</p><article><div class="bubble"><p class="facts"><span class="here">${ch(2)}</span>${who('members')}</p><h1>${esc(s.two[0])}</h1><p class="lead" dir="auto">${esc(s.two[1])}</p></div>${by(s.two, 2, date('2026-10-03'))}</article>
-<section><h2>${t('thread.replies')}</h2>${o.none ? `<p class="lead">${t('thread.noRepliesBody')}</p>` : `<ul class="replies">${replies.map(reply).join('')}</ul>`}<form class="reply" data-go="discussion">${o.bad ? msg(t('thread.replyError'), 'bad') : ''}<label for="rep">${t('thread.replyLabel')}</label>${area('rep', { rows: 3, value: o.bad ? s.failedReply : '' })}<p class="note">${t('thread.replySpoilerNote', { section: ch(2) })}</p>${btn(t('thread.reply'), { submit: true })}</form></section></div>${dialog('report', t('report.title'), `<p>${t('report.body')}</p>`, btn(t('report.submit'), { attrs: ' data-close' }) + close())}`)
-  const empty = `<div class="empty"><span class="seat" aria-hidden="true">${scrap(77, 340, 300, C.lime)}${pic('one', 900, 800)}</span><div><h3 class="big">${t('club.emptyTitle')}</h3><p class="lead">${t('club.emptyBody')}</p>${btn(t('club.startThread'), { href: '#', ic: 'pen' })}</div></div>`
+export const home = k => {
+  const { t, s, B, C, C2, btn, link, mark, scrap, sparks, who, hand, L } = k
+  const collage = `<div class="collage" aria-hidden="true"><span class="p lime">${scrap(12, 300, 340, C.lime)}</span><span class="p blue">${scrap(31, 420, 400, C.blue)}</span><span class="p grid">${scrap(58, 240, 200, 'url(#squares)', { grain: false })}<span class="hand" lang="${L}">${s.note}</span></span><span class="art">${pic('many', 1040, 814)}</span>${sparks('lime-ink')}</div>`
+  const hero = go => `<section class="hero"><div class="wrap"><div class="say"><h1 class="giant">${mark(s.headline)}</h1><p class="lead">${s.lead}</p>${btn(s.explore, { href: `discover.html#${go}`, cls: 'large' })}${k.search({ quiet: true }).replace('data-go="results"', 'data-to="discover.html#results"')}</div>${collage}</div></section>`
+  const head = (name, more, href) => `<div class="split"><h2>${name}</h2>${link(more, { href, go2: true })}</div>`
+  const books = list => `<section class="wrap block">${head(t('home.booksTitle'), t('home.allBooks'), 'discover.html')}${k.shelf(list, { href: 'book.html#guest' })}</section>`
+  const clubs = `<section class="wrap block">${head(t('home.clubsTitle'), t('home.allClubs'), 'discover.html#clubs')}${k.clubCards([C2.slow, C2.circle, C2.road, C2.long])}</section>`
+  const none = `<section class="band blue"><div class="wrap"><div><h2 class="big">${t('home.noClubsTitle')}</h2><p class="lead">${t('home.noClubsBody')}</p>${btn(t('nav.createClub'), { href: 'create-club.html#signed-out', cls: 'paper' })}</div><span class="seat" aria-hidden="true">${scrap(77, 340, 300, C.lime)}${pic('one', 900, 800)}</span></div></section>`
+  const twice = `<section class="room how"><div class="wrap"><div class="stack"><h2 class="big">${mark(t('home.howTitle'), k.ar ? 'مرتين' : 'twice')}</h2><p class="lead">${s.journal}</p></div>${sheet(`<div class="tag-row">${who('you')}</div>${hand(s.first, 'thought')}<p class="note">${t('home.howStart')}</p>`, `<p class="ask">${t('reflection.question')}</p><p class="note">${t('home.howEnd')}</p>`, { cls: 'joined' })}<p class="note">${t('home.howExampleNote')}</p></div></section>`
+  const page = (...b) => k.page('home', 'guest', '', b.join(''))
+  return { 'launch-day': page(hero('no-clubs-yet'), books([B.farm, B.rings, B.qalaq]), twice, none), 'with-clubs': page(hero('clubs'), clubs, books([B.farm, B.kalila, B.rings, B.time, B.qalaq]), twice) }
+}
+
+export const readerHome = k => {
+  const { t, s, B, C2, u, esc, btn, link, cover, way, msg, empty, hand, bars, ch, shelf, sample, who } = k
+  const now = (o, how) => `<section class="room now"><div class="wrap"><div class="reading"><span class="w">${cover(B.farm, how)}</span><div><h2>${t('reader.currentBook')}</h2><h3><a href="book.html">${u(B.farm.t)}</a></h3><p>${t('progress.now', { section: ch(2) })}</p><p class="note">${t('progress.order', { current: 2, total: 10 })}</p></div>${way(10, 0, 2)}</div><div class="mine">${composer(k, o)}</div></div></section>`
+  const beside = `<div class="wrap block pair"><section><h2>${t('reader.lastThought')}</h2><div class="mine note-paper"><p class="tag-row"><span class="here">${ch(2)}</span>${who('you')}</p>${hand(s.second)}</div>${link(t('reader.openBook'), { href: 'book.html' })}</section><section><h2>${t('reader.clubsTitle')}</h2><ul class="lines">${[[C2.slow, 'reader.clubNew'], [C2.circle, 'reader.clubQuiet'], [C2.long, 'club.pendingTitle']].map(([c, x], i) => `<li class="news${i ? '' : ' fresh'}"><a href="club.html">${u(c.n)}</a><span class="note">${t(x)}</span></li>`).join('')}</ul>${sample}</section></div>`
+  const row = (name, list, how) => `<section class="wrap block"><h2>${name}</h2>${shelf(list, { how })}</section>`
+  const want = how => row(t('reader.wantTitle'), [B.rings, B.kalila, B.time, B.qalaq], how)
+  const wrap = b => k.page('reader-home', 'reader', 'home', `<h1 class="vh">${t('reader.title')}</h1>${b}`)
+  const all = (o = {}, how) => wrap(now(o, how) + beside + want(how))
   return {
-    member: wrap(O, where(2) + talk(2, three) + later(2)),
-    'member-empty': wrap(O, where(1) + talk(1, '', { empty, start: false }) + later(1)),
-    revealed: wrap(O, where(2) + `<section class="talk"><h2>${t('club.discussions')}</h2>${msg(t('spoiler.revealed', { section: ch(3) }), 'wait', link(t('spoiler.hideAgain'), { go: 'member' }))}<p>${t('spoiler.revealedEmpty', { section: ch(3) })}</p></section>` + later(3)),
-    discussion: thread(), 'no-replies-yet': thread({ none: true }), 'reply-failed': thread({ bad: true }),
-    'reply-only-long-name': wrap({ ...S.long, b: k.B.kalila }, where(2) + talk(2, lead(s.zero, 0, 4), { start: false, note: t('club.canReplyOnly') }) + later(2)),
-    'load-failed': wrap(O, where(2) + `<section class="talk"><h2>${t('club.discussions')}</h2>${msg(t('club.errorTitle'), 'bad', btn(t('common.retry'), { go: 'member', cls: 'sec small' }))}</section>`),
+    reading: all(), saving: all({ value: s.first, busy: true }),
+    saved: all({ status: msg(t('journal.saved', { section: ch(2) })) }),
+    'save-failed': all({ value: s.first, status: msg(t('journal.saveError'), 'bad') }),
+    'nothing-written': all({ err: t('validation.textRequired') }),
+    'covers-coming': all({}, 'coming'),
+    'finished-thought-waiting': wrap(`<section class="room waiting"><div class="wrap"><span class="w">${cover(B.farm)}</span><div><h2 class="big">${t('reader.finishedTitle')}</h2><p class="lead">${t('reader.finishedBody', { title: B.farm.t })}</p>${btn(t('reader.finishedAction'), { href: 'reflection.html', cls: 'large' })}</div></div></section><section class="wrap block"><h2>${t('reader.noneTitle')}</h2><p class="lead">${t('reader.noneBody')}</p></section>${want()}${row(t('status.finished'), [B.farm])}`),
+    'nothing-open': wrap(`<section class="wrap block"><h2 class="big">${t('reader.noneTitle')}</h2><p class="lead">${t('reader.noneBody')}</p></section>${want()}`),
+    'first-visit': wrap(`<div class="wrap block">${empty('gap', t('reader.emptyTitle'), t('reader.emptyBody'), btn(t('home.searchLabel'), { href: 'discover.html', ic: 'search' }))}</div>`),
+    'load-failed': wrap(`<div class="wrap block">${k.failed(t('reader.errorTitle'), t('reader.errorBody'), 'reading')}</div>`),
   }
 }
 
-export const reflection = k => {
-  const { t, B, cover, btn, link, mark, mk, who, msg, area, hand, dialog, close, date, way, sparks, esc } = k, s = copy(k.ar), ch = n => t('section.chapter', { number: n })
-  const top = (from, saved) => `<header class="done"><span class="w">${cover(B.farm)}</span><div><p>${t('reflection.pageTitle')}</p><h1>${mark(t('reflection.finishedLine', { title: B.farm.t }), esc(B.farm.t))}</h1></div>${saved ? sparks() : ''}</header>${from === null ? '' : way(10, from, 10, [ch(from), t('section.end')])}`
-  /** Both halves are set at the size the longer one needs, so neither thought outranks the other. */
-  const size = text => text.length > 160 ? 'long' : 'thought'
-  const first = (text = s.first, done) => `<article aria-labelledby="then"><div class="tag-row"><h2 id="then">${t('reflection.then', { section: ch(2) })}</h2>${who('you')}</div>${hand(text, size(text))}<footer class="note"><p>${t('reflection.writtenOn', { date: date('2026-09-14') })}</p>${done ? `<p>${t('reflection.originalKept')}</p>` : link(t('reflection.chooseAnother'), { open: 'choose' })}</footer></article>`
-  const ask = (o = {}) => `<form data-go="together" aria-labelledby="ques"><h2 class="ask" id="ques">${o.q ?? t('reflection.question')}</h2>${o.bad ? msg(t('reflection.saveError'), 'bad') : ''}<div class="tag-row"><label for="ans">${o.label ?? t('reflection.answerLabel')}</label>${who('you')}</div>${area('ans', { value: o.value, ph: o.ph ?? t('reflection.answerPlaceholder'), rows: 4 })}<div class="row">${btn(t('reflection.save'), { submit: true })}${link(t('reflection.later'), { href: 'club.html' })}</div></form>`
-  const last = (size = 'thought') => `<article aria-labelledby="now"><div class="tag-row"><h2 id="now">${t('reflection.now')}</h2>${who('you')}</div>${hand(s.final, size)}<footer class="note"><p>${t('reflection.writtenOn', { date: date('2026-10-25') })}</p>${link(t('reflection.edit'), { go: 'editing' })}</footer></article>`
-  const choose = dialog('choose', t('reflection.chooseTitle'), `<fieldset><legend class="vh">${t('reflection.chooseTitle')}</legend>${[[s.first, t('reflection.earliest')], [s.second, '']].map(([x, tag], i) => `<label class="pick"><input type="radio" name="pick"${i ? '' : ' checked'}><span><b>${ch(2)}</b>${tag ? ` <span class="tag">${tag}</span>` : ''}${hand(x)}</span></label>`).join('')}</fieldset>`, btn(t('reflection.useThis'), { attrs: ' data-close' }) + close())
-  const wrap = (...b) => k.page('reflection', 'reader', 'home', `<div class="room"><div class="wrap">${b.join('')}</div></div>`)
-  const foot = `<div class="row foot">${link(t('reflection.backToBook'), { href: '#', cls: '' })}${link(t('reflection.shareReflection'), { href: '#' })}</div>`
+export const discover = k => {
+  const { t, s, B, C2, btn, link, title, search, tabs, shelf, clubCards, empty, choose, cover, bars } = k
+  const q = k.ar ? 'مزرعه' : 'animal', missing = k.ar ? 'مدن الملح' : 'Cities of Salt'
+  const wrap = (tab, body, o = {}) => k.page('discover', o.user ?? 'guest', 'discover', `<div class="wrap block find-page"><div class="find-head">${title(t('discover.title'))}${search({ q: o.q })}</div>${tabs(t('discover.title'), [[t('discover.tabBooks'), o.q ? 'results' : 'books', tab === 'books'], [t('discover.tabClubs'), 'clubs', tab === 'clubs']])}${body}</div>`)
+  const lng = `<div class="narrow-field">${choose('lng', t('discover.filterLanguage'), [t('discover.filterAny'), t('language.arName'), t('language.enName')], 0)}</div>`
+  const add = `<p>${t('discover.missingPrompt')} ${link(t('addBook.title'), { href: 'add-book.html' })}</p>`, make = btn(t('nav.createClub'), { href: 'create-club.html', cls: 'sec' })
+  const all = [B.farm, B.kalila, B.rings, B.time, B.qalaq], found = n => `<p role="status" class="lead">${t('discover.resultsFor', { query: q })}: ${t('discover.bookCount', { count: n })}</p>`
   return {
-    'look-back': wrap(top(2), sheet(k, first(), ask(), { cls: 'apart' }), choose),
-    'save-failed': wrap(top(2), sheet(k, first(), ask({ bad: true, value: s.final }), { cls: 'apart' }), choose),
-    together: wrap(top(2, true), msg(t('reflection.saved')), sheet(k, first(s.first, true), last(), { cls: 'joined arrive', tape: t('reflection.between', { count: 41 }) }), foot),
-    editing: wrap(top(2), sheet(k, first(s.first, true), ask({ value: s.final }), { cls: 'joined' })),
-    'long-thought': wrap(top(2, true), sheet(k, first(s.long, true), last(size(s.long)), { cls: 'joined', tape: t('reflection.between', { count: 41 }) }), foot),
-    'no-earlier-thought': wrap(top(null), sheet(k, `<p class="lead">${t('reflection.none')}</p>`, ask({ q: t('reflection.noneBody'), label: t('reflection.firstLabel'), ph: ' ' }), { cls: 'apart blank' })),
-    'original-deleted': wrap(top(null), sheet(k, `<p class="lead">${t('reflection.originalDeleted')}</p>`, last(), { cls: 'joined blank' }), foot),
+    books: wrap('books', shelf(all, { h: 'h2', href: 'book.html#guest' })),
+    'books-signed-in': wrap('books', shelf(all, { h: 'h2' }) + add, { user: 'reader' }),
+    results: wrap('books', found(1) + shelf([B.farm], { h: 'h2', href: 'book.html#guest' }), { q }),
+    searching: wrap('books', `<p role="status" class="lead">${t('discover.loading')}</p><ul class="books" aria-hidden="true">${['a1', 'b7', 'c3'].map(id => `<li>${cover({ id, t: '', a: '' }, 'coming')}${bars(75, 45)}</li>`).join('')}</ul>`, { q }),
+    'covers-coming': wrap('books', shelf(all, { h: 'h2', how: 'coming', href: 'book.html#guest' })),
+    'no-results': wrap('books', empty('gap', t('discover.emptyTitle'), t('discover.emptyBody'), btn(t('discover.addMissing'), { href: 'add-book.html' })), { user: 'reader', q: missing }),
+    'no-results-signed-out': wrap('books', empty('gap', t('discover.emptyTitle'), t('discover.emptyGuestBody'), btn(t('discover.signInToAdd'), { href: 'sign-in.html' })), { q: missing }),
+    clubs: wrap('clubs', lng + clubCards([C2.slow, C2.circle, C2.road, C2.long], { h: 'h2' }) + `<p>${make}</p>`),
+    'no-clubs-yet': wrap('clubs', empty('one', t('home.noClubsTitle'), t('discover.clubsEmptyBody'), btn(t('nav.createClub'), { href: 'create-club.html#signed-out' }) + link(t('home.allBooks'), { href: 'discover.html' }))),
+    'no-club-matches': wrap('clubs', lng + empty('one', t('discover.clubsEmptyTitle'), t('discover.clubsEmptyBody'), btn(t('nav.createClub'), { href: 'create-club.html' })), { user: 'reader', q: missing }),
+    'load-failed': wrap('books', k.failed(t('discover.errorTitle'), t('discover.errorBody'), 'results'), { q }),
+  }
+}
+
+/** How a book is divided. Used while adding a book and later on its page. */
+export const division = (k, kind = 0, o = {}) => {
+  const { t, radios, text, longText, check } = k
+  return radios('div', t('addBook.sectionsLegend'), [t('addBook.sectionsChapters'), t('addBook.sectionsNamed'), ...(o.later ? [] : [t('addBook.sectionsUnknown')])], kind)
+    + (kind === 0 ? `<div class="narrow-field">${text('cc', t('addBook.chapterCount'), { mode: 'numeric', dir: 'ltr', value: o.count ?? '10', err: o.err })}</div>` : kind === 1 ? longText('sn', t('addBook.sectionNames'), { rows: 4, value: o.names }) + check('rv', t('section.mayReveal')) : '')
+}
+
+export const addBook = k => {
+  const { t, s, B, u, btn, title, text, msg, cover } = k
+  const wrap = (top, o = {}) => k.page('add-book', 'reader', 'discover', `<div class="wrap block form-page"><div class="stack">${title(t('addBook.title'))}<p class="lead">${t('addBook.intro')}</p></div>${top}<form data-go="is-it-this-one">${text('ta', t('addBook.titleAr'), { value: o.blank ? '' : k.ar ? 'مزرعة الحيوانات' : '', err: o.blank && t('validation.titleRequired') })}${text('te', t('addBook.titleEn'), { value: o.blank || k.ar ? '' : 'The Animal Farm' })}<div class="duo">${text('aa', t('addBook.authorAr'), { optional: true })}${text('ae', t('addBook.authorEn'), { optional: true })}</div>${division(k, o.kind, { err: o.blank && t('validation.numberRange', { min: 1, max: 200 }), count: o.blank ? '' : '10', names: o.names })}<div class="row">${o.busy ? btn(t('addBook.submitting'), { busy: true }) : btn(t('addBook.submit'), { submit: true })}${btn(t('common.cancel'), { href: 'discover.html', cls: 'sec' })}</div></form></div>`)
+  const same = `<section class="card" role="status" tabindex="-1" data-focus><h2>${t('addBook.similarTitle')}</h2><p>${t('addBook.similarBody')}</p><div class="found"><span class="w">${cover(B.farm)}</span><div><h3>${u(B.farm.t)}</h3><p class="note">${u(B.farm.t2)}</p><p class="note">${t('common.by', { author: B.farm.a })}</p>${btn(t('addBook.useThis'), { href: 'book.html#not-on-shelf', cls: 'small' })}</div></div>${btn(t('addBook.different'), { cls: 'sec', go: 'adding' })}</section>`
+  return {
+    form: wrap(''), 'named-sections': wrap('', { kind: 1, names: k.ar ? 'التمهيد\nالقسم الأول\nالخاتمة' : 'Prologue\nPart one\nEpilogue' }), 'not-sure-yet': wrap('', { kind: 2 }),
+    'missing-fields': wrap('', { blank: true }), 'is-it-this-one': wrap(same), adding: wrap('', { busy: true }), failed: wrap(msg(t('addBook.error'), 'bad')),
   }
 }

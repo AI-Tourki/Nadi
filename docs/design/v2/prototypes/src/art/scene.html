@@ -33,10 +33,16 @@ function book(legs=true){const g=new T.Group(),W=.86,D=1.12,y0=.7,prof=u=>.1+.13
  return g}
 function glass(x,z,y){const g=G(mesh(new T.LatheGeometry([[0,0],[.028,0],[.026,.03],[.02,.055],[.034,.1],[.037,.115]].map(p=>new T.Vector2(...p)),40),mat(.18,.12)),mesh(new T.CylinderGeometry(.062,.045,.012,40),mat(.8,.4),[0,-.004,0]));g.position.set(x,y,z);g.scale.setScalar(1.35);return g}
 window.render=async({kind,w,h,cam,at,fov})=>{
- const s=new T.Scene();s.add(book())
+ const s=new T.Scene();if(kind=='many'||kind=='one')s.add(book())
  const put=(n,x,z,r)=>{const c=chairs[n]();c.position.set(x,0,z);c.rotation.y=r;s.add(c)}
  if(kind=='many'){put('bent',-.4,-.86,.12);put('arm',.5,-1.0,-.14);put('school',-1.2,.02,Math.PI/2+.1);put('stool',1.22,.22,.3);put('cushion',.5,.98,.3);put('bent',-.6,1.0,Math.PI-.35);s.add(glass(.5,-.3,.885),glass(-.62,.3,.86));const m=mat(.12,.4);s.add(rod(V(-.35,.925,-.22),V(-.12,.915,-.38),.012,m))}
- else{put('bent',.62,1.0,Math.PI+.5);s.add(glass(-.5,-.2,.88))}
+ else if(kind=='one'){put('bent',.62,1.0,Math.PI+.5);s.add(glass(-.5,-.2,.88))}
+ else if(kind=='gap'){const tones=[.07,.5,.22,.62,.1,.36];const up=(x,w,h,g,tilt=0)=>{const o=G(box(w,h,.62,mat(g,.7),[0,h/2,0],.012),box(w*.72,.02,.02,mat(g>.3?.08:.8),[0,h*.8,.312],.005),box(w*.72,.05,.02,mat(g>.3?.08:.8),[0,h*.7,.312],.005),box(w*.72,.02,.02,mat(g>.3?.08:.8),[0,h*.16,.312],.005));o.position.x=x;o.rotation.z=tilt;s.add(o)}
+  up(-1.05,.17,.92,tones[0]);up(-.86,.19,.8,tones[1]);up(-.68,.14,.98,tones[2]);up(-.5,.2,.86,tones[3]);up(.42,.2,.9,tones[4],.3);up(.68,.16,.82,tones[1]);up(.87,.2,.96,tones[5]);up(1.06,.15,.84,tones[0]);s.add(box(2.7,.06,.8,mat(.3,.6),[0,-.03,0],.01));s.add(glass(-.12,.1,0))}
+ else if(kind=='door'){const pages=new T.MeshStandardMaterial({map:lines(1),roughness:.9});const W=1.05,H=1.62;const front=mesh(new T.PlaneGeometry(W,H),pages,[W/2,H/2+.05,.131]);s.add(box(W,H,.26,mat(.62,.95),[W/2,H/2+.05,0],.01),front,box(W+.06,H+.1,.04,mat(.05,.5),[W/2,H/2+.05,-.16],.012),box(.05,H+.1,.36,mat(.05,.5),[-.02,H/2+.05,0],.012));
+  const c=G(box(W+.06,H+.1,.045,mat(.09,.5),[(W+.06)/2,H/2+.05,0],.014),box(W*.62,.03,.02,mat(.75),[W*.52,H*.78,.026],.004),box(W*.62,.03,.02,mat(.75),[W*.52,H*.3,.026],.004),box(W*.4,.08,.02,mat(.75),[W*.52,H*.56,.026],.004),mesh(new T.SphereGeometry(.045,32,24),mat(.75,.25),[W*.93,H*.5,.07]));c.position.set(0,0,.16);c.rotation.y=-1.0;s.add(c);s.add(box(1.7,.07,.75,mat(.42,.9),[W/2,-.035,.3],.01),box(1.4,.07,.5,mat(.6,.9),[W/2,-.105,.72],.01))}
+ else if(kind=='tipped'){const c=chairs.bent();c.rotation.set(0,.5,Math.PI/2+.06);c.position.set(.45,.27,0);s.add(c)}
+ else if(kind=='pencil'){const a=V(-.95,.075,.35),b=V(.72,.075,-.3),d=b.clone().sub(a).normalize();const p=(f,t,r1,r2,m,n=6)=>{const A=a.clone().addScaledVector(d,f),B=a.clone().addScaledVector(d,t),o=mesh(new T.CylinderGeometry(r2,r1,t-f,n),m);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(V(0,1,0),d);s.add(o)};p(0,.12,.07,.075,mat(.55,.95),24);p(.12,.24,.079,.079,mat(.4,.25),24);p(.24,1.5,.075,.075,mat(.1,.5));p(1.5,1.72,.075,.022,mat(.75,.95),24);p(1.72,1.79,.022,.002,mat(.03,.4),16)}
  const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(w,h);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.NoToneMapping
  const c=new T.PerspectiveCamera(fov,w/h,.1,50);c.position.set(...cam);c.lookAt(...at)
  const L=new T.DirectionalLight(0xffffff,1);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:.1,far:20});L.shadow.camera.updateProjectionMatrix();L.shadow.bias=-.0006;L.shadow.normalBias=.012;s.add(L,L.target)

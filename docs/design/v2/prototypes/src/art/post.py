@@ -3,7 +3,7 @@ from PIL import Image, ImageFilter, ImageChops
 import os
 SRC,OUT=sys.argv[1]+'/',sys.argv[2]+'/'
 rng=np.random.default_rng(4)
-for n,W in (('many',1040),('one',900)):
+for n,W in (('many',1040),('one',900),('gap',820),('door',680),('tipped',620),('pencil',640)):
     im=Image.open(SRC+n+'.png').convert('RGBA'); a=im.split()[3]
     bb=a.point(lambda v:255 if v>8 else 0).getbbox(); m=34
     im=im.crop((bb[0]-m,bb[1]-m,bb[2]+m,bb[3]+m)) ; a=im.split()[3]
