@@ -6,6 +6,8 @@ import { addToShelf } from '@/server/actions/journal'
 const ID = '00000000-0000-4000-8000-000000000009'
 const lookup = vi.hoisted(() => vi.fn())
 const setCookie = vi.hoisted(() => vi.fn())
+// Unit tests run without a settings file.
+vi.mock('@/lib/env', () => ({ env: { supabaseUrl: 'http://127.0.0.1', supabaseKey: 'none', siteUrl: 'http://127.0.0.1', rightsContact: null } }))
 vi.mock('next/headers', () => ({ cookies: async () => ({ getAll: () => [], get: () => undefined, set: setCookie }) }))
 // A token that verifies. What the profile lookup answers is up to each test.
 vi.mock('@supabase/ssr', () => ({
