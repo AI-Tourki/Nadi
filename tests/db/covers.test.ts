@@ -24,13 +24,15 @@ afterEach(() => vi.unstubAllGlobals())
 
 /** What the owner runs. The same statement is in the README, "Remove a book cover". */
 function removeAsOwner(bookId: string, language: string) {
-  asOwner(`update public.book_covers set removed_at = now() where book_id = '${bookId}' and language = '${language}' and removed_at is null`)
+  asOwner(`update public.book_covers set removed_at = now() where book_id = '${bookId}' and language = '${language}' and removed_at is null and undone_at is null`)
 }
 const addBook = async (user: TestUser, title = `Covered ${randomUUID()}`, titleAr = '') => unwrap(await user.db.rpc('create_book', {
   p_client_id: randomUUID(), p_title_ar: titleAr, p_title_en: title, p_author_ar: '', p_author_en: 'Test Author',
 }))
 const set = (user: Pick<TestUser, 'db'>, book: string, cover: number, language = 'en') =>
   user.db.rpc('set_book_cover', { p_book: book, p_language: language, p_cover_id: cover, p_source: 'books/OL1M' }).then((r) => r.error?.message ?? 'ok')
+const undo = (user: Pick<TestUser, 'db'>, book: string) =>
+  user.db.rpc('undo_book_cover', { p_book: book, p_language: 'en' }).then((r) => r.error?.message ?? 'ok')
 const covers = async (user: Pick<TestUser, 'db'>, book: string) =>
   (await user.db.from('book_covers').select('language, cover_id').eq('book_id', book).order('language')).data
 
@@ -38,14 +40,13 @@ let adder: TestUser, other: TestUser
 beforeAll(async () => { [adder, other] = await Promise.all([newUser('Adder'), newUser('Other Reader')]) })
 
 describe('choosing a cover by direct request', () => {
-  it('should let only the reader who added the book choose, once per language', async () => {
+  it('should let only the reader who added the book choose, for each language', async () => {
     const book = await addBook(adder)
     expect(await set(other, book, 7)).toBe('not_allowed')
     expect(await set({ db: connect() }, book, 7)).toContain('permission denied')
     expect(await set(adder, ANIMAL_FARM, 7)).toBe('not_allowed') // nobody's book
     expect(await set(adder, book, 7)).toBe('ok')
     expect(await set(adder, book, 7)).toBe('ok') // the same request again
-    expect(await set(adder, book, 8)).toBe('cover_exists')
     expect(await set(adder, book, 8, 'ar')).toBe('ok')
     for (const reader of [adder, other, { db: connect() }]) {
       expect(await covers(reader, book)).toEqual([{ language: 'ar', cover_id: 8 }, { language: 'en', cover_id: 7 }])
@@ -54,7 +55,8 @@ describe('choosing a cover by direct request', () => {
 
   it('should keep one cover when two are chosen at the same moment', async () => {
     const book = await addBook(adder)
-    expect((await Promise.all([set(adder, book, 1), set(adder, book, 2)])).sort()).toEqual(['cover_exists', 'ok'])
+    expect(await Promise.all([set(adder, book, 1), set(adder, book, 2)])).toEqual(['ok', 'ok'])
+    expect(await covers(adder, book)).toHaveLength(1)
   })
 
   it('should refuse bad input and every way around the function', async () => {
@@ -67,9 +69,46 @@ describe('choosing a cover by direct request', () => {
     expect((await table().delete().eq('book_id', book)).error?.code).toBe('42501')
   })
 
-  it.each(['chosen_by', 'removed_at', 'created_at'] as const)('should not tell anyone %s', async (column) => {
+  it.each(['chosen_by', 'removed_at', 'undone_at', 'created_at'] as const)('should not tell anyone %s', async (column) => {
     expect((await adder.db.from('book_covers').select(column)).error?.code).toBe('42501')
     expect((await connect().from('book_covers').select(column)).error?.code).toBe('42501')
+  })
+
+  it('should let the reader change their mind as often as they like, and nobody else', async () => {
+    const book = await addBook(adder)
+    await set(adder, book, 1)
+    await set(adder, book, 9, 'ar')
+    expect(await set(adder, book, 2)).toBe('ok')
+    expect(await covers(other, book)).toEqual([{ language: 'ar', cover_id: 9 }, { language: 'en', cover_id: 2 }])
+    expect(await undo(other, book)).toBe('not_allowed')
+    expect(await undo({ db: connect() }, book)).toContain('permission denied')
+    expect(await undo(adder, book)).toBe('ok')
+    expect(await undo(adder, book)).toBe('ok') // nothing left to undo
+    expect(await covers(other, book)).toEqual([{ language: 'ar', cover_id: 9 }]) // the other language is untouched
+    expect(await set(adder, book, 1)).toBe('ok') // an undone cover may come back
+    expect(await covers(other, book)).toEqual([{ language: 'ar', cover_id: 9 }, { language: 'en', cover_id: 1 }])
+  })
+
+  it('should keep a takedown out of the reader\'s reach', async () => {
+    const book = await addBook(adder)
+    const takenDown = () => asOwner(`select count(*) as down from public.book_covers where book_id = '${book}' and removed_at is not null`).toString()
+    await set(adder, book, 1)
+    removeAsOwner(book, 'en')
+    expect(await undo(adder, book)).toBe('ok') // does nothing
+    expect(takenDown()).toContain('"down": 1')
+    expect(await covers(adder, book)).toEqual([])
+    expect(await set(adder, book, 1)).toBe('cover_removed')
+
+    // Moving on before the request arrives does not save the old cover from it.
+    await set(adder, book, 2)
+    await set(adder, book, 3)
+    await set(adder, book, 2, 'ar')
+    asOwner(`update public.book_covers set removed_at = now() where cover_id = 2 and book_id = '${book}' and removed_at is null`)
+    expect(await covers(other, book)).toEqual([{ language: 'en', cover_id: 3 }])
+    expect(await set(adder, book, 2)).toBe('cover_removed')
+    expect(await undo(adder, book)).toBe('ok')
+    expect(takenDown()).toContain('"down": 3')
+    expect((await adder.db.from('book_covers').update({ removed_at: null }).eq('book_id', book)).error?.code).toBe('42501')
   })
 
   it('should hide a removed cover and never let that book have it again', async () => {
@@ -88,8 +127,7 @@ describe('choosing a cover by direct request', () => {
     const flooder = await newUser('Cover Flooder')
     const books = await Promise.all(Array.from({ length: 10 }, () => addBook(flooder)))
     for (const book of books) expect(await Promise.all([set(flooder, book, 1), set(flooder, book, 2, 'ar')])).toEqual(['ok', 'ok'])
-    // The book limit is ten an hour too, so a removal makes room for the twenty-first choice.
-    removeAsOwner(books[0] ?? '', 'en')
+    expect(await undo(flooder, books[0] ?? '')).toBe('ok') // Undoing a mistake is never refused.
     expect(await set(flooder, books[0] ?? '', 3)).toBe('rate_limited')
   })
 })
@@ -135,6 +173,7 @@ describe('finding and choosing through the server', () => {
     expect(openLibrary).toHaveBeenCalledTimes(1)
     removeAsOwner(slot.bookId, 'en')
     expect((await findCoverCandidates(adder.db, slot)).map((c) => c.coverId)).toEqual([11])
+    await expect(chooseCover(adder.db, { ...slot, coverId: 12 })).rejects.toThrow('cover_removed')
   })
 
   it('should keep a search for its own reader and one day only', async () => {

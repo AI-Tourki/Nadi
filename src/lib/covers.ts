@@ -58,7 +58,7 @@ export function realCover(book: BookFacts, language: Locale): RealCover | null {
   }
 }
 
-/** Whether a reader may still choose a cover for this language. Ours are never replaced. */
-export function lacksCover(book: BookFacts, language: Locale): boolean {
-  return !keptCover(book, language) && !book.covers.some((c) => c.language === language)
+/** Ours are never replaced, so no reader is offered a search for these. */
+export function hasKeptCover(book: BookFacts): boolean {
+  return keptCover(book, 'ar') !== null
 }

@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "book_covers": {
                   Row: {
-                    "book_id": string,"chosen_by": string | null,"cover_id": number,"created_at": string,"language": string,"removed_at": string | null,"source": string | null
+                    "book_id": string,"chosen_by": string | null,"cover_id": number,"created_at": string,"language": string,"removed_at": string | null,"source": string | null,"undone_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "book_id": string,"chosen_by"?: string | null,"cover_id": number,"created_at"?: string,"language": string,"removed_at"?: string | null,"source"?: string | null
+                    "book_id": string,"chosen_by"?: string | null,"cover_id": number,"created_at"?: string,"language": string,"removed_at"?: string | null,"source"?: string | null,"undone_at"?: string | null
                   }
                   Update: {
-                    "book_id"?: string,"chosen_by"?: string | null,"cover_id"?: number,"created_at"?: string,"language"?: string,"removed_at"?: string | null,"source"?: string | null
+                    "book_id"?: string,"chosen_by"?: string | null,"cover_id"?: number,"created_at"?: string,"language"?: string,"removed_at"?: string | null,"source"?: string | null,"undone_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -569,6 +569,9 @@ isOneToOne: false
                            },
 "start_cover_search":
 { Args: { "p_book": string }; Returns: number
+                           },
+"undo_book_cover":
+{ Args: { "p_book": string,"p_language": string }; Returns: undefined
                            }
           }
           Enums: {

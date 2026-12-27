@@ -1,7 +1,7 @@
 import 'server-only'
 import { setTimeout } from 'node:timers/promises'
 import { z } from 'zod'
-import { lacksCover } from '@/lib/covers'
+import { hasKeptCover } from '@/lib/covers'
 import { AppError, check, unwrap } from '@/lib/result'
 import type { Db } from '@/lib/supabase/server'
 import { bookText } from '@/lib/text'
@@ -43,7 +43,7 @@ export async function findCoverCandidates(db: Db, slot: Slot): Promise<CoverCand
   const { bookId, language } = slot
   const [saved, book] = await Promise.all([savedCandidates(db, slot), getBookFacts(db, bookId)])
   if (!book) throw new AppError('not_found')
-  if (!lacksCover(book, language)) throw new AppError('cover_exists')
+  if (hasKeptCover(book)) throw new AppError('not_allowed')
   if (saved) return saved
   const { title, author } = bookText(book, language)
   let found = await search(db, bookId, { title, author, language })
@@ -53,10 +53,16 @@ export async function findCoverCandidates(db: Db, slot: Slot): Promise<CoverCand
   return (await savedCandidates(db, slot)) ?? []
 }
 
-/** Takes only a cover our own search found for this book, never any number the browser sends. */
+/** Takes back this reader's own choice. A cover the owner removed is out of reach. */
+export async function undoCover(db: Db, { bookId, language }: Slot): Promise<void> {
+  check(await db.rpc('undo_book_cover', { p_book: bookId, p_language: language }))
+}
+
+/** Replaces any earlier choice for this language. Takes only a cover our own search found for this book, never any number the browser sends. */
 export async function chooseCover(db: Db, { coverId, ...slot }: Slot & { coverId: number }): Promise<void> {
   const chosen = (await savedCandidates(db, slot))?.find((c) => c.coverId === coverId)
-  if (!chosen) throw new AppError('invalid_input')
+  // Taken down while the reader had the list open: say that, and not merely that it failed.
+  if (!chosen) throw new AppError((await removedCovers(db, slot.bookId))?.includes(coverId) ? 'cover_removed' : 'invalid_input')
   check(await db.rpc('set_book_cover', {
     p_book: slot.bookId, p_language: slot.language, p_cover_id: coverId, p_source: chosen.source,
   }))

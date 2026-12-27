@@ -57,7 +57,7 @@ test('a reader finds a cover for a book they added, and everyone sees it', async
   await use.click()
 
   await expect(page.getByText(t('cover.saved'))).toBeVisible()
-  await expect(find).toHaveCount(0)
+  await expect(page.getByRole('button', { name: t('cover.change') })).toBeVisible()
   await expect(page.getByLabel(t('journal.textLabel'))).toHaveValue('half a thought')
   await expect(page.getByRole('link', { name: t('cover.source') })).toHaveAttribute('href', /^https:\/\/openlibrary\.org\/books\/OL\d+1M$/)
   await expect(chosenCover(page, id).first()).toBeVisible()
@@ -81,7 +81,7 @@ test('a reader finds a cover for a book they added, and everyone sees it', async
   for (const path of [`/discover?q=${encodeURIComponent(title)}`, `/discover?tab=clubs&q=${encodeURIComponent(title)}`, `/clubs/${club}`, `/people/${reader.id}`]) {
     expect(await (await seen(guest, path)).getAttribute('loading'), path).toBe('lazy')
   }
-  // The only cover there is also serves the other language, where the reader may still choose one.
+  // The only cover there is also serves the other language, where the reader may choose another.
   const other = lang === 'ar' ? 'en' : 'ar'
   await guest.goto(`/${other}/books/${id}`)
   await expect(chosenCover(guest, id)).toHaveAttribute('src', new RegExp(`/${lang}\\?v=`))
@@ -128,18 +128,75 @@ test('finding nothing, no answer and too many tries each say so and lead back', 
   await expect(page.locator('.book-head .cover')).toBeVisible()
 })
 
-test('a choice that comes too late says why', async ({ page, t, lang }) => {
-  const reader = await newUser('Two Tabs')
+test('a wrong cover can be changed or taken back, but a takedown cannot be undone', async ({ page, t, lang }) => {
+  const reader = await newUser('Wrong Tap')
   const { id } = await addBook(reader, 'Pictured')
+  const change = page.getByRole('button', { name: t('cover.change') })
+  const use = page.locator('.cover-row').getByRole('button', { name: t('cover.use') })
+  const restore = page.getByRole('button', { name: t('cover.restore') })
+  const drawn = page.locator('.book-head .cover:not(.real)')
   await signIn(page, t, lang, reader, `/${lang}/books/${id}`)
   await page.getByRole('button', { name: t('cover.find') }).click()
-  const use = page.getByRole('button', { name: t('cover.use') }).first()
-  await expect(use).toBeEnabled()
-  await reader.db.rpc('set_book_cover', { p_book: id, p_language: lang, p_cover_id: 5, p_source: 'books/OL5M' }).throwOnError()
-  await use.click()
-  await expect(page.getByText(t('cover.alreadyChosen'))).toBeVisible()
+  await expect(page.getByRole('button', { name: t('cover.keep') })).toBeVisible()
+  await expect(restore).toHaveCount(0)
+  await use.nth(0).click()
+  await expect(page.getByText(t('cover.saved'))).toBeVisible()
+  const first = await chosenCover(page, id).getAttribute('src')
+
+  await change.click()
+  await use.nth(1).click()
+  await expect(page.getByText(t('cover.saved'))).toBeVisible()
+  await expect(chosenCover(page, id)).not.toHaveAttribute('src', first ?? '')
+
+  // Looking and leaving changes nothing.
+  await change.click()
   await page.getByRole('button', { name: t('cover.backToBook') }).click()
-  await expect(page.getByRole('link', { name: t('cover.source') })).toBeVisible()
+  await expect(change).toBeFocused()
+  await expect(chosenCover(page, id)).toBeVisible()
+
+  await change.click()
+  await restore.click()
+  await expect(page.getByText(t('cover.restored'))).toBeVisible()
+  await expect(drawn).toBeVisible()
+  await page.reload()
+  await expect(drawn).toBeVisible()
+
+  // A save that fails says so, and the cover stays available.
+  const find = page.getByRole('button', { name: t('cover.find') })
+  await find.click()
+  await expect(use.nth(0)).toBeEnabled()
+  await page.route('**/books/**', (route) => (route.request().method() === 'POST' ? route.abort() : route.continue()))
+  await use.nth(0).click()
+  await expect(page.getByRole('alert').filter({ hasText: t('cover.saveFailed') })).toBeVisible()
+  await page.unroute('**/books/**')
+  await use.nth(0).click()
+  await expect(page.getByText(t('cover.saved'))).toBeVisible()
+
+  // The owner takes it down while the reader has the list open.
+  await change.click()
+  await expect(use.nth(0)).toBeEnabled()
+  asOwner(`update public.book_covers set removed_at = now() where book_id = '${id}' and language = '${lang}' and removed_at is null and undone_at is null`)
+  await use.nth(0).click()
+  await expect(page.getByRole('alert').filter({ hasText: t('cover.removed') })).toBeVisible()
+  await page.reload()
+  await expect(drawn).toBeVisible()
+  await find.click()
+  await expect(page.getByText(t('cover.found', { count: 2 }))).toBeVisible()
+})
+
+test('taking back one language leaves the cover chosen for the other', async ({ page, t, lang }) => {
+  const reader = await newUser('Two Languages')
+  const { id } = await addBook(reader, 'Unknown')
+  for (const [language, cover] of [['ar', 11], ['en', 12]] as const) {
+    await reader.db.rpc('set_book_cover', { p_book: id, p_language: language, p_cover_id: cover, p_source: 'books/OL1M' }).throwOnError()
+  }
+  await signIn(page, t, lang, reader, `/${lang}/books/${id}`)
+  await page.getByRole('button', { name: t('cover.change') }).click()
+  // Nothing found this time, and undoing still works.
+  await expect(page.getByText(t('cover.emptyBodyChosen'))).toBeVisible()
+  await page.getByRole('button', { name: t('cover.restoreOther') }).click()
+  await expect(page.getByText(t('cover.restoredOther'))).toBeVisible()
+  await expect(chosenCover(page, id)).toHaveAttribute('src', new RegExp(`/${lang === 'ar' ? 'en' : 'ar'}\\?v=`))
 })
 
 test('a slow or failed cover never holds up the page or moves it', async ({ page, t, lang }) => {

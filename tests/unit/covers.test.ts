@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { lacksCover, realCover } from '@/lib/covers'
+import { hasKeptCover, realCover } from '@/lib/covers'
 import type { ChosenCover } from '@/lib/text'
 
 const book = (title_ar: string | null, author_ar: string | null, title_en: string | null = null, author_en: string | null = null) =>
@@ -40,10 +40,8 @@ describe('covers that readers chose', () => {
     expect(realCover({ ...animalFarm, covers: [chosen('ar', 1)] }, 'ar')?.src).toBe('/art/covers/animal-farm-ar.webp')
     expect(realCover({ ...prayer, covers: [chosen('en', 1)] }, 'en')?.src).toBe('/art/covers/prayer-of-anxiety-ar.webp')
   })
-  it('should offer a choice only for a language without a cover, and never beside one of ours', () => {
-    expect(lacksCover(book('كتاب', null), 'ar')).toBe(true)
-    expect(lacksCover({ ...both, covers: [chosen('ar', 1)] }, 'en')).toBe(true)
-    expect(lacksCover(both, 'en')).toBe(false)
-    expect(lacksCover(prayer, 'en')).toBe(false)
+  it('should tell ours apart, so nobody is offered a search for those', () => {
+    expect(hasKeptCover(both)).toBe(false)
+    expect(hasKeptCover(prayer)).toBe(true)
   })
 })

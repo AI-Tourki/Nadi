@@ -93,11 +93,13 @@ The book's id is in its address, `/books/<id>`; the language is `ar` or `en`.
 
 ```sql
 update public.book_covers set removed_at = now()
-where book_id = '<id>' and language = '<language>' and removed_at is null;
+where book_id = '<id>' and language = '<language>' and removed_at is null and undone_at is null;
 ```
 
-The drawn cover returns as copies expire, within a day. That book can never have the same cover again. To take one image off every
-book, use `where cover_id = <number> and removed_at is null` instead. Do not delete the row: that would let it be chosen again.
+The drawn cover returns as copies expire, within a day. That book can never have the same cover again, and its reader cannot undo
+this. To take one image off every book that has it or had it, use `where cover_id = <number> and removed_at is null` instead; the number
+is in the image's address, after `?v=`. Do not delete the row: that would let it be chosen again. `undone_at` is something else, the
+reader's own change of mind.
 
 ### If a release goes wrong
 

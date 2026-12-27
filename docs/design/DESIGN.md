@@ -129,7 +129,9 @@ Omit the line when a book has no ordered sections.
   - A candidate whose picture fails cannot be chosen, so nobody saves a cover unseen. Reserve its 2:3 frame while it loads.
   - Every page with an Open Library cover links to that edition there, and offers "Ask to remove this cover" to everyone, signed in or not.
   - **Open question:** the removal address. The app reads it from `RIGHTS_CONTACT` and hides the request until the owner has chosen one. The prototype prints `[RIGHTS_CONTACT]`.
-  - **Not built in v1:** "Change cover" and "Go back to NADI's cover" (prototype states `changing a cover` and `restored`). A cover is chosen once per language.
+  - **Changing and going back.** The reader who chose may do both at any time. "Go back" is offered however the search ended, since undoing a mistake must not
+    depend on Open Library. "Back to the book" sits beside it, so looking changes nothing. When the other language still has a chosen cover, that one shows
+    next, and the button and message say so. A cover taken down for its rights holder is never offered again (`cover.removed`).
 - **Host reports.** Hosts read too. If the reported post is beyond the host's own place, ask before showing it (`host.beyondPlace`).
 - **Club page.** Order on phones: club, join, place, discussions, later sections, rules. The participation sentence always sits under the join button.
 - **Sharing.** Original on wheat, copy on sage, side by side. A thread needs a title, so offer the thought's first words, editable. The publish button names the club.

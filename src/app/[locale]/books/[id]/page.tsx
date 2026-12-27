@@ -11,7 +11,7 @@ import { SignInLink } from '@/components/nav'
 import { ClubRow, Cover, Empty, Name, Who } from '@/components/ui'
 import { Link } from '@/i18n/navigation'
 import { attempt } from '@/lib/attempt'
-import { lacksCover, realCover } from '@/lib/covers'
+import { hasKeptCover, realCover } from '@/lib/covers'
 import { env } from '@/lib/env'
 import { idParam } from '@/lib/params'
 import { createClient, currentUserId } from '@/lib/supabase/server'
@@ -39,12 +39,13 @@ export default async function BookPage({ params }: PageProps<'/[locale]/books/[i
   const { book, sections, shelf, journal } = loaded
   const { title, otherTitle, author } = bookText(book, locale)
   const cover = realCover(book, locale)
-  const mayFindCover = userId !== null && lacksCover(book, locale) && await addedBook(db, id)
+  const mayFindCover = userId !== null && !hasKeptCover(book) && await addedBook(db, id)
+  const chosen = { here: book.covers.some((c) => c.language === locale), other: book.covers.some((c) => c.language !== locale) }
   const total = sections.filter((s) => s.position > 0).length
 
   return (
     <div className="wrap page stack g2">
-      <CoverFinder bookId={id} title={title}>
+      <CoverFinder bookId={id} title={title} chosen={chosen}>
         <header className="book-head">
           <span className="w-s"><Cover book={book} described /></span>
           <div className="stack g05">
@@ -59,7 +60,7 @@ export default async function BookPage({ params }: PageProps<'/[locale]/books/[i
             {userId && (shelf
               ? <ShelfStatusControl key={shelf.status} shelfEntryId={shelf.id} bookId={id} title={title} status={shelf.status as ShelfStatus} thoughtCount={journal.length} />
               : <AddToShelf bookId={id} />)}
-            {mayFindCover && <FindCover />}
+            {mayFindCover && <FindCover change={chosen.here} />}
             {cover && env.rightsContact && <CoverRemoval contact={env.rightsContact} />}
           </div>
         </header>
