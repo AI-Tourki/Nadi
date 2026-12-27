@@ -9,7 +9,7 @@ export function LanguageFilter({ q, value }: { q: string; value: string }) {
   const router = useRouter()
   return (
     <div className="narrow-field">
-      <SelectField label={t('discover.filterLanguage')} value={value} placeholder={t('discover.filterAny')}
+      <SelectField instant label={t('discover.filterLanguage')} value={value} placeholder={t('discover.filterAny')}
         options={[{ value: 'ar', label: t('language.arName') }, { value: 'en', label: t('language.enName') }]}
         onValue={(language) => router.replace({ pathname: '/discover', query: { tab: 'clubs', ...(q && { q }), ...(language && { language }) } })} />
     </div>
