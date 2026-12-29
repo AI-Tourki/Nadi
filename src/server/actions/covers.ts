@@ -2,7 +2,7 @@
 
 import type { z } from 'zod'
 import type { Result } from '@/lib/result'
-import { bookCoverSchema, chooseCoverSchema } from '@/lib/schemas'
+import { bookCoverSchema, chooseCoverSchema, uploadCoverSchema } from '@/lib/schemas'
 import * as covers from '@/server/book-covers'
 import type { CoverCandidate } from '@/server/open-library'
 import { runAsUser } from './run'
@@ -15,6 +15,11 @@ export async function findCoverCandidates(input: z.input<typeof bookCoverSchema>
 /** Replaces an earlier choice. The reader has confirmed that the cover belongs to this book. */
 export async function chooseCover(input: z.input<typeof chooseCoverSchema>): Promise<Result<void>> {
   return runAsUser(chooseCoverSchema, input, covers.chooseCover)
+}
+
+/** Expects the fields "bookId", "language" and "picture". Everyone sees the picture; the reader has been told. */
+export async function uploadCover(form: FormData): Promise<Result<void>> {
+  return runAsUser(uploadCoverSchema, Object.fromEntries(form), covers.uploadCover)
 }
 
 /** Takes the reader's choice for this language back. */

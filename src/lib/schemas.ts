@@ -21,6 +21,7 @@ export const newBookSchema = z.object({
 }).refine((b) => b.titleAr || b.titleEn, { path: ['title'] })
 
 export const bookCoverSchema = z.object({ bookId: id, language })
+export const uploadCoverSchema = bookCoverSchema.extend({ picture: z.instanceof(Blob) })
 export const chooseCoverSchema = bookCoverSchema.extend({ coverId: z.int().positive().max(2 ** 31 - 1) })
 
 export const bookSectionsSchema = z.object({ bookId: id, sections: z.array(section).min(1).max(200) })

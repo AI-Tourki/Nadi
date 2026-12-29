@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "book_covers": {
                   Row: {
-                    "book_id": string,"chosen_by": string | null,"cover_id": number,"created_at": string,"language": string,"removed_at": string | null,"source": string | null,"undone_at": string | null
+                    "book_id": string,"chosen_by": string | null,"cover_id": number,"created_at": string,"language": string,"removed_at": string | null,"source": string | null,"undone_at": string | null,"uploaded": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "book_id": string,"chosen_by"?: string | null,"cover_id": number,"created_at"?: string,"language": string,"removed_at"?: string | null,"source"?: string | null,"undone_at"?: string | null
+                    "book_id": string,"chosen_by"?: string | null,"cover_id": number,"created_at"?: string,"language": string,"removed_at"?: string | null,"source"?: string | null,"undone_at"?: string | null,"uploaded"?: boolean
                   }
                   Update: {
-                    "book_id"?: string,"chosen_by"?: string | null,"cover_id"?: number,"created_at"?: string,"language"?: string,"removed_at"?: string | null,"source"?: string | null,"undone_at"?: string | null
+                    "book_id"?: string,"chosen_by"?: string | null,"cover_id"?: number,"created_at"?: string,"language"?: string,"removed_at"?: string | null,"source"?: string | null,"undone_at"?: string | null,"uploaded"?: boolean
                   }
                   Relationships: [
                     {
@@ -485,6 +485,9 @@ isOneToOne: false
               "club_id": string,"members": number
             }[]
                            },
+"cover_picture":
+{ Args: { "p_cover": number }; Returns: string
+                           },
 "create_book":
 { Args: { "p_author_ar": string,"p_author_en": string,"p_client_id": string,"p_sections"?: Json,"p_title_ar": string,"p_title_en": string }; Returns: string
                            },
@@ -575,6 +578,9 @@ isOneToOne: false
                            },
 "undo_book_cover":
 { Args: { "p_book": string,"p_language": string }; Returns: undefined
+                           },
+"upload_book_cover":
+{ Args: { "p_book": string,"p_language": string,"p_picture": string }; Returns: number
                            }
           }
           Enums: {
