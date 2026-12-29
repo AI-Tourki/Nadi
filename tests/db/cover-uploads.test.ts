@@ -89,6 +89,12 @@ describe('uploading a cover', () => {
     expect([await covers(book), kept(book)]).toEqual([[['en', true]], 1])
   })
 
+  it('should not even open a picture from someone who may not upload it', async () => {
+    const book = await addBook(adder), broken = new Uint8Array([0xff, 0xd8, 0xff, 0])
+    expect(await upload(adder, book, broken)).toBe('photo_wrong_type')
+    expect(await upload(other, book, broken)).toBe('not_allowed')
+  })
+
   it('should leave no way around the function: not the tables, and not file storage', async () => {
     const book = await addBook(adder)
     expect((await adder.db.from('book_covers').insert({ book_id: book, language: 'en', cover_id: 2_000_000_001, uploaded: true })).error?.code).toBe('42501')
