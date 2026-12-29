@@ -345,6 +345,8 @@ test('7. a photo, a bio and visibility look right from another account', async (
   await visitor.page.goto(`/${lang}/people/${reader.id}`)
   await expect(visitor.page.getByText('أقرأ على مهل، and in the margins.')).toBeVisible()
   await expect(visitor.page.locator('main .avatar img')).toHaveJSProperty('naturalWidth', 1)
+  // Never straight from storage, which takes any picture its owner sends.
+  await expect(visitor.page.locator('main .avatar img')).toHaveAttribute('src', /^\/api\/avatars\//)
   await expect(visitor.page.getByRole('heading', { name: t('profile.shelf') })).toHaveCount(0)
   await expect(visitor.page.getByText(reader.email)).toHaveCount(0)
 

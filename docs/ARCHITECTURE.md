@@ -75,7 +75,8 @@ The service-role key is used in one place only: account deletion. It is imported
   approval-club membership is never shown. `club_members.joined_openly` records how each person joined, so a host who later opens an
   approval club does not expose the people who joined it privately.
 - **Avatars** use one fixed path per person, `<user id>/avatar`, so nobody can fill the bucket. The profile stores when it changed, which
-  versions the public URL.
+  versions its address. Pages show it through `/api/avatars/[id]`, which passes on only what our own upload makes: anyone signed in can write their
+  own photo straight to storage, and a small file can open as a huge picture. The bucket stays public, but no page points at it.
 - **Finished means reached.** Marking a book finished opens every section of its clubs, even where sections do not match exactly.
   Authors can always open their own posts.
 - **New in your clubs.** `club_visits` stores when a reader last opened a club. Owner only, like progress.

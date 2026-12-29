@@ -1,5 +1,7 @@
+import { NextRequest } from 'next/server'
 import sharp from 'sharp'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { GET } from '@/app/api/avatars/[id]/route'
 import { env } from '@/lib/env'
 import { removeAvatar, uploadAvatar } from '@/server/account'
 import { getPublicProfile } from '@/server/people'
@@ -8,6 +10,12 @@ import { ANIMAL_FARM, connect, join, manage, newClub, newUser, readingAt, type T
 const picture = (width: number, height: number) => sharp({ create: { width, height, channels: 3, background: '#1a1af0' } })
 const png = await picture(20, 20).png().toBuffer()
 const publicUrl = (id: string) => `${env.supabaseUrl}/storage/v1/object/public/avatars/${id}/avatar?t=${Math.random()}`
+
+/** What a visitor's browser gets for an address on a page. */
+const visit = (address: string) => {
+  const url = new URL(address, 'http://127.0.0.1:3000')
+  return GET(new NextRequest(url), { params: Promise.resolve({ id: url.pathname.split('/').pop()! }) })
+}
 
 describe('profiles', () => {
   let person: TestUser, visitor: TestUser, host: TestUser
@@ -96,6 +104,37 @@ describe('profiles', () => {
     const bucket = person.db.storage.from('avatars')
     expect((await bucket.upload(`${person.id}/avatar`, large, { contentType: 'image/png', upsert: true })).error).not.toBeNull()
     expect((await bucket.upload(`${person.id}/avatar`, png, { contentType: 'image/svg+xml', upsert: true })).error).not.toBeNull()
+  })
+
+  it('should show visitors a photo uploaded through NADI, at its current address only', async () => {
+    await uploadAvatar(person.db, person.id, new Blob([new Uint8Array(await picture(3000, 1500).jpeg().toBuffer())]))
+    const address = (await seen()).avatarUrl!
+    expect(address).toMatch(/^\/api\/avatars\//) // Never the public storage address.
+    const shown = await visit(address)
+    expect([shown.status, shown.headers.get('content-type')]).toEqual([200, 'image/webp'])
+    const { width, height } = await sharp(await shown.arrayBuffer()).metadata()
+    expect([width, height]).toEqual([512, 256])
+    for (const wrong of [address.replace(/v=\d+/, 'v=1'), address.split('?')[0]!, `${address}&x=1`, '/api/avatars/nobody?v=1']) expect((await visit(wrong)).status).toBe(404)
+    await removeAvatar(person.db, person.id)
+    expect((await visit(address)).status).toBe(404)
+  })
+
+  it('should never pass on a picture put straight into storage that our upload would not have made', async () => {
+    const huge = await sharp({ create: { width: 24000, height: 24000, channels: 3, background: '#456' }, limitInputPixels: false }).png({ compressionLevel: 9 }).toBuffer()
+    const frame = await picture(64, 64).png().toBuffer()
+    const moving = await sharp([frame, await picture(64, 64).negate().png().toBuffer()], { join: { animated: true } }).webp().toBuffer()
+    const sent: [string, Buffer, string][] = [
+      ['huge', huge, 'image/png'], ['a little too large', await picture(513, 10).webp().toBuffer(), 'image/webp'],
+      ['another kind', await picture(20, 20).jpeg().toBuffer(), 'image/jpeg'], ['moving', moving, 'image/webp'], ['no picture', Buffer.from('RIFF....WEBPVP8 nothing'), 'image/webp'],
+    ]
+    for (const [name, bytes, contentType] of sent) {
+      expect((await person.db.storage.from('avatars').upload(`${person.id}/avatar`, bytes, { contentType, upsert: true })).error, name).toBeNull()
+      await person.db.from('profiles').update({ avatar_updated_at: new Date().toISOString() }).eq('id', person.id)
+      const began = performance.now()
+      const shown = await visit((await seen()).avatarUrl!)
+      expect([shown.status, (await shown.arrayBuffer()).byteLength], name).toEqual([404, 0])
+      expect(performance.now() - began, `${name}: refused without opening it`).toBeLessThan(1000)
+    }
   })
 
   it('should keep people out of each other\'s photo folders', async () => {
