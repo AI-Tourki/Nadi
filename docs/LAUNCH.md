@@ -38,7 +38,7 @@ still run on a free Vercel address, but sign-up emails reach only members of the
 
 ## Must be true before the public launch
 
-- [ ] Privacy policy and terms of use, in Arabic and English. NADI has neither yet, and it stores emails and private writing.
+- [ ] Privacy policy and terms of use, in Arabic and English. The pages are built and still say "draft": fill in what is left and have a lawyer review them. See `docs/legal/README.md`.
 - [ ] A starting catalogue. The live site begins with no books, because the sample data is for development only.
 - [ ] A public address for cover removal requests, set as `RIGHTS_CONTACT`.
 - [ ] Open Library asked whether passing its images through our server is acceptable.

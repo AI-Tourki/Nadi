@@ -654,6 +654,7 @@
     "displayName": "Display name",
     "signIn": "Sign in",
     "signUp": "Create account",
+    "agree": "I’m 16 or older, I accept the <terms>terms of use</terms>, and I’ve read the <privacy>privacy policy</privacy>.",
     "forgot": "Forgot your password?",
     "noAccount": "New to NADI?",
     "haveAccount": "Already have an account?",
@@ -676,6 +677,13 @@
     "linkExpiredBody": "Links work once and for a limited time. You can ask for a new one.",
     "signedOut": "You’re signed out."
   },
+  "legal": {
+    "label": "About NADI",
+    "privacy": "Privacy policy",
+    "terms": "Terms of use",
+    "draftTitle": "This is a draft",
+    "draftBody": "It isn’t in force yet. The marked parts are still to be filled in."
+  },
   "validation": {
     "required": "This is required.",
     "titleRequired": "Add at least one title, in Arabic or English.",
@@ -687,6 +695,7 @@
     "rulesRequired": "Add at least one rule.",
     "emailInvalid": "That doesn’t look like an email address, such as name@example.com.",
     "passwordShort": "That password is too short.",
+    "agreeRequired": "You need to confirm this to create an account.",
     "tooLong": "This is {count, plural, one {# character} other {# characters}} too long.",
     "numberRange": "Enter a number between {min} and {max}.",
     "summary": "{count, plural, =0 {Nothing needs fixing.} one {# field needs fixing.} other {# fields need fixing.}}"

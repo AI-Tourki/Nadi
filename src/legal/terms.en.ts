@@ -1,6 +1,4 @@
-# Terms of use
-
-> DRAFT. Not reviewed by a lawyer and not published. Square brackets mark what is still to be filled in.
+export const termsEn = `# Terms of use
 
 Last updated: [DATE]
 
@@ -64,3 +62,4 @@ These terms follow the laws of Kuwait. [LAWYER TO CONFIRM: courts, and which lan
 ## Contact
 
 [CONTACT EMAIL]
+`

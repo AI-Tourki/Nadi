@@ -1,6 +1,4 @@
-# Privacy policy
-
-> DRAFT. Not reviewed by a lawyer and not published. Square brackets mark what is still to be filled in.
+export const privacyEn = `# Privacy policy
 
 Last updated: [DATE]
 
@@ -107,3 +105,4 @@ Rules in the database itself stop one reader from opening another's private writ
 ## Changes
 
 If this policy changes in a way that matters, we will say so on NADI before the change applies. The Arabic and English versions are meant to say the same thing. [WHICH LANGUAGE PREVAILS]
+`

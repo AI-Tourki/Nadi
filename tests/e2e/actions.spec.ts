@@ -202,6 +202,7 @@ test('a new reader asks for the confirmation email again', async ({ page, t, lan
   await page.getByLabel(t('auth.displayName')).fill('Lost Email')
   await page.getByLabel(t('auth.email')).fill(`lost-${randomUUID()}@test.local`)
   await page.getByLabel(t('auth.password'), { exact: true }).fill(randomUUID())
+  await page.getByRole('checkbox').check()
   await page.getByRole('button', { name: t('auth.signUp') }).click()
   const resend = page.getByRole('button', { name: t('auth.resend') })
   // One email a second for each address, so pressing at once may be refused and then works a moment later.

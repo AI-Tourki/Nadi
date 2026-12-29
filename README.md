@@ -70,7 +70,7 @@ Names and placeholders are in [.env.example](.env.example).
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Safe in the browser |
 | `SITE_URL` | Public address without a trailing slash, used in emailed links. Server only |
-| `RIGHTS_CONTACT` | **Required before launch.** Where rights holders can ask for a cover to be removed. Shown publicly on book pages, so not a personal address. Without it, readers are not offered the request |
+| `RIGHTS_CONTACT` | **Required before launch.** Where rights holders can ask for a cover to be removed. Also the contact in the privacy policy and terms. Shown publicly, so not a personal address. Without it, readers are not offered the request |
 | `OPEN_LIBRARY_CONTACT` | Optional, server only. An address Open Library can write to about our requests, sent to them with each one. Use a shared address, not a personal one |
 | `SUPABASE_SECRET_KEY` | Server only. Bypasses row level security. Used only to delete an account's auth user |
 
