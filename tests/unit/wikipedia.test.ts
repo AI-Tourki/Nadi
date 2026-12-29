@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { authorIntro } from '@/server/author'
 import { findAuthor, mentions, shorten } from '@/server/wikipedia'
 
+vi.mock('@/lib/env', () => ({ env: { siteUrl: 'https://nadi.example' } }))
 vi.mock('next/cache', () => ({ unstable_cache: (work: unknown) => work }))
 
 type Person = { names: string[]; kind?: string; work?: string; en?: string; ar?: string }
@@ -48,7 +49,7 @@ describe('finding the author', () => {
     for (const [url, init] of net.mock.calls) {
       expect(new URL(url).hostname).toMatch(/^(www\.wikidata|en\.wikipedia|ar\.wikipedia)\.org$/)
       expect(decodeURIComponent(url)).not.toMatch(/Animal|Farm|الحيوان/)
-      expect(init).toMatchObject({ redirect: 'error', headers: { 'User-Agent': expect.stringMatching(/^NADI\/1\.0 \(https?:\/\/[^@]+\)$/) } })
+      expect(init).toMatchObject({ redirect: 'error', headers: { 'User-Agent': 'NADI/1.0 (https://nadi.example)' } })
     }
   })
   it.each<[string, Person[], Parameters<typeof world>[1]?]>([
