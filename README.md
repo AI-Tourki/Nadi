@@ -42,8 +42,9 @@ DOCKER_HOST=unix://$HOME/.colima/nadi/docker.sock npm run db:start
 | `npm run db:reset` | **Deletes local data**, then reapplies migrations and the seed |
 | `npm run db:types` | Regenerates `src/lib/database.types.ts`. Run after every migration change |
 
-GitHub runs the same checks on every pull request (`.github/workflows/checks.yml`), against a throwaway local Supabase and with no secrets. Pull requests
-that change only documentation are skipped. On this plan GitHub shows the result but cannot block a merge, so wait for the green mark.
+GitHub runs types, lint, unit tests, database tests and the build on every pull request (`.github/workflows/checks.yml`), against a throwaway local
+Supabase and with no secrets. Pull requests that change only documentation are skipped. The browser tests are slow, so they run only when started by hand:
+`gh workflow run checks.yml --ref <branch>`. Do that before a release and after a large change. On this plan GitHub shows the result but cannot block a merge, so wait for the green mark.
 
 To add a migration, run `npx supabase migration new <name> < /dev/null`. Without the redirect, CLI 3 waits for SQL on standard input.
 

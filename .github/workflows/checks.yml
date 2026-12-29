@@ -1,4 +1,5 @@
 # Runs NADI's tests on every pull request. Needs no secrets: the database is a throwaway local Supabase.
+# The browser tests take about 12 minutes, so they run only when someone starts this by hand: Actions, Checks, Run workflow.
 # Private repositories pay for minutes from a monthly allowance, so pushes to a branch without a pull request run nothing.
 name: Checks
 
@@ -37,7 +38,7 @@ jobs:
         if: ${{ !cancelled() }}
 
   app:
-    name: Privacy, build and browser tests
+    name: Privacy tests and build
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -51,7 +52,9 @@ jobs:
       - run: npm run test:db
       - run: npm run build
       - run: npx playwright install --with-deps webkit # Google Chrome is already on the machine
+        if: ${{ github.event_name == 'workflow_dispatch' }}
       - run: npm run test:e2e -- --workers=2 # the machine has two cores
+        if: ${{ github.event_name == 'workflow_dispatch' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ failure() }}
         with:
