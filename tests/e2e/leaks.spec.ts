@@ -99,7 +99,7 @@ test('nothing beyond the reader’s place reaches the browser', async ({ page, r
   })
 })
 
-test('every kind of response refuses framing and type guessing', async ({ request, lang }) => {
+test('every kind of response refuses framing, type guessing and search engines', async ({ request, lang }) => {
   const requests: [string, Record<string, string>][] = [
     [`/${lang}`, {}], [`/${lang}`, { rsc: '1' }], [`/${lang}/settings/account/delete`, {}], [`/${lang}/nope`, {}],
     ['/auth/confirm', {}], ['/art/mark.svg', {}],
@@ -108,6 +108,7 @@ test('every kind of response refuses framing and type guessing', async ({ reques
     const response = await request.get(path, { headers, maxRedirects: 0 })
     expect(response.headers(), path).toMatchObject({
       'content-security-policy': "frame-ancestors 'none'", 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin',
+      'x-robots-tag': 'noindex',
     })
   }
 })
