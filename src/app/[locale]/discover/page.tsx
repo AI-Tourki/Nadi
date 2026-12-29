@@ -88,11 +88,16 @@ async function BookResults({ q, pages }: Search) {
   const books = found.data
   // The book form comes back here with what was searched, in the field for its own script.
   const add = { pathname: '/books/new', query: q ? { title: q } : {} }
+  const next = `/${locale}/books/new${q ? `?title=${encodeURIComponent(q)}` : ''}`
   if (!books.length) {
     return (
       <Empty art="gap" title={t('discover.emptyTitle')} body={t(userId ? 'discover.emptyBody' : 'discover.emptyGuestBody')}>
-        {userId ? <Link className="btn" href={add}>{t('discover.addMissing')}</Link>
-          : <Link className="btn" href={{ pathname: '/sign-in', query: { next: `/${locale}/books/new${q ? `?title=${encodeURIComponent(q)}` : ''}` } }}>{t('discover.signInToAdd')}</Link>}
+        {userId ? <Link className="btn" href={add}>{t('discover.addMissing')}</Link> : (
+          <>
+            <Link className="btn" href={{ pathname: '/sign-in', query: { next } }}>{t('discover.signInToAdd')}</Link>
+            <Link className="link" href={{ pathname: '/sign-up', query: { next } }}>{t('auth.goSignUp')}</Link>
+          </>
+        )}
       </Empty>
     )
   }

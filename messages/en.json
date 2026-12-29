@@ -166,6 +166,7 @@
     "clear": "Clear search"
   },
   "addBook": {
+    "coverLater": "You can add a cover afterwards, on the book’s page.",
     "title": "Add a book",
     "intro": "The book will be visible to everyone on NADI. One title is enough, in Arabic or English.",
     "titleAr": "Title in Arabic",
@@ -261,6 +262,17 @@
     "notFoundBody": "The link may be incomplete. Searching by title is the quickest way back."
   },
   "cover": {
+    "upload": "Upload your own picture",
+    "uploadHelp": "A JPEG, PNG or WebP picture, up to {size} MB.",
+    "uploadHeading": "Your picture as the cover of ⁨{title}⁩",
+    "uploadShape": "The whole picture is shown, with blank edges because it isn’t the shape of a cover. Cropping it to the cover before uploading looks better.",
+    "uploadNote": "Everyone who opens the book on NADI will see this cover. Use only a picture you may share.",
+    "uploadAnother": "Choose another picture",
+    "uploading": "Uploading…",
+    "uploadTooLarge": "That picture is larger than {size} MB. Choose a smaller one.",
+    "uploadFailed": "The cover wasn’t saved. Your picture is still here, so you can try again.",
+    "uploadClosed": "A cover was taken down from this book, so pictures can’t be uploaded for it.",
+    "uploadedSource": "Cover uploaded by a reader",
     "find": "Find a cover",
     "change": "Change cover",
     "lookupNote": "NADI looks the book up on Open Library, a public book catalogue. It sends the title and author, and nothing about you.",
@@ -529,7 +541,7 @@
     "intro": "Deleting is permanent and can’t be undone. Here is what happens:",
     "open": "Review deletion",
     "goneTitle": "Deleted for good",
-    "goneBody": "Your profile, photo, shelf, and your whole journal with its reflections, plus your memberships and activity.",
+    "goneBody": "Your profile, photo, shelf, your whole journal with its reflections, the covers you uploaded, and your memberships and activity.",
     "postsTitle": "Your posts in clubs",
     "postsBody": "Your name and text are removed. Where others replied, their replies stay under “Removed by its author”. Posts nobody replied to disappear.",
     "clubsTitle": "Clubs you host",

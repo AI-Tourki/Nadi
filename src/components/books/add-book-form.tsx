@@ -75,6 +75,7 @@ export function AddBookForm({ title }: { title: string }) {
           <TextField label={t('addBook.authorEn')} optional value={authorEn} onValue={setAuthorEn} maxLength={200} />
         </div>
         <SectionsFields draft={division} checked={checked} mayBeUnknown />
+        <p className="note">{t('addBook.coverLater')}</p>
         <div className="row">
           <Button type="submit" pending={pending} pendingLabel={t('addBook.submitting')}>{t('addBook.submit')}</Button>
           <Link className="btn sec" href="/discover">{t('common.cancel')}</Link>

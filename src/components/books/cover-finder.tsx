@@ -6,23 +6,44 @@ import { chooseCover, findCoverCandidates, undoCover } from '@/server/actions/co
 import type { CoverCandidate } from '@/server/open-library'
 import { Poster } from '../art'
 import { Waiting } from '../cover-image'
-import { Arrived, Button, FailureMsg } from '../form'
+import { Arrived, Button, FailureMsg, LinkButton } from '../form'
 import { Empty, Msg, Skeleton } from '../ui'
 import { useSubmit } from '../use-submit'
 import { CandidateRow } from './cover-candidate'
+import { PictureInput, readPicture, UploadHelp, UploadView, type Picked } from './cover-upload'
 
-const OpenFinder = createContext<(from: HTMLElement) => void>(() => {})
+type Ways = { search: (from: HTMLElement) => void; upload: (file: File, from: HTMLElement) => void; restore: () => void; saving: boolean }
+const Choices = createContext<Ways>({ search: () => {}, upload: () => {}, restore: () => {}, saving: false })
 
 /** Nothing is sent to Open Library until this is pressed. */
 export function FindCover({ change }: { change: boolean }) {
   const t = useTranslations('cover')
-  const open = useContext(OpenFinder)
+  const { search } = useContext(Choices)
   return (
     <div>
-      <Button look="sec small" icon="search" aria-describedby="cover-lookup" onClick={(e) => open(e.currentTarget)}>{t(change ? 'change' : 'find')}</Button>
+      <Button look="sec small" icon="search" aria-describedby="cover-lookup" onClick={(e) => search(e.currentTarget)}>{t(change ? 'change' : 'find')}</Button>
       <p className="note" id="cover-lookup">{t('lookupNote')}</p>
     </div>
   )
+}
+
+/** The reader's own picture instead. */
+export function UploadCover() {
+  const t = useTranslations('cover')
+  const { upload } = useContext(Choices)
+  return (
+    <div>
+      <PictureInput look="sec small" label={t('upload')} describedBy="cover-upload" onPick={upload} />
+      <UploadHelp id="cover-upload" />
+    </div>
+  )
+}
+
+/** On the book page itself: taking back one's own picture must not need a search. */
+export function RestoreCover({ other }: { other: boolean }) {
+  const t = useTranslations('cover')
+  const { restore, saving } = useContext(Choices)
+  return <LinkButton aria-disabled={saving} onClick={restore}>{t(other ? 'restoreOther' : 'restore')}</LinkButton>
 }
 
 type Props = {
@@ -42,6 +63,8 @@ export function CoverFinder({ bookId, title, chosen, children }: Props) {
   const [done, setDone] = useState<'saved' | 'restored' | 'restoredOther' | null>(null)
   const [found, setFound] = useState<CoverCandidate[] | null>(null)
   const [picked, setPicked] = useState<number | null>(null)
+  /** Set while the reader's own picture is on the screen instead of the search. */
+  const [own, setOwn] = useState<Picked | null>(null)
   const opener = useRef<HTMLElement | null>(null)
 
   useEffect(() => { if (!open) opener.current?.focus() }, [open])
@@ -51,11 +74,23 @@ export function CoverFinder({ bookId, title, chosen, children }: Props) {
     opener.current = from
     save.setFailure(null)
     setDone(null)
+    setOwn(null)
     setOpen(true)
     // After Cancel, a search still under way carries on and its answer is shown here.
     if (!found) look()
   }
-  const close = () => setOpen(false)
+  async function upload(file: File, from: HTMLElement) {
+    if (!open) opener.current = from
+    const picture = await readPicture(file)
+    save.setFailure(null)
+    setDone(null)
+    setOwn(picture)
+    setOpen(true)
+  }
+  function close() {
+    save.setFailure(null)
+    setOpen(false)
+  }
   function finish(outcome: typeof done) {
     opener.current = null // Focus goes to the message instead.
     setDone(outcome)
@@ -67,6 +102,8 @@ export function CoverFinder({ bookId, title, chosen, children }: Props) {
     save.submit(() => chooseCover({ bookId, language: locale, coverId }), () => finish('saved'))
   }
   function restore() {
+    if (save.pending) return
+    setDone(null)
     setPicked(null)
     save.submit(() => undoCover({ bookId, language: locale }), () => finish(chosen.other ? 'restoredOther' : 'restored'))
   }
@@ -74,10 +111,11 @@ export function CoverFinder({ bookId, title, chosen, children }: Props) {
   const back = <Button look="sec" off={save.pending} onClick={close}>{t('backToBook')}</Button>
   // Offered however the search ended: undoing a mistake must not depend on Open Library.
   const undo = chosen.here && <Button look="sec" pending={save.pending && picked === null} off={save.pending} onClick={restore}>{t(chosen.other ? 'restoreOther' : 'restore')}</Button>
+  const instead = (look: string) => <PictureInput look={look} label={t('upload')} off={save.pending} onPick={upload} />
   function content() {
     if (search.pending) return <Searching onCancel={close} />
     const problem = save.failure && <Arrived><FailureMsg failure={save.failure} title={t(save.failure.error === 'cover_removed' ? 'removed' : 'saveFailed')} /></Arrived>
-    if (search.failure) return <>{problem}<SearchFailed failure={search.failure} onRetry={look}>{undo}{back}</SearchFailed></>
+    if (search.failure) return <>{problem}<SearchFailed failure={search.failure} onRetry={look}>{instead('sec')}{undo}{back}</SearchFailed></>
     if (!found?.length) {
       return (
         <>
@@ -85,7 +123,7 @@ export function CoverFinder({ bookId, title, chosen, children }: Props) {
           <Arrived>
             <div role="status">
               <Empty art="gap" title={t('emptyTitle')} body={t(chosen.here || chosen.other ? 'emptyBodyChosen' : 'emptyBody')}>
-                <Button onClick={close}>{t('backToBook')}</Button>{undo}
+                {instead('')}{undo}{back}
               </Empty>
             </div>
           </Arrived>
@@ -105,6 +143,7 @@ export function CoverFinder({ bookId, title, chosen, children }: Props) {
           ))}
         </ul>
         <div className="row">
+          {instead('sec')}
           {undo}
           {chosen.here || chosen.other ? back : <Button look="sec" off={save.pending} onClick={close}>{t('keep')}</Button>}
         </div>
@@ -112,11 +151,17 @@ export function CoverFinder({ bookId, title, chosen, children }: Props) {
     )
   }
   return (
-    <OpenFinder value={start}>
-      {open && <div className="form-page finding"><h1 className="quiet">{t('heading', { title })}</h1>{content()}</div>}
+    <Choices value={{ search: start, upload, restore, saving: save.pending }}>
+      {open && (
+        <div className="form-page finding">
+          {own ? <UploadView bookId={bookId} title={title} first={own} onDone={() => finish('saved')} onBack={close} />
+            : <><h1 className="quiet">{t('heading', { title })}</h1>{content()}</>}
+        </div>
+      )}
+      {save.failure && !open && <Arrived className="said"><FailureMsg failure={save.failure} title={t('saveFailed')} /></Arrived>}
       {done && !open && <Arrived className="said"><Msg title={t(done)} /></Arrived>}
       <div hidden={open}>{children}</div>
-    </OpenFinder>
+    </Choices>
   )
 }
 

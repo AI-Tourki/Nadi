@@ -62,7 +62,7 @@ export async function uploadCover(db: Db, { bookId, language, picture }: Slot & 
   const bytes = new Uint8Array(await picture.arrayBuffer())
   // Twice the widest place a cover is shown. Only a very busy picture needs the later tries.
   for (const [width, height, quality] of [[600, 900, 80], [600, 900, 50], [400, 600, 30], [300, 450, 20]] as const) {
-    const clean = await cleanCopy(bytes, width, height, quality)
+    const clean = await cleanCopy(bytes, width, height, { quality, solid: true })
     if (clean.length > STORED_MAX_BYTES) continue
     check(await db.rpc('upload_book_cover', { p_book: bookId, p_language: language, p_picture: clean.toString('base64') }))
     return

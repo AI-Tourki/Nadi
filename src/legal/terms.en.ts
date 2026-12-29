@@ -39,7 +39,7 @@ NADI may remove content, close a club, or suspend or delete an account that brea
 
 ## Books and covers
 
-Readers add books and choose covers, and mistakes happen. Cover images come from Open Library and publishers, and their rights belong to their owners. If you hold the rights to a cover or a text on NADI and want it removed, write to [CONTACT EMAIL] with a link to the page and something that shows the rights are yours.
+Readers add books and choose covers, and mistakes happen. Cover images come from Open Library, publishers and readers, and their rights belong to their owners. **Upload a picture as a cover only if you may share it**, such as your own photo of the book. Everyone can see it, and NADI may remove it. If you hold the rights to a cover or a text on NADI and want it removed, write to [CONTACT EMAIL] with a link to the page and something that shows the rights are yours.
 
 ## Deleting your account
 

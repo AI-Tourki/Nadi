@@ -132,6 +132,11 @@ Covers for books that readers add come from Open Library:
   `removed_at`, which only the owner's SQL can do and no function clears.
 - **Removal sticks.** Marking a cover removed hides it within a day and stops it being chosen again for that book, even if its reader
   had already moved on to another. The row stays, and a different cover may be chosen. How: README, "Remove a book cover".
+- **A reader's own picture** is an ordinary row in `book_covers` with `uploaded` set and a number above 2,000,000,000, so replacing, undoing and
+  taking down work the same. The picture is in `private.cover_pictures`, not in storage: a public bucket keeps serving a file whose link is
+  gone, and the owner's SQL cannot delete one. Hiding the cover for any reason, or deleting the account, erases the picture in the same step.
+- **Uploads are cleaned twice over.** The browser sends a smaller copy, the server decodes and re-encodes it, and the table takes only one plain
+  WebP image with nothing attached. 20 a day per account. shortcut: at most 1,000 pictures of 150 KB, move them to storage when that is near.
 - **Good manners.** Use cover numbers, which are not rate limited, never ISBN image links. Send a User-Agent naming NADI, cache
   search answers, stay under one search a second, and link back to Open Library on the book page. The database hands out the
   search times, so the limit holds across every server instance.

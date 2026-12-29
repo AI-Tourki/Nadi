@@ -64,6 +64,12 @@ describe('uploading a cover', () => {
     expect([await covers(book), kept(book)]).toEqual([[['ar', false]], 0])
   })
 
+  it('should put white under a see-through picture', async () => {
+    const book = await addBook(adder)
+    expect(await upload(adder, book, await sharp({ create: { width: 300, height: 450, channels: 4, background: '#ff000000' } }).png().toBuffer())).toBe('ok')
+    expect((await sharp(Buffer.from(await (await get(book)).arrayBuffer())).stats()).channels.map((c) => Math.round(c.mean))).toEqual([255, 255, 255])
+  })
+
   it('should keep a very busy picture small enough', async () => {
     const noise = Buffer.from(Array.from({ length: 900 * 1350 * 3 }, () => Math.floor(Math.random() * 256)))
     expect(await upload(adder, await addBook(adder), await sharp(noise, { raw: { width: 900, height: 1350, channels: 3 } }).jpeg({ quality: 70 }).toBuffer())).toBe('ok')
