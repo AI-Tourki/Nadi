@@ -48,6 +48,18 @@ still run on a free Vercel address, but sign-up emails reach only members of the
       `RIGHTS_CONTACT` is set. Until then, look at new covers now and then, and take one down as in the README, "Remove a book cover".
 - [ ] Open Library asked whether passing its images through our server is acceptable.
 - [ ] Supabase Pro on, and a backup restored once to prove it works.
+- [ ] The open points of the security review of 2026-12-29. No private writing was reachable. Each of these was shown on a local copy:
+  - Fake sign-ups: a CAPTCHA at sign-up, sign-in and password reset, and a daily limit on journal entries. Everything below is worse without it.
+  - Fifty fake accounts can use up all 1,000 places for uploaded covers. Limit how many each account may have showing.
+  - A spammer can write 60 replies an hour while a club's host can remove only 20, because removing starts with a report. Let hosts remove a
+    member's posts at once.
+  - A host can send one member any number of notifications by selecting and deselecting them. Limit it.
+  - A deleted account can still store a profile photo for up to an hour, until its sign-in expires.
+  - A post made public in a club that needs approval shows guests who wrote it, and so that they are a member. Say so beside that choice.
+- [ ] Two suspicions from the same review, not proven. Check them on the hosted project:
+  - Sign-in requests reach Supabase from Vercel's addresses, so many failed attempts could block sign-in for others. Supabase can be told the
+    visitor's own address: see "IP address forwarding" in its rate limit documentation.
+  - While email confirmation is off, an account's email address may be changeable without proof.
 - [ ] Automatic checks on GitHub, because merging to `main` will then publish the site.
 - [ ] iPhone and Safari checked, and the preview used for a few days by two or three real readers.
 
