@@ -283,13 +283,10 @@ main{display:block}
 .scene .closed .i{margin-inline-end:.6rem;vertical-align:-.2em}
 .talking .cover{inline-size:9rem;rotate:-3deg;box-shadow:0 3px 0 rgb(14 11 31/.22)}
 .hosting .seat{inline-size:min(100%,15rem)}
-.steer{grid-template-columns:1fr auto;align-items:center}
-.names,.arrows{display:flex;flex-wrap:wrap;gap:.25rem}
-.steer button{min-block-size:2.75rem;min-inline-size:2.75rem;padding:.25rem .8rem;border:0;border-radius:.6rem .9rem .7rem 1rem;background:none;color:var(--ink);font-weight:600;cursor:pointer}
-.steer button:hover{background:var(--private)}
+.names{display:flex;flex-wrap:wrap;gap:.25rem}
+.names button{min-block-size:2.75rem;min-inline-size:2.75rem;padding:.25rem .8rem;border:0;border-radius:.6rem .9rem .7rem 1rem;background:none;color:var(--ink);font-weight:600;cursor:pointer}
+.names button:hover{background:var(--private)}
 .names [aria-current]{background:var(--lime);font-weight:800}
-.arrows{flex-wrap:nowrap}
-.arrows button{padding:.25rem;display:grid;place-items:center}
 
 /* club */
 .club-head{border-block-end:2px solid var(--violet);padding-block:1.5rem 1.25rem}

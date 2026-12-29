@@ -141,11 +141,7 @@
     "hostTitle": "Got a book? <m>Open its club</m>",
     "hostBody": "The host chooses the book, writes the rules, and decides who joins and who can post.",
     "hostButton": "Open a club",
-    "slides": "What NADI gives you",
-    "previous": "Previous",
-    "next": "Next",
-    "pause": "Pause the slides",
-    "play": "Play the slides"
+    "slides": "What NADI gives you"
   },
   "discover": {
     "missingPrompt": "Can’t see the book you mean?",
