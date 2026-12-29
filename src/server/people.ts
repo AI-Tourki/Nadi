@@ -1,6 +1,5 @@
 import 'server-only'
 import { cache } from 'react'
-import { env } from '@/lib/env'
 import { check, unwrap } from '@/lib/result'
 import type { Db } from '@/lib/supabase/server'
 
@@ -12,9 +11,9 @@ export function toPerson(row: PersonRow): Person {
   return {
     id: row.id,
     name: row.display_name,
-    // One fixed path per person; the version makes browsers fetch a replaced photo.
+    // Through our server, never straight from storage, which takes any picture its owner sends. The version makes browsers fetch a replaced photo.
     avatarUrl: row.avatar_updated_at
-      ? `${env.supabaseUrl}/storage/v1/object/public/avatars/${row.id}/avatar?v=${Date.parse(row.avatar_updated_at)}`
+      ? `/api/avatars/${row.id}?v=${Date.parse(row.avatar_updated_at)}`
       : null,
   }
 }
