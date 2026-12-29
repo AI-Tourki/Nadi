@@ -82,12 +82,15 @@ Nothing is hosted yet, and these steps have not been run against a hosted projec
    The push also creates the `avatars` bucket: public to view, 2 MB, JPEG, PNG or WebP, one file per person.
 2. In Supabase Auth settings:
    - Site URL: the production address. Redirect URLs: `https://<production address>/auth/confirm**`.
-   - Turn on **Confirm email**, and minimum password length 8.
+   - Turn on **Confirm email**, and minimum password length 8. Until the capstone is graded, the hosted project keeps Confirm email off by the
+     owner's decision (see `docs/LAUNCH.md`). Sign-up follows the setting by itself: off signs people in at once, on sends them to their email.
    - Turn on **Confirm phone** while leaving phone sign-in off. Only then does sign-up hide that an address is already registered.
    - Turn on **Secure password change**.
    - Set up a custom SMTP provider. Supabase's own mailer is limited to a few messages for team members, and free projects cannot edit templates without one.
    - Paste `supabase/templates/confirmation.html` and `recovery.html` into the email templates. With the default templates, links work only in the browser that asked for them.
 3. In Vercel, import the repository and set the variables above. Mark `SUPABASE_SECRET_KEY` as sensitive.
+
+Search engines are asked not to list the site, by the `X-Robots-Tag` header in `next.config.ts`. Remove it at the public launch.
 
 `supabase/config.toml` configures the local stack only, including its generous email limits. Do not `config push` it.
 

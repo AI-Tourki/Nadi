@@ -16,6 +16,7 @@ function toAuthError(error: AuthError): AppError {
   switch (error.code) {
     case 'invalid_credentials': return new AppError('wrong_credentials')
     case 'email_not_confirmed': return new AppError('email_not_confirmed')
+    case 'user_already_exists': return new AppError('email_taken')
     case 'weak_password': return new AppError('weak_password')
     case 'same_password': return new AppError('same_password')
     case 'over_email_send_rate_limit':
@@ -37,16 +38,26 @@ async function home() {
   return `/${await getLocale()}`
 }
 
-/** Succeeds the same way for an address that already has an account, so it cannot be used to look people up. */
+/**
+ * Returns the address to look for our email at, or redirects to `next` when Supabase signs the person in at once.
+ * Which one depends on "Confirm email" in the project's Auth settings. With it on, an address that already has an
+ * account gets the same answer as a new one. With it off, Supabase says it is taken, and hiding that would leave
+ * its owner waiting for an email that never comes.
+ */
 export async function signUp(input: z.input<typeof signUpSchema>): Promise<Result<{ email: string }>> {
-  return runAsAnyone(signUpSchema, input, async ({ email, password, displayName, next }) => {
-    const { error } = await (await createClient()).auth.signUp({
+  const result = await runAsAnyone(signUpSchema, input, async ({ email, password, displayName, next }) => {
+    const target = safeNext(next, await home())
+    const { data, error } = await (await createClient()).auth.signUp({
       email, password,
-      options: { data: { display_name: displayName }, emailRedirectTo: confirmUrl(safeNext(next, await home())) },
+      options: { data: { display_name: displayName }, emailRedirectTo: confirmUrl(target) },
     })
-    if (error && error.code !== 'user_already_exists') throw toAuthError(error)
-    return { email }
+    if (error) throw toAuthError(error)
+    return { email, signedInTo: data.session && target }
   })
+  if (!result.ok) return result
+  if (!result.data.signedInTo) return { ok: true, data: { email: result.data.email } }
+  revalidatePath('/', 'layout') // Drops anything the browser prefetched as a guest.
+  redirect(result.data.signedInTo)
 }
 
 export async function resendConfirmation(input: z.input<typeof emailSchema>): Promise<Result> {
