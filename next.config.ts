@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
       { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
       { key: 'X-Content-Type-Options', value: 'nosniff' },
       { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      // Not in search results yet: the covers are publishers' and the legal pages are drafts. Remove when the owner says so.
+      { key: 'X-Robots-Tag', value: 'noindex' },
     ],
   }],
   experimental: {
