@@ -64,6 +64,8 @@ This means your information is stored and handled outside Kuwait.
 
 NADI also uses **Open Library** for book covers. When someone looks for a cover, NADI sends the book's title, author and language. Covers pass through NADI, so your browser does not contact Open Library unless you follow a link to it.
 
+The short introductions to authors come from **Wikipedia**. NADI finds them through Wikipedia and Wikidata, which the Wikimedia Foundation runs. To do that, NADI sends the author's name as it is written on the book and the language, and nothing about you or which book it is. Your browser does not contact Wikipedia unless you follow a link to it.
+
 NADI gives information to others only in these cases, or when the law requires it.
 
 ## Cookies

@@ -236,6 +236,11 @@
     "deleted": "حُذفت الخاطرة.",
     "reflectionTag": "التأمل الختامي"
   },
+  "author": {
+    "title": "عن ⁨<name>{author}</name>⁩",
+    "link": "⁨{author}⁩ في ويكيبيديا",
+    "credit": "مقتطف من ويكيبيديا، كتبه مساهموها، برخصة <licence>CC BY-SA 4.0</licence>."
+  },
   "book": {
     "yourSide": "ما يخصك وحدك",
     "publicSide": "ما يراه الجميع",

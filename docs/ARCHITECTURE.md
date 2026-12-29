@@ -139,6 +139,21 @@ Covers for books that readers add come from Open Library:
   author find nothing, the title is tried alone, because authors are often recorded only in Latin letters.
 - **Limit.** Open Library is not meant for high-traffic commercial services. Review this if NADI grows or starts charging.
 
+## About the author
+
+The book page introduces the author in the reader's language, from Wikipedia. `src/server/wikipedia.ts` is the only code that asks.
+
+- **The author, never the book.** An article about a book tells its story.
+- **A wrong person is worse than nobody.** Exactly one person must pass all of this: the name is one of theirs on Wikidata, letter for
+  letter apart from spelling variants; they are a human and a writer; and their own article mentions this book. A one-word title must
+  stand there as a title. Anything else shows nothing, and so does a missing article in the reader's language.
+- **Only the author's name leaves NADI**, from the server. The book is compared here, so it is never sent. Readers' browsers never
+  contact Wikipedia. Requests carry our public address, as Wikimedia asks, and no email address.
+- **Never in the way.** The page is sent first and the introduction follows it. The whole lookup may take 8 seconds, once a week for each book and language. Answers, also "nobody",
+  are shared and kept for a week. A failure is not kept; that server then stays quiet for a minute.
+- **Untrusted text.** Shown as plain text, at most two sentences. The link is built here, so it can only lead to Wikipedia.
+- **Credit.** The text is CC BY-SA 4.0: name and link the article, link the licence, and say it was shortened.
+
 ## Not in v1
 
 Host transfer, closing a club without deleting the host's account, direct messages, recommendations, payments, author dashboards, email notifications, resource libraries, AI features.

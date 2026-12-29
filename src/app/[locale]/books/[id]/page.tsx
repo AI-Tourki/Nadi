@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
+import { Suspense } from 'react'
+import { AuthorIntro } from '@/components/books/author-intro'
 import { CoverFinder, FindCover } from '@/components/books/cover-finder'
 import { CoverRemoval } from '@/components/books/cover-removal'
 import { SectionsEditor } from '@/components/books/sections-editor'
@@ -81,6 +83,7 @@ export default async function BookPage({ params }: PageProps<'/[locale]/books/[i
           )}
           <BookClubs bookId={id} />
         </div>
+        {author && <Suspense><AuthorIntro book={book} /></Suspense>}
       </CoverFinder>
     </div>
   )
