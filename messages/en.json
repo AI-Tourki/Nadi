@@ -236,6 +236,11 @@
     "deleted": "Thought deleted.",
     "reflectionTag": "Final reflection"
   },
+  "author": {
+    "title": "About ⁨<name>{author}</name>⁩",
+    "link": "⁨{author}⁩ on Wikipedia",
+    "credit": "Excerpt from Wikipedia, written by its contributors, under <licence>CC BY-SA 4.0</licence>."
+  },
   "book": {
     "yourSide": "Private to you",
     "publicSide": "Public",

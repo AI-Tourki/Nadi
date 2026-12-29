@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { Page } from '@playwright/test'
 import { connect, newUser } from '../db/helpers'
-import { expect, signIn, test, type Lang, type T } from './support'
+import { expect, expectNoSidewaysScroll, signIn, test, type Lang, type T } from './support'
 
 /** Letters nobody else has typed, so no earlier book is similar. */
 const unheardOf = (lang: Lang) => {
@@ -87,4 +87,27 @@ test('a book is added with numbered chapters or with named sections', async ({ p
   await submit.click()
   await onItsPage(page, named)
   await expect(page.getByText(t('book.sectionCount', { count: 3 }))).toBeVisible()
+})
+
+test('a book introduces its author when it is surely them, and is never held up by Wikipedia', async ({ page, request, t, lang }) => {
+  const reader = await newUser('Curious Reader')
+  const add = async (author: string) => {
+    const { data } = await reader.db.rpc('create_book', { p_client_id: randomUUID(), p_title_ar: '', p_title_en: 'The Quiet Orchard', p_author_ar: '', p_author_en: author }).throwOnError()
+    return { author, path: `/${lang}/books/${data}` }
+  }
+  const number = Math.floor(Math.random() * 1e12)
+  const [known, unknown] = [await add(`Known Writer ${number}`), await add(`Unheard Writer ${number}`)]
+
+  await page.goto(known.path)
+  const intro = page.getByRole('region', { name: known.author })
+  await expect(intro).toContainText('<img src=x onerror=alert(1)> Keeps bees and writes novels. Lives by the sea.')
+  await expect(intro).not.toContainText('Third sentence')
+  await expect(intro.locator('img')).toHaveCount(0)
+  await expect(intro.getByRole('link').first()).toHaveAttribute('href', `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(known.author.replaceAll(' ', '_'))}`)
+  await expect(intro.getByRole('link', { name: 'CC BY-SA 4.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-sa/4.0/')
+  await expectNoSidewaysScroll(page)
+
+  await page.goto(unknown.path)
+  await expect(page.getByText(t('common.by', { author: unknown.author }))).toBeVisible()
+  expect(await (await request.get(unknown.path)).text()).not.toContain('wikipedia.org')
 })

@@ -1,5 +1,5 @@
-// Loaded into the test server before Next.js starts (see playwright.config.ts). It stands in for Open Library, and
-// refuses every other address outside this machine, so no test can reach the real service.
+// Loaded into the test server before Next.js starts (see playwright.config.ts). It stands in for Open Library and Wikipedia, and
+// refuses every other address outside this machine, so no test can reach the real services.
 // It also plays three moments the shared local services cannot be brought to: before the first club, a sign-in tried too often,
 // and signing up while "Confirm email" is off.
 import { readFileSync } from 'node:fs'
@@ -32,6 +32,23 @@ function image(id) {
   return new Response(picture(id % 10 === 1 ? 'animal-farm-ar' : 'animal-farm-en'))
 }
 
+/** Knows one person for every name starting with "Known", who wrote "The Quiet Orchard". */
+function wikipedia(url) {
+  const q = url.searchParams, name = q.get('search') ?? ''
+  if (q.get('action') === 'wbsearchentities') {
+    known.set('Q' + name.replace(/\D/g, ''), name)
+    return Response.json({ search: name.startsWith('Known') ? [{ id: 'Q' + name.replace(/\D/g, '') }] : [] })
+  }
+  if (q.get('action') === 'wbgetentities') {
+    const id = q.get('ids'), title = known.get(id)
+    return Response.json({ entities: { [id]: { labels: { en: { value: title } }, sitelinks: { arwiki: { title }, enwiki: { title } } } } })
+  }
+  if (q.get('action') === 'wbgetclaims') return Response.json({ claims: { [q.get('property')]: [{ mainsnak: { datavalue: { value: { id: q.get('property') === 'P31' ? 'Q5' : 'Q36180' } } } }] } })
+  if (q.get('action') === 'query') return Response.json({ query: { pages: [{ revisions: [{ slots: { main: { content: "Wrote ''The Quiet Orchard''." } } }] }] } })
+  return Response.json({ type: 'standard', extract: '<img src=x onerror=alert(1)> Keeps bees and writes novels. Lives by the sea. Third sentence.' })
+}
+const known = new Map()
+
 /** What the auth server does with "Confirm email" off: a new account comes back signed in, and a taken address is refused. */
 async function signUpUnconfirmed(url, init) {
   const { email, password, data } = JSON.parse(init.body)
@@ -54,5 +71,6 @@ globalThis.fetch = async (input, init) => {
   if (['127.0.0.1', 'localhost'].includes(url.hostname)) return real(input, init)
   if (url.hostname === 'openlibrary.org') return search(url.searchParams.get('q') ?? '')
   if (url.hostname === 'covers.openlibrary.org') return image(Number(/\/b\/id\/(\d+)-L/.exec(url.pathname)?.[1]))
+  if (['www.wikidata.org', 'ar.wikipedia.org', 'en.wikipedia.org'].includes(url.hostname)) return wikipedia(url)
   throw new Error(`A test tried to reach ${url.hostname}`)
 }

@@ -82,6 +82,11 @@ test('pages do not jump while they load, and ask no other site for anything', as
   }
   await steady('')
   await steady(`/books/${ANIMAL_FARM}`)
+  const { data: introduced } = await reader.db.rpc('create_book', {
+    p_client_id: randomUUID(), p_title_ar: '', p_title_en: 'The Quiet Orchard', p_author_ar: '', p_author_en: `Known Writer ${Math.floor(Math.random() * 1e12)}`,
+  }).throwOnError()
+  await steady(`/books/${introduced}`) // The author arrives after the page.
+  await expect(page.locator('.author')).toBeVisible()
   await signIn(page, t, lang, reader)
   await steady('')
   await steady(`/books/${ANIMAL_FARM}`)

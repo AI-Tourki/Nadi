@@ -468,6 +468,8 @@ form.card>.btn,.card.report>.btn{justify-self:start}
 
 /* book */
 .book-head{display:grid;gap:1.25rem;margin-block-end:2.25rem}
+.author>*{max-inline-size:42rem}
+.author h2{font-size:1.25rem}
 .book-head .w{inline-size:10rem}
 .book-head .cover{box-shadow:0 0 0 1px rgb(14 11 31/.12)}
 .book-head h1{font-size:clamp(2.75rem,1.7rem + 5vw,5.75rem)}
@@ -605,6 +607,7 @@ h1.quiet{font-size:clamp(1.875rem,1.5rem + 1.6vw,2.75rem)}
   .keeper{grid-column:1/-1;grid-template-columns:1fr 1fr;gap:1.25rem 3rem}
   .keeper>:is(.card,.msg,.wide){grid-column:1/-1;max-inline-size:42rem}
   .cols.even{grid-template-columns:1.15fr 1fr;gap:3rem;padding-block:0;align-items:start}
+  .author{margin-block-start:3rem}
   .journal{padding:2rem 2.25rem 3rem}
   .ours{padding:2rem}
   .candidates>li{grid-template-columns:9rem 1fr;gap:2rem}
