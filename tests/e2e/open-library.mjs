@@ -1,6 +1,7 @@
 // Loaded into the test server before Next.js starts (see playwright.config.ts). It stands in for Open Library, and
 // refuses every other address outside this machine, so no test can reach the real service.
-// It also plays two moments the shared local database cannot be brought to: before the first club, and a sign-in tried too often.
+// It also plays three moments the shared local services cannot be brought to: before the first club, a sign-in tried too often,
+// and signing up while "Confirm email" is off.
 import { readFileSync } from 'node:fs'
 
 const real = globalThis.fetch
@@ -31,12 +32,25 @@ function image(id) {
   return new Response(picture(id % 10 === 1 ? 'animal-farm-ar' : 'animal-farm-en'))
 }
 
+/** What the auth server does with "Confirm email" off: a new account comes back signed in, and a taken address is refused. */
+async function signUpUnconfirmed(url, init) {
+  const { email, password, data } = JSON.parse(init.body)
+  const key = process.env.SUPABASE_SECRET_KEY
+  const created = await real(new URL('/auth/v1/admin/users', url), {
+    method: 'POST', headers: { apikey: key, authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password, email_confirm: true, user_metadata: data }),
+  })
+  if (!created.ok) return Response.json({ code: 422, error_code: 'user_already_exists', msg: 'User already registered' }, { status: 422 })
+  return real(new URL('/auth/v1/token?grant_type=password', url), { method: 'POST', headers: init.headers, body: JSON.stringify({ email, password }) })
+}
+
 globalThis.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input)
   if (process.env.NO_CLUBS && url.pathname.endsWith('/rpc/search_clubs')) return Response.json([])
   if (url.pathname.endsWith('/auth/v1/token') && String(init?.body).includes('too-often@')) {
     return Response.json({ code: 'over_request_rate_limit', error_code: 'over_request_rate_limit', msg: 'Request rate limit reached' }, { status: 429 })
   }
+  if (url.pathname.endsWith('/auth/v1/signup') && String(init?.body).includes('unconfirmed-')) return signUpUnconfirmed(url, init)
   if (['127.0.0.1', 'localhost'].includes(url.hostname)) return real(input, init)
   if (url.hostname === 'openlibrary.org') return search(url.searchParams.get('q') ?? '')
   if (url.hostname === 'covers.openlibrary.org') return image(Number(/\/b\/id\/(\d+)-L/.exec(url.pathname)?.[1]))

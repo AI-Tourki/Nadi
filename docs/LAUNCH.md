@@ -38,6 +38,9 @@ still run on a free Vercel address, but sign-up emails reach only members of the
 
 ## Must be true before the public launch
 
+- [ ] Email confirmation back on, in Supabase under Authentication. The owner decided on 2026-12-29 to turn it off, on the hosted project only, until the
+      capstone is graded. While it is off, anyone can register with an address that is not theirs, and sign-up shows whether an address has an
+      account. It needs an email provider first, or nobody outside the Supabase team can confirm.
 - [ ] Privacy policy and terms of use, in Arabic and English. The pages are built and still say "draft": fill in what is left and have a lawyer review them. See `docs/legal/README.md`.
 - [ ] A starting catalogue. The live site begins with no books, because the sample data is for development only.
 - [ ] A public address for cover removal requests, set as `RIGHTS_CONTACT`.

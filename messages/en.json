@@ -689,6 +689,7 @@
     "newPasswordSave": "Save password",
     "passwordChanged": "Password changed.",
     "wrongCredentials": "That email and password don’t match.",
+    "emailTaken": "This email already has an account.",
     "notConfirmed": "This email isn’t confirmed yet. Use the link we sent you.",
     "linkExpiredTitle": "That link has expired",
     "linkExpiredBody": "Links work once and for a limited time. You can ask for a new one.",

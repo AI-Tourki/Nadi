@@ -84,7 +84,9 @@ export function SignUpForm({ next, children }: { next?: string; children: React.
   return (
     <>
       {children}
-      <FailureMsg failure={failure} title={t('errors.generic')} />
+      {failure?.error === 'email_taken' ? (
+        <Msg kind="bad" title={t('auth.emailTaken')}><Link className="link" href={withNext('/sign-in', next)}>{t('auth.goSignIn')}</Link></Msg>
+      ) : <FailureMsg failure={failure} title={t('errors.generic')} />}
       <form noValidate onSubmit={(e) => { e.preventDefault(); send() }}>
         <TextField label={t('auth.displayName')} help={t('settings.displayNameHelp')} autoComplete="nickname" maxLength={60} value={name} onValue={setName}
           error={checked && !name.trim() && t('validation.required')} />

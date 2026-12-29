@@ -58,6 +58,31 @@ test('1. a new reader signs up, finds Animal Farm and keeps a private Chapter 2 
   await later.close()
 })
 
+test('with email confirmation off, a new reader goes straight in and a taken address says so', async ({ page, t, lang }) => {
+  const email = `unconfirmed-${randomUUID()}@test.local`, book = `/${lang}/books/${ANIMAL_FARM}`
+  const signUp = async () => {
+    await page.goto(`/${lang}/sign-up?next=${encodeURIComponent(book)}`)
+    await page.getByLabel(t('auth.displayName')).fill('Straight In')
+    await page.getByLabel(t('auth.email')).fill(email)
+    await page.getByLabel(t('auth.password'), { exact: true }).fill(randomUUID())
+    await page.getByRole('checkbox').check()
+    await page.getByRole('button', { name: t('auth.signUp') }).click()
+  }
+  await signUp()
+  await page.waitForURL((url) => url.pathname === book)
+  await expect(page.getByRole('button', { name: t('status.add') })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button', { name: t('status.add') })).toBeVisible()
+
+  await page.context().clearCookies()
+  await signUp()
+  const alert = page.getByRole('main').getByRole('alert')
+  await expect(alert).toContainText(t('auth.emailTaken'))
+  await expect(page.getByRole('heading', { name: t('auth.checkEmailTitle') })).toHaveCount(0)
+  await alert.getByRole('link', { name: t('auth.goSignIn') }).click()
+  await page.waitForURL((url) => url.pathname === `/${lang}/sign-in` && url.searchParams.get('next') === book)
+})
+
 test('a first thought sets the reader’s place and says so', async ({ page, t, lang }) => {
   const reader = await newUser('Placeless Reader')
   await addToShelf(reader.db, { bookId: ANIMAL_FARM, status: 'reading' })
