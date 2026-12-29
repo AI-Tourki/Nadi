@@ -1,0 +1,58 @@
+'use client'
+
+import { useTranslations } from 'next-intl'
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+
+const STAY = 5000
+const CALM = '(prefers-reduced-motion: reduce)'
+const watchCalm = (changed: () => void) => {
+  const query = matchMedia(CALM)
+  query.addEventListener('change', changed)
+  return () => query.removeEventListener('change', changed)
+}
+
+type Props = { slides: { name: string; body: ReactNode }[] }
+/** Slides that move by themselves, the way the page reads, until a visitor presses anywhere on them. */
+export function Slides({ slides }: Props) {
+  const t = useTranslations('home')
+  const track = useRef<HTMLDivElement>(null)
+  const [at, setAt] = useState(0)
+  const [playing, setPlaying] = useState(true)
+  const [held, setHeld] = useState(false)
+  const calm = useSyncExternalStore(watchCalm, () => matchMedia(CALM).matches, () => true)
+  const moving = playing && !held && !calm
+
+  const show = (index: number) => {
+    const box = track.current
+    if (!box) return
+    // Browsers count a right-to-left scroller down from zero.
+    const way = getComputedStyle(box).direction === 'rtl' ? -1 : 1
+    box.scrollTo({ left: way * index * box.clientWidth, behavior: matchMedia(CALM).matches ? 'instant' : 'smooth' })
+  }
+
+  useEffect(() => {
+    if (!moving) return
+    const timer = setInterval(() => {
+      const box = track.current?.getBoundingClientRect()
+      // Off the screen, so nothing should be missed.
+      if (!box || document.hidden || box.top > innerHeight - 160 || box.bottom < 160) return
+      show((at + 1) % slides.length)
+    }, STAY)
+    return () => clearInterval(timer)
+  }, [moving, at, slides.length])
+
+  return (
+    <section className="room how" aria-label={t('slides')}
+      onClick={() => setPlaying(false)}
+      onFocus={(e) => { if (e.target.matches(':focus-visible')) setHeld(true) }} onBlur={() => setHeld(false)}>
+      <div className="slides" ref={track} onScroll={(e) => setAt(Math.round(Math.abs(e.currentTarget.scrollLeft) / e.currentTarget.clientWidth))}>
+        {slides.map(({ name, body }) => <div className="wrap" role="group" aria-label={name} key={name}>{body}</div>)}
+      </div>
+      <div className="wrap">
+        <div className="names">
+          {slides.map(({ name }, i) => <button type="button" key={name} aria-current={i === at || undefined} onClick={() => show(i)}>{name}</button>)}
+        </div>
+      </div>
+    </section>
+  )
+}

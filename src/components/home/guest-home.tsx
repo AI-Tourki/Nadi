@@ -6,9 +6,9 @@ import type { searchClubs } from '@/server/clubs'
 import { CutOut, Scrap, Sparks } from '../art'
 import { Finder } from '../finder'
 import { Icon } from '../icon'
-import { Sheet } from '../journal/sheet'
 import { marked } from '../marker'
-import { BookCard, ClubCard, Hand, Who } from '../ui'
+import { BookCard, ClubCard, Hand } from '../ui'
+import { WhatNadiDoes } from './what-nadi-does'
 
 type Props = { books: Awaited<ReturnType<typeof searchBooks>>; clubs: Awaited<ReturnType<typeof searchClubs>> }
 
@@ -37,7 +37,7 @@ export function GuestHome({ books, clubs }: Props) {
           <ul className="books">{books.map((book) => <BookCard key={book.id} book={book} />)}</ul>
         </Shelf>
       )}
-      <Twice />
+      <WhatNadiDoes />
       {!clubs.length && <NoClubs />}
     </>
   )
@@ -63,21 +63,6 @@ function Collage() {
       <span className="art"><CutOut name="many" /></span>
       <Sparks lime />
     </div>
-  )
-}
-
-function Twice() {
-  const t = useTranslations()
-  return (
-    <section className="room how">
-      <div className="wrap">
-        <div className="stack"><h2 className="big">{t.rich('home.howTitle', marked)}</h2><p className="lead">{t('home.journal')}</p></div>
-        <Sheet look="joined"
-          first={<><div className="tag-row"><Who audience="you" /></div><Hand className="thought">{t('home.howExample')}</Hand><p className="note">{t('home.howStart')}</p></>}
-          second={<><p className="ask">{t('reflection.question')}</p><p className="note">{t('home.howEnd')}</p></>} />
-        <p className="note">{t('home.howExampleNote')}</p>
-      </div>
-    </section>
   )
 }
 
