@@ -2,8 +2,8 @@ import type { Locale } from '@/i18n/routing'
 import { keptCovers } from './kept-covers'
 import type { BookFacts } from './text'
 
-/** Either ours, with the publisher as `credit`, or one a reader chose, with the page on Open Library it comes from. */
-export type RealCover = { src: string; language: Locale } & ({ credit: string; openLibrary?: never } | { openLibrary: string; credit?: never })
+/** Ours, with the publisher as `credit`; one a reader found, with its page on Open Library; or a reader's own picture, with neither. */
+export type RealCover = { src: string; language: Locale; credit?: string; openLibrary?: string }
 const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 
 /** The cover we keep ourselves, in this language or in the other one. */
@@ -28,7 +28,7 @@ export function realCover(book: BookFacts, language: Locale): RealCover | null {
     // The number makes browsers fetch a new cover at once when a removed one is replaced.
     src: `/api/covers/${book.id}/${found}?v=${chosen.cover_id}`,
     language: found,
-    openLibrary: `https://openlibrary.org/${chosen.source ?? ''}`,
+    ...(!chosen.uploaded && { openLibrary: `https://openlibrary.org/${chosen.source ?? ''}` }),
   }
 }
 

@@ -10,8 +10,8 @@ export function pick(locale: Locale, ar: string | null, en: string | null): stri
   return (locale === 'ar' ? ar ?? en : en ?? ar) ?? ''
 }
 
-/** An Open Library cover that the reader who added the book chose. */
-export type ChosenCover = { language: string; cover_id: number; source: string | null }
+/** A cover from the reader who added the book: one they found on Open Library, or their own picture. */
+export type ChosenCover = { language: string; cover_id: number; source: string | null; uploaded: boolean }
 export type BookFacts = {
   id: string; title_ar: string | null; title_en: string | null; author_ar: string | null; author_en: string | null
   covers: ChosenCover[]

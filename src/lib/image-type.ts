@@ -1,4 +1,6 @@
 export const AVATAR_MAX_BYTES = 2 * 1024 * 1024
+/** What our server takes for a cover. The browser makes a phone's larger photo smaller before sending it. */
+export const COVER_MAX_BYTES = 3 * 1024 * 1024
 export const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const
 
 /** Type from the file's own bytes. The declared type is chosen by whoever sends the file. */

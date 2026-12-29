@@ -30,11 +30,14 @@ it('should have a file behind every cover, and no file without a cover', () => {
 })
 
 describe('covers that readers chose', () => {
-  const chosen = (language: string, cover_id: number, source: string | null = `books/OL${cover_id}M`) => ({ language, cover_id, source })
+  const chosen = (language: string, cover_id: number, source: string | null = `books/OL${cover_id}M`) => ({ language, cover_id, source, uploaded: false })
   const both = { ...book('كتاب', null), covers: [chosen('ar', 1), chosen('en', 2)] }
   it('should show the one for the asked language, then the other, and link to its page', () => {
     expect(realCover(both, 'en')).toEqual({ src: '/api/covers/any/en?v=2', language: 'en', openLibrary: 'https://openlibrary.org/books/OL2M' })
     expect(realCover({ ...both, covers: [chosen('ar', 1)] }, 'en')).toMatchObject({ src: '/api/covers/any/ar?v=1', language: 'ar' })
+  })
+  it('should not credit Open Library with a reader\'s own picture', () => {
+    expect(realCover({ ...both, covers: [{ ...chosen('en', 2_000_000_001, null), uploaded: true }] }, 'en')).toEqual({ src: '/api/covers/any/en?v=2000000001', language: 'en' })
   })
   it('should never replace one of ours, in either language', () => {
     expect(realCover({ ...animalFarm, covers: [chosen('ar', 1)] }, 'ar')?.src).toBe('/art/covers/animal-farm-ar.webp')

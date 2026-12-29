@@ -4,7 +4,7 @@ import type { Database } from '@/lib/database.types'
 import { env } from '@/lib/env'
 import { AppError, check } from '@/lib/result'
 import { bookCoverSchema } from '@/lib/schemas'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, type Db } from '@/lib/supabase/server'
 import { savedCandidates } from '@/server/book-covers'
 import { fetchCover } from '@/server/open-library'
 
@@ -29,9 +29,14 @@ export async function GET(request: NextRequest, { params }: RouteContext<'/api/c
       const image = await isCandidate(slot.data, candidate) ? await fetchCover(Number(candidate)) : null
       return reply(image, image ? 'private, max-age=3600' : 'private, no-store')
     }
-    const coverId = await liveCover(slot.data)
-    const image = coverId && (version === null || version === String(coverId)) && await fetchCover(coverId)
-    return reply(image || null, image ? 'public, max-age=86400, s-maxage=86400' : 'public, max-age=60, s-maxage=60')
+    const db = guest()
+    const cover = await liveCover(db, slot.data)
+    const wanted = cover && (version === null || version === String(cover.cover_id))
+    const image = wanted && await (cover.uploaded ? uploadedPicture(db, cover.cover_id) : fetchCover(cover.cover_id))
+    if (!image) return reply(null, 'public, max-age=60, s-maxage=60')
+    // A reader's own picture is kept for five minutes only, so that a takedown shows soon.
+    const seconds = cover.uploaded ? 300 : 86400
+    return reply(image, `public, max-age=${seconds}, s-maxage=${seconds}`)
   } catch (error) {
     if (!(error instanceof AppError)) console.error('Cover not served', error)
     return reply(null, 'private, no-store')
@@ -39,9 +44,15 @@ export async function GET(request: NextRequest, { params }: RouteContext<'/api/c
 }
 
 /** Asked as a guest, so a shared cache never holds an answer that depended on a session or carries its cookies. */
-async function liveCover({ bookId, language }: Slot) {
-  const db = createPlainClient<Database>(env.supabaseUrl, env.supabaseKey, { auth: { persistSession: false, autoRefreshToken: false } })
-  return check(await db.from('book_covers').select('cover_id').eq('book_id', bookId).eq('language', language).maybeSingle())?.cover_id
+const guest = () => createPlainClient<Database>(env.supabaseUrl, env.supabaseKey, { auth: { persistSession: false, autoRefreshToken: false } })
+
+async function liveCover(db: Db, { bookId, language }: Slot) {
+  return check(await db.from('book_covers').select('cover_id, uploaded').eq('book_id', bookId).eq('language', language).maybeSingle())
+}
+
+async function uploadedPicture(db: Db, coverId: number) {
+  const picture = check<string | null>(await db.rpc('cover_picture', { p_cover: coverId }))
+  return picture === null ? null : { bytes: new Uint8Array(Buffer.from(picture, 'base64')), type: 'image/webp' as const }
 }
 
 async function isCandidate(slot: Slot, candidate: string) {

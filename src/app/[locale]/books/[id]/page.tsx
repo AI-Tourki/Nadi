@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { notFound } from 'next/navigation'
 import { Suspense } from 'react'
 import { AuthorIntro } from '@/components/books/author-intro'
-import { CoverFinder, FindCover } from '@/components/books/cover-finder'
+import { CoverFinder, FindCover, RestoreCover, UploadCover } from '@/components/books/cover-finder'
 import { CoverRemoval } from '@/components/books/cover-removal'
 import { SectionsEditor } from '@/components/books/sections-editor'
 import { AddToShelf, ReadingPlace, ShelfStatusControl } from '@/components/books/shelf-controls'
@@ -59,6 +59,7 @@ export default async function BookPage({ params }: PageProps<'/[locale]/books/[i
             <p className="facts">
               <span>{total ? t('book.sectionCount', { count: total }) : t('book.sectionsUnset')}</span>
               {cover?.credit && <span>{t('common.coverCredit', { credit: cover.credit })}</span>}
+              {cover && !cover.credit && !cover.openLibrary && <span>{t('cover.uploadedSource')}</span>}
               {cover?.openLibrary && <span><a href={cover.openLibrary}>{t('cover.source')}</a></span>}
             </p>
             {userId && (shelf
@@ -68,7 +69,7 @@ export default async function BookPage({ params }: PageProps<'/[locale]/books/[i
           {(open !== null || removal) && (
             <div className="keeper">
               {open !== null && <SectionsEditor bookId={id} any={total > 0} open={open} />}
-              {open !== null && !hasKeptCover(book) && <FindCover change={chosen.here} />}
+              {open !== null && !hasKeptCover(book) && <><FindCover change={chosen.here} /><UploadCover />{chosen.here && <RestoreCover other={chosen.other} />}</>}
               {removal}
             </div>
           )}

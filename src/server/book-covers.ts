@@ -2,10 +2,12 @@ import 'server-only'
 import { setTimeout } from 'node:timers/promises'
 import { z } from 'zod'
 import { hasKeptCover } from '@/lib/covers'
+import { COVER_MAX_BYTES } from '@/lib/image-type'
 import { AppError, check, unwrap } from '@/lib/result'
 import type { Db } from '@/lib/supabase/server'
 import { bookText } from '@/lib/text'
 import { getBookFacts } from './books'
+import { cleanCopy } from './clean-image'
 import { candidateSchema, searchOpenLibrary, type CoverCandidate, type CoverQuery } from './open-library'
 
 type Slot = { bookId: string; language: 'ar' | 'en' }
@@ -47,6 +49,25 @@ export async function findCoverCandidates(db: Db, slot: Slot): Promise<CoverCand
   if (!found.length && author) found = await search(db, bookId, { title, author: '', language })
   check(await db.rpc('save_cover_search', { p_book: bookId, p_language: language, p_found: found }))
   return (await savedCandidates(db, slot)) ?? []
+}
+
+const STORED_MAX_BYTES = 150 * 1024 // The database takes no more.
+
+/** The reader's own picture, for a book they added. Replaces any earlier choice for this language. */
+export async function uploadCover(db: Db, { bookId, language, picture }: Slot & { picture: Blob }): Promise<void> {
+  if (picture.size > COVER_MAX_BYTES) throw new AppError('photo_too_large')
+  const book = await getBookFacts(db, bookId)
+  if (!book) throw new AppError('not_found')
+  if (hasKeptCover(book)) throw new AppError('not_allowed')
+  const bytes = new Uint8Array(await picture.arrayBuffer())
+  // Twice the widest place a cover is shown. Only a very busy picture needs the later tries.
+  for (const [width, height, quality] of [[600, 900, 80], [600, 900, 50], [400, 600, 30], [300, 450, 20]] as const) {
+    const clean = await cleanCopy(bytes, width, height, { quality, solid: true })
+    if (clean.length > STORED_MAX_BYTES) continue
+    check(await db.rpc('upload_book_cover', { p_book: bookId, p_language: language, p_picture: clean.toString('base64') }))
+    return
+  }
+  throw new AppError('photo_too_large')
 }
 
 /** Takes back this reader's own choice. A cover the owner removed is out of reach. */

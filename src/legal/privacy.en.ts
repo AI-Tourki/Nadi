@@ -26,7 +26,7 @@ NADI is run by [OPERATOR NAME], in Kuwait. For anything about your information, 
 | Clubs you join or host, your place in each, and when you last opened it | To show discussions up to your place, and what is new |
 | Your posts and replies, and whether a post was copied from your journal | To show them in the club, and let you find and remove the copy |
 | Reports you send, and activity notices | So the host can act, and you can follow replies |
-| Books you add and covers you choose | To list them for everyone. Other readers cannot see who added them |
+| Books you add and covers you choose or upload | To list them for everyone. Other readers cannot see who added them |
 | Technical records: IP address, browser type and times of sign-in and requests | To keep accounts safe and fix faults |
 | Short-lived counts of actions such as posting | To stop spam |
 
@@ -50,7 +50,7 @@ When you share a thought, NADI publishes a separate copy. Later changes to your 
 
 ## Photos
 
-A profile photo is public. Photos taken on a phone can carry hidden details, including where they were taken. NADI removes them before saving your photo, and keeps only that cleaned, smaller copy.
+A profile photo is public, and so is a picture you upload as a book's cover. Photos taken on a phone can carry hidden details, including where they were taken. NADI removes them before saving, and keeps only that cleaned, smaller copy. Everything that can be seen in the picture itself stays.
 
 ## Companies that help run NADI
 
@@ -81,7 +81,7 @@ NADI uses only cookies it needs:
 ## How long NADI keeps it
 
 - **Your account and writing:** until you delete them.
-- **After you delete your account:** your profile, photo, shelf, journal, memberships and activity are erased. Your name and text are removed from your posts. If others replied, their replies stay under "Removed by its author".
+- **After you delete your account:** your profile, photo, shelf, journal, the covers you uploaded, memberships and activity are erased. Your name and text are removed from your posts. If others replied, their replies stay under "Removed by its author".
 - **What stays after that:** books you added, without your name; clubs you hosted that have other members, closed and without your name; and the text of reports you sent, without your name, while the club exists.
 - **Backups:** the database is backed up daily and each backup is kept for 7 days, so deleted information can remain in one until it expires.
 - **Technical records:** website and database request records are kept for up to 7 days, and email delivery records for about 30 days. Sign-in records, which include your email address, are kept for [SIGN-IN RECORD PERIOD].
