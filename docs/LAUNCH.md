@@ -44,6 +44,8 @@ still run on a free Vercel address, but sign-up emails reach only members of the
 - [ ] Privacy policy and terms of use, in Arabic and English. The pages are built and still say "draft": fill in what is left and have a lawyer review them. See `docs/legal/README.md`.
 - [ ] A starting catalogue. The live site begins with no books, because the sample data is for development only.
 - [ ] A public address for cover removal requests, set as `RIGHTS_CONTACT`.
+- [ ] A way for anyone to report a cover. Readers can upload their own pictures, and today only a rights holder is told where to write, once
+      `RIGHTS_CONTACT` is set. Until then, look at new covers now and then, and take one down as in the README, "Remove a book cover".
 - [ ] Open Library asked whether passing its images through our server is acceptable.
 - [ ] Supabase Pro on, and a backup restored once to prove it works.
 - [ ] Automatic checks on GitHub, because merging to `main` will then publish the site.
