@@ -59,6 +59,8 @@ export async function uploadCover(db: Db, { bookId, language, picture }: Slot & 
   const book = await getBookFacts(db, bookId)
   if (!book) throw new AppError('not_found')
   if (hasKeptCover(book)) throw new AppError('not_allowed')
+  // Before opening the picture, which takes far more work than refusing it.
+  if (!await removedCovers(db, bookId)) throw new AppError('not_allowed')
   const bytes = new Uint8Array(await picture.arrayBuffer())
   // Twice the widest place a cover is shown. Only a very busy picture needs the later tries.
   for (const [width, height, quality] of [[600, 900, 80], [600, 900, 50], [400, 600, 30], [300, 450, 20]] as const) {
