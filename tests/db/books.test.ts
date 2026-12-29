@@ -7,10 +7,14 @@ import { ANIMAL_FARM, connect, LORD_OF_THE_RINGS, newClub, newUser, PRAYER_OF_AN
 describe('searching books as a guest', () => {
   it.each([
     ['مزرعة الحيوان', ANIMAL_FARM], ['مزرعه الحيوان', ANIMAL_FARM], ['مَزْرَعَة', ANIMAL_FARM], ['مـزرعـة', ANIMAL_FARM],
-    ['اورويل', ANIMAL_FARM], ['ORWELL animal', ANIMAL_FARM], ['animel farm', ANIMAL_FARM],
+    ['اورويل مزرعه', ANIMAL_FARM], ['ORWELL animal', ANIMAL_FARM], ['animel farm', ANIMAL_FARM],
     ['صلاه القلق', PRAYER_OF_ANXIETY], ['سمير ندي', PRAYER_OF_ANXIETY], ['Lord Rings', LORD_OF_THE_RINGS], ['tolkien', LORD_OF_THE_RINGS],
   ])('should find the book for %s', async (query, id) => {
     expect((await searchBooks(connect(), query))[0]?.id).toBe(id)
+  })
+  it('should find every book by an author, however the name is spelled', async () => {
+    const found = (await searchBooks(connect(), 'اورويل')).map((b) => b.id)
+    expect(found).toEqual(expect.arrayContaining([ANIMAL_FARM, '00000000-0000-4000-8000-000000000015']))
   })
   it.each(['%', '_', '\\', "'; drop table books; --", 'zzzzzz'])('should treat %s as ordinary text', async (query) => {
     expect(await searchBooks(connect(), query)).toEqual([])
