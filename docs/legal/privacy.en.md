@@ -98,7 +98,7 @@ NADI uses your information to provide the account you asked for, with your agree
 
 ## Age
 
-NADI is for people aged [MINIMUM AGE] and over. If you believe a younger person has an account, write to us and we will remove it.
+NADI is for people aged 16 and over. If the law where you live asks for a parent or guardian's permission at your age, you need it before creating an account. If you believe a younger person has an account, write to us and we will remove it.
 
 ## Security
 

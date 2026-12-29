@@ -11,7 +11,7 @@ Written on 2026-12-27 from what the code does, for a hosted NADI on Supabase Pro
 
 1. **Name** shown as the person who runs NADI.
 2. **Contact email.** Public, and not a personal one. The same address can serve cover removal (`RIGHTS_CONTACT`).
-3. **Minimum age.** 18 is the cautious choice until a lawyer confirms the rules for younger readers.
+3. ~~Minimum age~~ **16** (owner, 2026-12-29). The lawyer must confirm it, because people of 16 and 17 may need a guardian's consent in Kuwait.
 4. **The promise not to open private writing** except for help, faults or the law. It binds whoever runs NADI.
 5. **30 days** to answer requests, and 30 days' notice before closing.
 
@@ -29,7 +29,7 @@ Written on 2026-12-27 from what the code does, for a hosted NADI on Supabase Pro
 
 1. Does Law 20 of 2014 (personal data, Arts. 32 to 37) bind an individual who runs a website?
 2. Does CITRA's Decision 26 of 2024 reach a site with no licence? Summaries disagree; the most detailed one says it covers licensed providers only.
-3. From what age may someone join without a guardian's consent?
+3. NADI is open from 16. Is that allowed without a guardian's consent, and if not, how must consent be recorded?
 4. What must a host of other people's posts do under Law 63 of 2015, and how fast must unlawful content come down?
 5. Does Media Decree-Law 102 of 2026 (reported to apply from about April 2027) require a licence for a public site with clubs?
 6. Which language prevails, and which courts? Are the limits on responsibility valid?
