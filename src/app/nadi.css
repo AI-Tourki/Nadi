@@ -118,7 +118,16 @@ dialog>div{display:grid;gap:1.25rem}
 .dot::after{content:"";position:absolute;inset-block-start:.1rem;inset-inline-end:.45rem;inline-size:.75rem;block-size:.75rem;border-radius:50%;background:var(--blue);border:2px solid var(--paper)}
 .top .dot::after{inset-block-start:0;inset-inline-end:-.6rem}
 main{display:block}
-main.has-tabs{padding-block-end:6.5rem}
+.has-tabs{padding-block-end:6.5rem}
+.foot{border-block-start:2px solid var(--violet);margin-block-start:3rem}
+.foot nav{display:flex;flex-wrap:wrap;gap:0 1.5rem;padding-block:.5rem}
+.foot a{display:inline-flex;align-items:center;min-block-size:2.75rem;font-weight:500}
+.legal{max-inline-size:47rem;display:grid;gap:1.25rem}
+.legal h2{margin-block-start:1.5rem}
+.legal ul{list-style:disc;padding-inline-start:1.25rem;display:grid;gap:.5rem}
+.legal mark{background:var(--lime);color:var(--ink);padding-inline:.25rem}
+.legal table{border-collapse:collapse;inline-size:100%}
+.legal :is(th,td){text-align:start;vertical-align:top;padding-block:.75rem;padding-inline:0 .75rem;border-block-end:1px solid var(--violet)}
 
 /* covers */
 .cover{position:relative;display:block;aspect-ratio:2/3;border-radius:.6rem;overflow:hidden;container-type:inline-size;background:var(--sheet)}
@@ -355,6 +364,8 @@ aside h2{font-size:1.25rem}
 .choices input,.check input{inline-size:1.4rem;block-size:1.4rem;margin-block-start:.2rem;accent-color:var(--blue);flex:none}
 .choices label:has(:checked)>span,.check b{font-weight:600}
 .check small{display:block}
+.check.agree b{font-weight:400}
+.check.agree .link{display:inline;min-block-size:0}
 .check:has(:disabled){cursor:default}
 .check:has(:disabled) b{font-weight:400;color:var(--soft)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:2px solid var(--blue);border-radius:1rem;overflow:clip;background:var(--sheet);inline-size:100%;max-inline-size:28rem}
@@ -536,7 +547,7 @@ h1.quiet{font-size:clamp(1.875rem,1.5rem + 1.6vw,2.75rem)}
 @media (min-width:56.25rem){
   .wrap{padding-inline:2.5rem}
   .tabs{display:none}
-  main.has-tabs{padding-block-end:0}
+  .has-tabs{padding-block-end:0}
   .top nav{display:flex;gap:2rem}
   .top nav a{color:var(--ink);font-weight:500;text-decoration:none;display:inline-flex;align-items:center;min-block-size:2.75rem}
   .top nav a:hover{text-decoration:underline;text-decoration-thickness:2px}

@@ -5,7 +5,8 @@ import { useState } from 'react'
 import { Link, useRouter } from '@/i18n/navigation'
 import { emailSchema, PASSWORD_MIN } from '@/lib/schemas'
 import { requestPasswordReset, resendConfirmation, setNewPassword, signIn, signUp } from '@/server/actions/auth'
-import { Button, FailureMsg, LinkButton, TextField } from '../form'
+import { Button, Check, FailureMsg, LinkButton, TextField } from '../form'
+import { Icon } from '../icon'
 import { Title } from '../marker'
 import { Address, Msg } from '../ui'
 import { useSubmit } from '../use-submit'
@@ -71,12 +72,13 @@ export function SignUpForm({ next, children }: { next?: string; children: React.
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [agreed, setAgreed] = useState(false)
   const [checked, setChecked] = useState(false)
   const [sentTo, setSentTo] = useState<string | null>(null)
   const short = password.length < PASSWORD_MIN
   function send() {
     setChecked(true)
-    if (name.trim() && validEmail(email) && !short) submit(() => signUp({ displayName: name, email: email.trim(), password, next }), (data) => setSentTo(data.email))
+    if (name.trim() && validEmail(email) && !short && agreed) submit(() => signUp({ displayName: name, email: email.trim(), password, agreed, next }), (data) => setSentTo(data.email))
   }
   if (sentTo) return <CheckEmail email={sentTo} next={next} />
   return (
@@ -88,6 +90,13 @@ export function SignUpForm({ next, children }: { next?: string; children: React.
           error={checked && !name.trim() && t('validation.required')} />
         <EmailField value={email} onValue={setEmail} checked={checked} help={t('auth.emailHelp')} />
         <PasswordField label={t('auth.password')} isNew value={password} onValue={setPassword} error={checked && short && t('validation.passwordShort')} />
+        <div>
+          {/* The texts open beside the form, so nothing typed is lost. */}
+          <Check className="agree" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} aria-invalid={(checked && !agreed) || undefined} label={t.rich('auth.agree', {
+            terms: (words) => <Link className="link" href="/terms" target="_blank">{words}</Link>, privacy: (words) => <Link className="link" href="/privacy" target="_blank">{words}</Link>,
+          })} />
+          {checked && !agreed && <p className="err" role="alert"><Icon name="alert" /><span>{t('validation.agreeRequired')}</span></p>}
+        </div>
         <Button type="submit" pending={pending} look="wide">{t('auth.signUp')}</Button>
       </form>
       <p className="switch">{t('auth.haveAccount')} <Link className="link" href={withNext('/sign-in', next)}>{t('auth.goSignIn')}</Link></p>

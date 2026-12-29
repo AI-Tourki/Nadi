@@ -28,6 +28,7 @@ test('1. a new reader signs up, finds Animal Farm and keeps a private Chapter 2 
   await page.getByLabel(t('auth.displayName')).fill(lang === 'ar' ? 'قارئة جديدة' : 'New Reader')
   await page.getByLabel(t('auth.email')).fill(email)
   await page.getByLabel(t('auth.password'), { exact: true }).fill(password)
+  await page.getByRole('checkbox').check()
   await page.getByRole('button', { name: t('auth.signUp') }).click()
   await expect(page.getByRole('heading', { name: t('auth.checkEmailTitle') })).toBeVisible()
 
@@ -88,6 +89,7 @@ test('an emailed address reads left to right and in one piece', async ({ page, t
     await page.getByLabel(t('auth.displayName')).fill('Reader')
     await page.getByLabel(t('auth.email')).fill(email)
     await page.getByLabel(t('auth.password'), { exact: true }).fill(randomUUID())
+    await page.getByRole('checkbox').check()
     await page.getByRole('button', { name: t('auth.signUp') }).click()
     const address = page.getByRole('status').locator('bdi', { hasText: email })
     await expect(address).toHaveCSS('direction', 'ltr')
@@ -353,7 +355,7 @@ test('8. every surface fits the screen, reads in the right direction and labels 
     // Placeholders left in the copy would show as keys such as "journal.save".
     expect(await page.locator('body').innerText()).not.toMatch(/\b(common|journal|club|thread|settings|errors)\.[a-z][A-Za-z]+\b/)
   }
-  for (const path of ['', '/discover', '/discover?tab=clubs', '/discover?q=zzzz', `/books/${ANIMAL_FARM}`, `/clubs/${long}`, `/people/${host.id}`, '/sign-in', '/sign-up', '/forgot-password', '/link-expired', '/clubs/new']) await inspect(path)
+  for (const path of ['', '/discover', '/discover?tab=clubs', '/discover?q=zzzz', `/books/${ANIMAL_FARM}`, `/clubs/${long}`, `/people/${host.id}`, '/sign-in', '/sign-up', '/forgot-password', '/link-expired', '/clubs/new', '/privacy', '/terms']) await inspect(path)
   await signIn(page, t, lang, reader)
   for (const path of ['', `/books/${ANIMAL_FARM}`, `/books/${PRAYER_OF_ANXIETY}`, '/books/new', `/clubs/${long}`, `/clubs/${long}/threads/${thread}`, `/clubs/${long}/threads/new`,
     `/journal/${note.id}/share`, `/clubs/new?book=${ANIMAL_FARM}`, '/activity', `/people/${reader.id}`, '/settings/profile', '/settings/visibility', '/settings/language',

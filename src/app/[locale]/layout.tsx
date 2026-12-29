@@ -61,7 +61,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
               </div>
             </div>
           </header>
-          <main id="main" tabIndex={-1} className={me ? 'has-tabs' : undefined}>{children}</main>
+          <main id="main" tabIndex={-1}>{children}</main>
+          <footer className={me ? 'foot has-tabs' : 'foot'}>
+            <nav className="wrap" aria-label={t('legal.label')}><Link href="/privacy">{t('legal.privacy')}</Link><Link href="/terms">{t('legal.terms')}</Link></nav>
+          </footer>
           {me && <MainNav bar userId={me.id} unread={unread} />}
         </NextIntlClientProvider>
       </body>

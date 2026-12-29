@@ -83,7 +83,8 @@ const email = z.email().max(254)
 // 72 bytes is where bcrypt stops reading; refusing is better than silently ignoring the rest.
 const password = z.string().min(PASSWORD_MIN).refine((p) => new TextEncoder().encode(p).length <= 72)
 const next = z.string().optional()
-export const signUpSchema = z.object({ email, password, displayName: text(60), next })
+/** `agreed`: at least 16, and accepts the terms. */
+export const signUpSchema = z.object({ email, password, displayName: text(60), agreed: z.literal(true), next })
 export const signInSchema = z.object({ email, password: z.string().min(1), next })
 export const emailSchema = z.object({ email, next })
 export const newPasswordSchema = z.object({ password, next })

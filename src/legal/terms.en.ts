@@ -1,6 +1,4 @@
-# Terms of use
-
-> DRAFT. Not reviewed by a lawyer and not published. Square brackets mark what is still to be filled in.
+export const termsEn = `# Terms of use
 
 Last updated: [DATE]
 
@@ -8,7 +6,7 @@ NADI is a free reading journal with book clubs, run by [OPERATOR NAME] in Kuwait
 
 ## Your account
 
-- You must be [MINIMUM AGE] or older.
+- You must be 16 or older. If the law where you live asks for a parent or guardian's permission at your age, you need it first.
 - Use an email address that is yours, and keep your password to yourself.
 - Do not pretend to be someone else. Writers may host clubs for their own books under their own name.
 
@@ -64,3 +62,4 @@ These terms follow the laws of Kuwait. [LAWYER TO CONFIRM: courts, and which lan
 ## Contact
 
 [CONTACT EMAIL]
+`

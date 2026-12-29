@@ -1,6 +1,4 @@
-# Privacy policy
-
-> DRAFT. Not reviewed by a lawyer and not published. Square brackets mark what is still to be filled in.
+export const privacyEn = `# Privacy policy
 
 Last updated: [DATE]
 
@@ -98,7 +96,7 @@ NADI uses your information to provide the account you asked for, with your agree
 
 ## Age
 
-NADI is for people aged [MINIMUM AGE] and over. If you believe a younger person has an account, write to us and we will remove it.
+NADI is for people aged 16 and over. If the law where you live asks for a parent or guardian's permission at your age, you need it before creating an account. If you believe a younger person has an account, write to us and we will remove it.
 
 ## Security
 
@@ -107,3 +105,4 @@ Rules in the database itself stop one reader from opening another's private writ
 ## Changes
 
 If this policy changes in a way that matters, we will say so on NADI before the change applies. The Arabic and English versions are meant to say the same thing. [WHICH LANGUAGE PREVAILS]
+`

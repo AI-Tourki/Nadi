@@ -115,11 +115,11 @@ export function Segmented<T extends string>({ legend, options, value, onValue }:
   )
 }
 
-export function Check({ label, help, ...input }: { label: string; help?: string } & ComponentProps<'input'>) {
+export function Check({ label, help, className = '', ...input }: { label: ReactNode; help?: string } & ComponentProps<'input'>) {
   const id = useId()
   const ref = useRecorded<HTMLLabelElement>(() => Boolean(input.checked))
   return (
-    <label ref={ref} className="check">
+    <label ref={ref} className={`check ${className}`}>
       <input type="checkbox" {...input} aria-describedby={help && `${id}-h`} />
       {/* With a name of its own, what is written beside the box would only repeat part of it. */}
       <span aria-hidden={input['aria-label'] ? true : undefined}><b>{label}</b>{help && <small className="note" id={`${id}-h`}>{help}</small>}</span>
