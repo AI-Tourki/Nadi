@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 
-const STAY = 7000
+const STAY = 5000
 const CALM = '(prefers-reduced-motion: reduce)'
 const watchCalm = (changed: () => void) => {
   const query = matchMedia(CALM)
@@ -34,8 +34,8 @@ export function Slides({ slides }: Props) {
     if (!moving) return
     const timer = setInterval(() => {
       const box = track.current?.getBoundingClientRect()
-      // Nobody is looking, so nothing should be missed.
-      if (!box || document.hidden || box.top > innerHeight * 0.6 || box.bottom < innerHeight * 0.4) return
+      // Off the screen, so nothing should be missed.
+      if (!box || document.hidden || box.top > innerHeight - 160 || box.bottom < 160) return
       show((at + 1) % slides.length)
     }, STAY)
     return () => clearInterval(timer)

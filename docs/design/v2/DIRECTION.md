@@ -130,7 +130,7 @@ The original lies on the reader's side, in handwriting on torn paper. The copy i
 
 One moment per screen: the marker draws itself under the headline (0.55s), or the halves meet (0.6s) and the tape lands (0.25s). Covers lift on hover. `prefers-reduced-motion` removes all of it and nothing is lost.
 
-The guest home is the exception: four slides show what NADI does, moving with the reading direction every 7 seconds. They stop once a visitor presses anywhere on them, wait while the keyboard is on them, and stay still with reduced motion. No arrows and no pause button: the owner's decision.
+The guest home is the exception: four slides show what NADI does, moving with the reading direction every 5 seconds. They stop once a visitor presses anywhere on them, wait while the keyboard is on them, and stay still with reduced motion. No arrows and no pause button: the owner's decision.
 
 ## Beyond the references
 
